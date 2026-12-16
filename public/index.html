@@ -1238,7 +1238,10 @@ body.incot .bk-top{top:0}
             <p class="inc" id="req"></p>
             <div class="pay" id="pay"></div>
             <label class="fl" for="nombre" style="margin-top:18px">Tu nombre (opcional)</label>
-            <input type="text" id="nombre" autocomplete="name" placeholder="Para saludarte">
+            <input type="text" id="nombre" autocomplete="name" placeholder="Para saludarte" maxlength="120">
+            <label class="fl" for="tel">Tu WhatsApp</label>
+            <input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" aria-describedby="telH">
+            <p class="inc" id="telH">Con este número te confirmamos la fecha.</p>
             <div class="acts">
               <a class="btn solid" id="waBtn" href="https://wa.me/50372107773" target="_blank" rel="noopener">Mandar cotización por WhatsApp</a>
               <a class="btn" id="mailBtn" href="mailto:hola@lento.cafe">Enviar por correo</a>
@@ -1479,10 +1482,23 @@ const FERIADOS=new Set(['12-24','12-25','12-31','01-01','05-01','08-03','08-04',
 // Fuente de los días bloqueados. Devuelve una promesa con [{date:'AAAA-MM-DD', why:'feriado'|'ocupado'}].
 // Hoy solo trae los feriados. Para conectar un sistema de reservas, que esta función haga el fetch
 // y sume sus días con why:'ocupado'; el resto de la página no cambia.
+// Reservas: horarios ya apartados (solo fecha y horas, sin datos de nadie). Cada rango ya trae
+// 2 h antes y 2 h después por traslado, montaje y desmontaje; el evento nuevo suma lo mismo.
+const SB='https://albzajlwlotjnexymazb.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsYnphamx3bG90am5leHltYXpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNTc4MDUsImV4cCI6MjEwMjkzMzgwNX0.jpgFZPfQb4ZYJGO2wtSQEE6BBpely7uoRCGVoUqsCeo';
+const sbRpc=(fn,body,extra)=>fetch(`${SB}/rest/v1/rpc/${fn}`,Object.assign({method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)},extra||{})).then(async r=>{const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('error '+r.status));return j;});
+let BUSY=new Map();
+const PADM=120;
+function slotFree(v,s,h){const L=BUSY.get(v);if(!L)return true;const a=s*60-PADM,b=(s+h)*60+PADM;return !L.some(([x,y])=>a<y&&b>x);}
+function dayFull(v){for(let t=FIRST;t+2<=LAST;t+=0.5)if(slotFree(v,t,2))return false;return true;}
 function getBlockedDates(from,to){
   const out=[];
   for(let d=new Date(from);d<=to;d=addDays(d,1)){const v=ymd(d);if(FERIADOS.has(v.slice(5))||FERIADOS.has(v))out.push({date:v,why:'feriado'});}
-  return Promise.resolve(out);
+  const ctl=('AbortController' in window)?new AbortController():null;if(ctl)setTimeout(()=>ctl.abort(),6000);
+  return sbRpc('horarios_ocupados',{p_desde:ymd(from),p_hasta:ymd(to)},ctl?{signal:ctl.signal}:{}).then(rows=>{
+    const m=new Map();(Array.isArray(rows)?rows:[]).forEach(r=>{if(!r||typeof r.fecha!=='string')return;const a=+r.desde_min,b=+r.hasta_min;if(!Number.isFinite(a)||!Number.isFinite(b))return;if(!m.has(r.fecha))m.set(r.fecha,[]);m.get(r.fecha).push([a,b]);});
+    BUSY=m;m.forEach((_,v)=>{if(dayFull(v)&&!out.some(x=>x.date===v))out.push({date:v,why:'ocupado'});});
+    return out;
+  }).catch(()=>out);
 }
 let BLOCKED=new Map();
 function dayState(v){
@@ -1493,7 +1509,7 @@ function dayState(v){
   if(w)return 'lleno';
   return 'abierto';
 }
-const fits=(v,s,h)=>!!v&&dayState(v)==='abierto'&&s>=FIRST&&s+h<=LAST;
+const fits=(v,s,h)=>!!v&&dayState(v)==='abierto'&&s>=FIRST&&s+h<=LAST&&slotFree(v,s,h);
 const fitStart=(h,pref)=>Math.min(LAST-h,Math.max(FIRST,Math.round(pref*2)/2));
 
 /* ---------- ESTADO ---------- */
@@ -1598,8 +1614,10 @@ function renderTime(){
   blk.style.width=w+'%';blk.style.left=`min(${pct}%, calc(100% - max(${w}%, 56px)))`;
   $('blkT').innerHTML=`<span class="tf">${fmtH(S.start)} – ${fmtH(S.start+S.h)}</span><span class="ts">${fmtH(S.start,false)}–${fmtH(S.start+S.h,false)}</span>`;
   blk.classList.toggle('bad',!ok);
+  const strip=$('strip');strip.querySelectorAll('.busy').forEach(n=>n.remove());
+  (BUSY.get(S.date)||[]).forEach(([a,b])=>{const x=Math.max(H0,a/60),y=Math.min(H1,b/60);if(y<=x)return;const n=document.createElement('div');n.className='busy';n.setAttribute('aria-hidden','true');n.style.left=((x-H0)/SPAN*100)+'%';n.style.width=((y-x)/SPAN*100)+'%';n.textContent=(y-x)>=2?'OCUPADO':'';strip.insertBefore(n,blk);});
   blk.setAttribute('aria-valuetext',`${fmtRange(S.start,S.h)}${ok?'':', no disponible'}`);blk.setAttribute('aria-valuemin',FIRST);blk.setAttribute('aria-valuemax',LAST-S.h);blk.setAttribute('aria-valuenow',S.start);
-  $('conf').hidden=ok;if(!ok)$('confT').textContent='El servicio va de 7 a. m. a 10 p. m. Mové el bloque.';
+  $('conf').hidden=ok;if(!ok)$('confT').textContent=(S.start>=FIRST&&S.start+S.h<=LAST)?'Ese horario choca con otro evento, contando traslado y montaje. Mové el bloque a un espacio libre.':'El servicio va de 7 a. m. a 10 p. m. Mové el bloque.';
 }
 $('dur').addEventListener('change',e=>{S.h=+e.target.value;S.hAuto=false;auto3=null;S.start=fitStart(S.h,S.start);update();});
 const clampS=s=>fitStart(S.h,s);
@@ -1777,7 +1795,8 @@ function renderSummary(q){
     $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b>${q.half?' (50% del total por ser más de 100 personas)':''}. ${depNote()}<br><b>Pago final: ${money(r.tot-q.dep)}${far()?' + transporte':''}</b>, 48 horas antes del evento.${swap}`;
   }
   const nm=$('nombre').value.trim();
-  const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum].join('\n');
+  const tl=$('tel').value.trim();
+  const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[])].join('\n');
   $('waBtn').href=WA+encodeURIComponent(text);$('spWa').href=$('waBtn').href;
   $('waBtn').textContent=q.why?'Pedir cotización por WhatsApp':'Mandar cotización por WhatsApp';$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
   $('holdS').textContent=q.why?'Mandanos lo que llenaste por WhatsApp. Te respondemos con la cotización y te confirmamos la fecha.':'Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
@@ -1789,10 +1808,25 @@ function renderSummary(q){
   lastKey=key;
 }
 $('nombre').addEventListener('input',()=>renderSummary(quote()));
+$('tel').addEventListener('input',()=>{if(telOk())$('telH').textContent='Con este número te confirmamos la fecha.';renderSummary(quote());});
 const bankTxt=()=>`Banco: ${BANCO.banco}\nCuenta ${BANCO.tipo}: ${BANCO.numero}\nA nombre de: ${BANCO.titular}\nReferencia: ${qn}`;
 $('bankD').innerHTML=[['Banco',BANCO.banco],['Cuenta',BANCO.tipo],['Número',BANCO.numero],['A nombre de',BANCO.titular],['Referencia',qn]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
 $('bankCopy').addEventListener('click',async()=>{const b=$('bankCopy');try{await navigator.clipboard.writeText(bankTxt());b.textContent='Datos copiados'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar datos de la cuenta',2200)});
-['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',()=>{$('sent').hidden=false;$('rsp').hidden=true;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
+// Solicitud de reserva: llega al panel de LENTO! con el número de cotización. El calendario no se
+// bloquea hasta que LENTO! recibe el anticipo y la aparta desde el panel.
+const sentReq=new Set();
+function telOk(){return $('tel').value.replace(/\D/g,'').length>=8;}
+function requestHold(){
+  const q=quote();if(q.why||!S.date||!telOk()||sentReq.has(qn))return;
+  sentReq.add(qn);
+  const hh=Math.floor(S.start),mm=Math.round((S.start-hh)*60);
+  const body={p:{codigo:qn,fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:tipoName(),departamento:muniN(),lugar:(S.dir||'').slice(0,200),nombre:$('nombre').value.trim().slice(0,120),telefono:$('tel').value.trim().slice(0,20),total:q.tot/100,anticipo:q.dep/100,notas:q.sum.join('\n').slice(0,1000)}};
+  sbRpc('solicitar_reserva',body,{keepalive:true}).catch(()=>{sentReq.delete(qn);});
+}
+['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',e=>{
+  if(!quote().why&&!telOk()){e.preventDefault();$('telH').textContent='Escribí tu número de WhatsApp para apartar la fecha.';$('tel').focus();return;}
+  requestHold();
+  $('sent').hidden=false;$('rsp').hidden=true;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
 $('facts').addEventListener('click',e=>{const b=e.target.closest('.chg');if(!b)return;const i=stepList().findIndex(s=>s[0]===b.dataset.go);if(i>=0)go(i);});
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='Cotización copiada'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar cotización',2200)});
 
@@ -1801,7 +1835,7 @@ $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await n
 function blockInfo(){
   const id=stepList()[step][0];
   if(id==='fecha'&&!S.date)return ['Elegí un día para seguir.','days'];
-  if(id==='horario'&&!fits(S.date,S.start,S.h))return ['Elegí un horario entre 7 a. m. y 10 p. m.','blk'];
+  if(id==='horario'&&!fits(S.date,S.start,S.h))return [slotFree(S.date,S.start,S.h)?'Elegí un horario entre 7 a. m. y 10 p. m.':'Ese horario ya está ocupado. Elegí otro.','blk'];
   if(id==='invitados'){
     if(!S.tipo)return ['Elegí qué tipo de evento es.','tipoC'];
     if(!S.muni)return ['Elegí el departamento de tu evento.','muniS'];
