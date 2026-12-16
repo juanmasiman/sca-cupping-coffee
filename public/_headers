@@ -9,3 +9,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
+
+# The cart page only. Its one inline <script> is allowed by hash: after ANY
+# edit to that script run `python3 scripts/csp-hash.py --write` or the
+# cotizador stops working. The /* rule above also applies here; Cloudflare
+# joins the two CSP values, and the browser enforces both policies.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-l3AoEppb9CV1qlWzNfropIcmmb4wTx6wacgH1mckwsE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

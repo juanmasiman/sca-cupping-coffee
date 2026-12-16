@@ -42,6 +42,10 @@ Workers & Pages → **Create → Workers → Import a repository** → `juanmasi
 
 You get a `*.workers.dev` URL immediately — the real site, testable before the domain is ready.
 
+**Before every push that touches `public/index.html`:** run `python3 scripts/csp-hash.py --write`. The cart page's Content-Security-Policy (`public/_headers`, rule for `/`) allows its inline `<script>` only by hash; if the script changes and the hash doesn't, the browser blocks it and the cotizador stops working. `python3 scripts/csp-hash.py` alone just checks.
+
+Unknown paths get `public/404.html` with a 404 status (`"not_found_handling": "404-page"` in `wrangler.jsonc`; the Worker hands non-API requests to `env.ASSETS.fetch`, which applies it).
+
 ## 3. Attach the domain
 
 In the Worker → **Settings → Domains & Routes → Add → Custom domain** → `lento.cafe`. Cloudflare creates the DNS record itself. Add `www.lento.cafe` the same way if you want it.
