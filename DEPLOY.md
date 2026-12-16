@@ -5,7 +5,7 @@
 - [x] **Custom SMTP** — sending through Google Workspace (`smtp.gmail.com`, port 465) with an app password, from `jm@lento.cafe` as "LENTO! Cupping". Delivers to the inbox because lento.cafe is already SPF/DKIM-authenticated for Google.
 - [ ] **Paste the branded sign-in email into Supabase.** Authentication → Emails → **Magic Link**. Replace **both** fields: the subject (default is "Your sign in link") with `Your lento sign-in code · Tu código para entrar a lento` — bilingual, because Supabase sends one template to everyone; lowercase, as the brand is written everywhere else, and the body with `server/email-magic-link.html` from this repo. Not cosmetic — the default body contains only `{{ .ConfirmationURL }}`, so the **6-digit code does not appear in the email** until this is done.
   - **About the template:** it uses `{{ .Token }}` for the code, and `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email` for the button. The button returns to the lento.cafe page the person signed in from, and `shared/account.js` finishes the sign-in there after one tap. A mail scanner opening the link cannot spend it, and the link is never on Supabase's own `*.supabase.co` address: a lento.cafe mail asking you to sign in somewhere else reads as phishing, and that is what sent the first test to junk. The file is a whole HTML document with no comments, because comments are mailed too. Colours come from `public/shared/tokens.css`.
-  - **Redirect URLs:** Supabase → Authentication → URL Configuration → Redirect URLs must allow `https://lento.cafe/**`, or `{{ .RedirectTo }}` falls back to the Site URL (`https://lento.cafe`).
+  - **Redirect URLs:** Supabase → Authentication → URL Configuration → Redirect URLs must list each entry point (see section 5 below: `/herramientas/`, `/cupping/`, `/espresso/`, `/filter/`), or `{{ .RedirectTo }}` falls back to the Site URL (`https://lento.cafe`).
 - [x] **Google sign-in** — OAuth client wired into Supabase and working.
 - [x] **Google consent screen** — closed as good enough. It names the Supabase project URL because Supabase owns the OAuth callback; app-name branding is set, and no logo was uploaded deliberately, since that pushes the app into Google's verification queue for no real gain. Email is the primary sign-in and is fully lento-branded, so few people meet this screen. Removing the URL entirely would need Supabase's paid Custom Domains add-on; revisit only if it starts costing credibility with paying customers.
 - [ ] **`hello@lento.cafe` sender**, named "lento". One sign-in serves cupping, espresso and filter, so the address is not "cupping@" (that alias exists and is left alone), and replies to a sign-in mail ("I didn't get the code") should reach someone, so it is not a no-reply. Steps: add `hello` as an alternate address on your user in Google Admin; add it under Gmail → Settings → Accounts → **Send mail as**, with name `lento` (SMTP `smtp.gmail.com`, 465, SSL, the existing app password — Gmail's SMTP refuses a From it has not verified); then set Supabase → Authentication → Emails → SMTP Settings → Sender email `hello@lento.cafe`, Sender name `lento`.
@@ -81,7 +81,7 @@ Nothing else changes — all three work signed out, with no signal, for ever.
    and add all four entry points to **Redirect URLs**:
 
    ```
-   https://lento.cafe/
+   https://lento.cafe/herramientas/
    https://lento.cafe/cupping/
    https://lento.cafe/espresso/
    https://lento.cafe/filter/
@@ -89,9 +89,10 @@ Nothing else changes — all three work signed out, with no signal, for ever.
 
    Sign-in returns you to the page you started from, so a URL that is not on
    that list comes back to the Site URL instead — which looks like being
-   dumped in the cupping sheet after signing in from the front door. The bare
-   `https://lento.cafe/` is the one people forget: the launcher can sign you
-   in too.
+   dumped in the cupping sheet after signing in from the tools' front door.
+   Since December 2026 that front door is `https://lento.cafe/herramientas/`
+   (the bare `https://lento.cafe/` is now the coffee-cart page, which has no
+   sign-in), so the old `https://lento.cafe/` entry can be replaced by it.
 
    Leave wildcards out. Tokens come back in the URL fragment, so an entry
    like `https://**` means a crafted sign-in link can hand somebody's session

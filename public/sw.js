@@ -18,6 +18,6 @@ self.addEventListener('activate', event => {
     await Promise.all(names.filter(n => n.startsWith('lento-home-')).map(n => caches.delete(n)));
     await self.registration.unregister();
     const clients = await self.clients.matchAll({ type: 'window' });
-    clients.forEach(c => { try { c.navigate(c.url); } catch (e) {} });
+    await Promise.all(clients.map(c => Promise.resolve().then(() => c.navigate(c.url)).catch(() => {})));
   })());
 });

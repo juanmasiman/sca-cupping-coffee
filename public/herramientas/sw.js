@@ -9,11 +9,11 @@
 
    SCOPE, AND WHY THIS DOES NOT TAKE OVER THE APPS
 
-   This worker's scope is the whole origin, and each app registers its own
+   This worker's scope is /herramientas/, and each app registers its own
    at its own path. A client is controlled by the registration with the
    longest matching scope, so a page at /espresso/ is controlled by
-   /espresso/sw.js and never by this one. This worker sees the front door
-   and nothing else.
+   /espresso/sw.js and never by this one. This worker sees the tools'
+   front door and nothing else.
    ============================================================ */
 
 /* The version is what keeps a new page and an old script from meeting.
@@ -39,7 +39,7 @@
         whichever cache in the origin happened to hold the file, which
         on a site with four workers meant another app's copy. Bumped so
         the fix reaches a device that already has a worker. */
-const VERSION = 'v29';
+const VERSION = 'v30';
 /* v29 — the front door moved to /herramientas/ (lento.cafe is now the
    coffee-cart page). Scope is /herramientas/; the old root worker
    unregisters itself. */
@@ -47,7 +47,6 @@ const SHELL_CACHE = `lento-tools-shell-${VERSION}`;
 
 const SHELL = [
   './',
-  './index.html',
   './home.js',
   '/shared/tokens.css',
   '/shared/components.css',
@@ -105,14 +104,16 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(SHELL_CACHE).then(cache => cache.put('./index.html', copy));
+          // Only a real page goes in the cache: never a redirect or an error.
+          if (response.ok && !response.redirected && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then(cache => cache.put('./', copy));
+          }
           return response;
         })
         // Scoped for the same reason as below: another app's index.html
         // is not this one's, and offline is exactly when that would show.
-        .catch(() => caches.match('./index.html', { ignoreSearch: true, cacheName: SHELL_CACHE })
-          .then(hit => hit || caches.match('./', { cacheName: SHELL_CACHE })))
+        .catch(() => caches.match('./', { ignoreSearch: true, cacheName: SHELL_CACHE }))
     );
     return;
   }
@@ -139,7 +140,7 @@ self.addEventListener('fetch', event => {
     caches.match(request, { cacheName: SHELL_CACHE }).then(hit => {
       const network = fetch(request)
         .then(response => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (response && response.status === 200 && !response.redirected && response.type === 'basic') {
             const copy = response.clone();
             caches.open(SHELL_CACHE).then(cache => cache.put(request, copy));
           }
