@@ -233,7 +233,6 @@ a{color:inherit}
 .day .s{font:700 11px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase}
 .day .r{position:absolute;left:6px;right:6px;bottom:6px;height:4px;background:var(--matcha);border-radius:2px;overflow:hidden}
 .day .r i{position:absolute;top:0;bottom:0;background:var(--ink)}
-.day.libre{background:#EEF1E1;border-color:#9BA77E}
 .day.parcial{background:var(--paper)}
 .day.parcial .r{background:var(--matcha)}
 .day.lleno{background:var(--cb);color:var(--sd);border-color:var(--cb);cursor:not-allowed}
@@ -627,7 +626,6 @@ footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;fon
 .picked::before{left:-12px;clip-path:inset(0 0 0 50%)}
 .picked::after{right:-12px;clip-path:inset(0 50% 0 0)}
 /* cotizador accent: matcha only */
-.day.libre{background:var(--matcha);border-color:var(--ink)}
 .conf,.warn{background:var(--matcha)}
 .callout{border-left-width:4px}
 
@@ -688,7 +686,7 @@ h2{font-size:clamp(36px,5.6vw,76px)}
 #como .num,.pk .badge,.tk,.day.sel,.mstamp{transform:none}
 .js #como li:not(.in) .num{transform:scale(1.4)}
 /* calendario: el día elegido se ve */
-.day.sel,.day.libre.sel,.day.parcial.sel{background:var(--ink);color:var(--manila);border-color:var(--ink)}
+.day.sel{background:var(--ink);color:var(--manila);border-color:var(--ink)}
 .day.sel .s,.day.sel .n{color:var(--manila)}
 .day.cerrado{color:#8F877A}
 .day:disabled{cursor:default}
@@ -886,7 +884,7 @@ body.incot .bk-top{top:0}
   <div class="pt-copy">
     <p class="lbl">LENTO! · Carrito de café para eventos</p>
     <h1 id="h-hero" class="wide">Café de especialidad, en tu evento.</h1>
-    <p class="lede">Llegamos con el carrito, una La Marzocco Linea Mini R y baristas de café de especialidad. Montamos, servimos y al final recogemos todo. Las bebidas son ilimitadas, para que tus invitados repitan las veces que quieran.</p>
+    <p class="lede">Llegamos con el carrito, una La Marzocco Linea Mini R y uno o dos baristas. Montamos, servimos y al final recogemos todo. Las bebidas son ilimitadas, para que tus invitados repitan las veces que quieran.</p>
     <form class="hq boleto" id="hq" novalidate>
       <div class="stub"><label class="lbl" for="hqd">¿Cuándo es tu evento?</label><input type="date" id="hqd" aria-describedby="hqe"><span class="hq-err" id="hqe" role="alert"></span></div>
       <div class="go"><button class="btn solid" type="submit">Ver precio</button></div>
@@ -916,8 +914,8 @@ body.incot .bk-top{top:0}
   <h2 id="h-valor" class="vh">Lo que incluye</h2>
   <ul class="vp">
     <li><h3>Carrito, máquina y baristas</h3><p class="lbl">Linea Mini R · 1 o 2 baristas</p></li>
-    <li><h3>Café calibrado, siempre</h3><p class="lbl">Unos 50 cafés por hora, por barista</p></li>
-    <li><h3>Total con IVA, antes de reservar</h3><p class="lbl">Cotizás en línea, en un minuto</p></li>
+    <li><h3>Café calibrado en cada evento</h3><p class="lbl">Unos 50 cafés por hora, por barista</p></li>
+    <li><h3>Total con IVA, antes de reservar</h3><p class="lbl">Cotizás en línea en 1 minuto</p></li>
   </ul>
 </section>
 
@@ -939,11 +937,11 @@ body.incot .bk-top{top:0}
     <div>
       <p class="lbl" style="color:var(--sd)">El espresso · Linea Mini R</p>
       <h2 id="h-receta" style="margin-top:16px">Café calibrado, siempre.</h2>
-      <div class="read" aria-label="Lo que servimos">
+      <div class="read" role="group" aria-label="Lo que servimos">
         <div><b>Linea Mini R</b><span>Máquina</span></div>
         <div><b>Calibrado</b><span>En cada evento</span></div>
-        <div><b>50 por hora</b><span>Cafés por barista</span></div>
-        <div><b>Cold brew</b><span>En botella, siempre fresco</span></div>
+        <div><b>Unos 50 por hora</b><span>Cafés por barista</span></div>
+        <div><b>Anfim Luna</b><span>Molino</span></div>
       </div>
     </div>
     <figure aria-hidden="true">
@@ -1006,7 +1004,7 @@ body.incot .bk-top{top:0}
   <div class="wrap">
     <div class="head">
       <div><p class="lbl">El menú</p><h2 id="h-beb" style="margin-top:12px">Lo que van a tomar tus invitados.</h2></div>
-      <p>Café de especialidad, siempre. Elegí el paquete que quieras, y si hace falta algo, siempre lo podés agregar.</p>
+      <p>Elegí el paquete y, si querés algo más, lo agregás en el cotizador.</p>
     </div>
     <div class="drinks">
       <article class="drink rv">
@@ -1049,7 +1047,7 @@ body.incot .bk-top{top:0}
         <div class="cupbox"><span class="tape" style="background:var(--sd)">En botella</span><img src="/img/bebidas/cold-brew.webp" width="400" height="400" alt="Botella de cold brew con etiqueta de papel" loading="lazy" decoding="async"></div>
         <h3>Cold brew</h3>
         <ul class="layers" aria-label="Capas"><li><i style="background:#2E2924"></i>Café infusionado en frío</li></ul>
-        <dl><dt>Qué es</dt><dd>café infusionado en frío</dd><dt>Servido</dt><dd>en botella, siempre fresco</dd></dl>
+        <dl><dt>Botella</dt><dd>250 ml</dd><dt>Servido</dt><dd>frío, preparado para tu evento</dd></dl>
       </article>
     </div>
     <div class="milks">
@@ -1063,8 +1061,8 @@ body.incot .bk-top{top:0}
 <section id="paquetes" class="band" aria-labelledby="h-pk">
   <div class="wrap">
     <div class="pkhead">
-      <div><p class="lbl">Paquetes</p><h2 id="h-pk" style="margin-top:10px">Elegí el menú. El precio ya trae todo.</h2></div>
-      <p class="pkintro">Cada precio incluye carrito, barista, café, leche entera y deslactosada, vasos, y traslado y montaje en San Salvador o La Libertad. En otros departamentos, el transporte va aparte, a $1 por km.</p>
+      <div><p class="lbl">Paquetes</p><h2 id="h-pk" style="margin-top:10px">Elegí el menú. Carrito, barista y café ya van incluidos.</h2></div>
+      <p class="pkintro">Cada precio incluye carrito, baristas, café, leche entera y deslactosada y vasos. También el traslado y montaje en San Salvador o La Libertad. En otros departamentos, el transporte va aparte, a $1 por km.</p>
     </div>
     <div class="pkg" role="group" aria-labelledby="pkgL">
       <span class="pkgl" id="pkgL">¿Para cuántas personas?</span>
@@ -1084,7 +1082,7 @@ body.incot .bk-top{top:0}
         <h3>MÁS LENTO!</h3>
         <p class="price" data-pkp="especial">—<small>con IVA</small></p>
         <ul class="icons" aria-label="Bebidas incluidas"><li class="all"><b>Todo LENTO!</b></li><li><img src="/img/bebidas/matcha.webp" alt="" width="48" height="48" loading="lazy"><span>Matcha</span></li><li><img src="/img/bebidas/personalizada.webp" alt="" width="48" height="48" loading="lazy"><span>Personalizada</span></li></ul>
-        <p class="pkx">Más una bebida personalizada en el menú</p>
+        <p class="pkx">Más matcha y una bebida personalizada</p>
         <a class="btn" href="#cotizar" data-pk="especial">Cotizar MÁS LENTO!</a>
       </article>
       <article>
@@ -1106,7 +1104,7 @@ body.incot .bk-top{top:0}
     <h2 id="h-como" style="margin-top:12px">De la cotización al evento.</h2>
     <ol id="steps">
       <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí la fecha, las horas y cuántas personas van. Después contanos qué querés que sirvamos y ves el total con IVA.</p><span class="lbl">Al instante</span></li>
-      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Preguntanos lo que quieras por WhatsApp, o reservá en línea: generás tu cotización y te mandamos por WhatsApp los datos para el anticipo.</p><div class="paths"><a href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20tengo%20unas%20preguntas%20sobre%20el%20carrito." target="_blank" rel="noopener">Preguntar por WhatsApp</a><a href="#cotizar">Reservar en línea</a></div></li>
+      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Preguntanos lo que quieras por WhatsApp, o generá tu cotización y reservá por WhatsApp. Te confirmamos la fecha y te pasamos los datos para el anticipo.</p><div class="paths"><a href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20tengo%20unas%20preguntas%20sobre%20el%20carrito." target="_blank" rel="noopener">Preguntar por WhatsApp</a><a href="#cotizar">Cotizar</a></div></li>
       <li class="rv"><span class="num">3</span><h3>Llegamos</h3><p>Llegamos con tiempo, montamos el carrito y servimos durante las horas que reservaste. Al final recogemos todo.</p></li>
       <li class="rv"><span class="num">4</span><h3>Disfrutá el café</h3><p>Vos y tus invitados piden las veces que quieran. Del resto nos encargamos nosotros.</p><span class="lbl">Café, sin prisa</span></li>
     </ol>
@@ -1282,7 +1280,7 @@ body.incot .bk-top{top:0}
       <div>
         <!-- FOTO pendiente: el carrito LENTO! trabajando · horizontal 3:2, luz natural -->
         <h3>Nuestros baristas</h3>
-        <p class="t">Vienen del café de especialidad y del trabajo en eventos. El café va calibrado, siempre. Con más de 75 personas van dos baristas.</p>
+        <p class="t">Vienen del café de especialidad y del trabajo en eventos. Con más de 75 personas van dos baristas.</p>
       </div>
       <div class="roast">
         <p class="lbl">Lo que necesitamos de vos</p>
@@ -1330,12 +1328,12 @@ body.incot .bk-top{top:0}
     <div class="faq">
       <details open><summary>¿Cuánto espacio y electricidad necesita el carrito?</summary><div class="a"><p>Un espacio plano de 3 × 2.5 m y 2 tomacorrientes de 120 V en circuitos distintos, cerca del carrito. Si es al aire libre, que esté bajo techo o toldo.</p></div></details>
       <details><summary>¿Con cuánta anticipación tengo que reservar?</summary><div class="a"><p>Con al menos 3 días. Para sábados, mejor con 3 o 4 semanas: la fecha es de quien paga primero el anticipo.</p></div></details>
-      <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>A San Salvador y La Libertad, con un traslado y montaje fijo de $40.00 + IVA, ya incluido en la cotización.</p><p>A otros departamentos también: el transporte va aparte, a $1 por km. Mandanos la ubicación y te decimos el monto antes de que pagués nada.</p></div></details>
-      <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Reservás con $200.00 + IVA ($226.00). Con más de 100 invitados, el anticipo es el 50% del total; en eventos de venta, $225.00 + IVA.</p><p>El anticipo se devuelve si cancelás con más de 2 semanas de anticipación; después ya no. El pago final se hace 48 horas antes del evento. La cotización vale 7 días.</p></div></details>
+      <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>A San Salvador y La Libertad, con el traslado y montaje ya incluido en tu cotización.</p><p>A otros departamentos también: el transporte va aparte y se cobra por kilómetro. Mandanos la ubicación y te decimos el monto antes de que pagués nada.</p></div></details>
+      <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Apartás la fecha con un anticipo; el monto exacto aparece en tu cotización. Con más de 100 invitados, el anticipo es la mitad del total.</p><p>El anticipo se devuelve si cancelás con más de 2 semanas de anticipación; con menos tiempo, o si reservás con menos de 2 semanas, ya no. El pago final se hace 48 horas antes del evento. La cotización vale 7 días.</p></div></details>
       <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Tenés un cambio de fecha gratis si nos avisás con más de 2 semanas de anticipación y la nueva fecha está libre. Si cancelás con más de 2 semanas de anticipación, te devolvemos el anticipo; con menos tiempo, ya no.</p></div></details>
-      <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Cada barista sirve unos 50 cafés por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. Desde 76: 2 baristas, 3 horas o más.</p></div></details>
-      <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de $450.00 + IVA ($508.50) y reservás con $225.00 + IVA ($254.25). En San Salvador y La Libertad se suma el traslado y montaje de $40.00 + IVA; en otros departamentos, el transporte va aparte, a $1 por km. Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento.</p></div></details>
-      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: la leche deslactosada va incluida siempre. Leche vegetal (almendra, avena o las dos) con costo adicional. Para veganos, cualquier bebida con leche vegetal; el cold foam de la casa sí lleva lácteos. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
+      <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Cada barista sirve unos 50 cafés por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. Desde 76: 2 baristas, 3 horas o más. Para más de 200 personas armamos una cotización especial por WhatsApp.</p></div></details>
+      <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de ventas y apartás la fecha con un anticipo; los dos montos aparecen en tu cotización, con IVA. En San Salvador y La Libertad el traslado y montaje va incluido; en otros departamentos, el transporte va aparte. Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento. Te mandamos el menú con precios junto con la confirmación.</p></div></details>
+      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: la leche deslactosada va incluida. Leche vegetal (almendra, avena o las dos) con costo adicional. Para veganos, cualquier bebida con leche vegetal; el cold foam de la casa sí lleva lácteos. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
     </div>
   </div>
 </section>
@@ -1348,7 +1346,7 @@ body.incot .bk-top{top:0}
     <div class="grid">
       <div>
         <h2 id="h-cierre">¿Ya tenés fecha?</h2>
-        <p style="margin-top:16px;color:var(--sd);font-size:17px;max-width:32em">Cotizá en 1 minuto y mandanos la cotización por WhatsApp. Con el anticipo la fecha queda tuya, y el día del evento nosotros nos encargamos del café.</p>
+        <p style="margin-top:16px;color:var(--sd);font-size:17px;max-width:32em">Cotizá en 1 minuto y mandanos la cotización por WhatsApp. Con el anticipo, la fecha queda tuya.</p>
         <a class="btn solid" style="margin-top:24px" href="#cotizar">Cotizá en 1 minuto</a>
       </div>
       <div class="ct">
