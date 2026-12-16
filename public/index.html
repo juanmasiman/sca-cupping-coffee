@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232E2924'/%3E%3Crect x='8' y='14' width='48' height='36' fill='none' stroke='%23E8E0CF' stroke-width='5' transform='rotate(-8 32 32)'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='900' font-size='24' fill='%23E8E0CF' text-anchor='middle' transform='rotate(-8 32 32)'%3EL!%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"LENTO!","legalName":"LENTO, S.A.S. de C.V.","description":"Carrito de café de especialidad para eventos privados.","url":"https://lento.cafe/","image":"https://lento.cafe/og.jpg","telephone":"+50372107773","email":"hola@lento.cafe","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"San Salvador","addressCountry":"SV"},"areaServed":[{"@type":"AdministrativeArea","name":"San Salvador"},{"@type":"AdministrativeArea","name":"La Libertad"},{"@type":"Country","name":"El Salvador"}],"sameAs":["https://www.instagram.com/lentocafesv/"],"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Carrito de café de especialidad para eventos","serviceType":"Catering de café"},"priceCurrency":"USD","price":"678.00","description":"$678.00 con IVA para 50 personas, 2 h, en San Salvador"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"LENTO!","legalName":"LENTO, S.A.S. de C.V.","description":"Carrito de café de especialidad para eventos privados.","url":"https://lento.cafe/","image":"https://lento.cafe/og.jpg","telephone":"+50372107773","email":"hola@lento.cafe","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"San Salvador","addressCountry":"SV"},"areaServed":[{"@type":"AdministrativeArea","name":"San Salvador"},{"@type":"AdministrativeArea","name":"La Libertad"},{"@type":"Country","name":"El Salvador"}],"sameAs":["https://www.instagram.com/lentocafesv/"],"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Carrito de café de especialidad para eventos","serviceType":"Catering de café"},"priceCurrency":"USD","price":"723.20","description":"$723.20 con IVA para 50 personas, 2 h, en San Salvador, con traslado y montaje"}}</script>
 <link rel="preload" href="/shared/fonts/archivo-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/shared/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -604,7 +604,9 @@ footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;fon
 #hero{height:140vh}
 #hero h2{font-size:clamp(44px,min(6vw,10vh),96px);line-height:.92;font-weight:900;font-stretch:72%}
 #hero .read b{white-space:nowrap}
-#hero .read div:first-child b,#hero .read div:nth-child(2) b{min-width:4.6ch}
+#hero .read b{font-size:clamp(18px,1.8vw,26px)}
+#hero .read{grid-template-columns:repeat(2,auto);row-gap:14px}
+#hero .read div:nth-child(2){border-right:0}
 
 /* ---------- cards & documents ---------- */
 .pk article.mid{background:var(--manila);color:var(--ink);box-shadow:var(--off-lg) var(--off-lg) 0 0 var(--ink)}
@@ -775,7 +777,7 @@ body.incot .bk-top{top:0}
     <p class="lbl">LENTO! · Carrito de espresso para eventos</p>
     <h1 id="h-hero" class="wide">Espresso de especialidad, en tu evento.</h1>
     <p class="lede">Llegamos con el carrito, una La Marzocco Linea Mini R y baristas de café de especialidad. Montamos, servimos y al final recogemos todo. Las bebidas son ilimitadas, para que tus invitados repitan las veces que quieran.</p>
-    <p class="pt-price">50 personas, 2 h: <b>$678.00</b> con IVA</p>
+    <p class="pt-price">50 personas, 2 h en San Salvador: <b>$723.20</b> con IVA</p>
     <form class="hq boleto" id="hq" novalidate>
       <div class="stub"><label class="lbl" for="hqd">¿Está libre tu fecha?</label><input type="date" id="hqd" aria-describedby="hqe"><span class="hq-err" id="hqe" role="alert"></span></div>
       <div class="go"><button class="btn solid" type="submit">Ver precio y disponibilidad</button></div>
@@ -790,9 +792,9 @@ body.incot .bk-top{top:0}
       <dl>
         <dt>Máquina</dt><dd>La Marzocco Linea Mini R</dd>
         <dt>Molino</dt><dd>Anfim Luna</dd>
-        <dt>Receta</dt><dd>18 g → 36 g · 27–30 s</dd>
+        <dt>Café</dt><dd>calibrado en cada evento</dd>
         <dt>Baristas</dt><dd>1 o 2, según tus invitados</dd>
-        <dt>Leches</dt><dd>entera, deslactosada y vegetal</dd>
+        <dt>Leches</dt><dd>entera, deslactosada o vegetal (almendra o avena)</dd>
         <dt>Zona</dt><dd>San Salvador y La Libertad; otros departamentos, con transporte aparte</dd>
       </dl>
     </div>
@@ -805,8 +807,8 @@ body.incot .bk-top{top:0}
   <h2 id="h-valor" class="vh">Lo que incluye</h2>
   <ul class="vp">
     <li><h3>Carrito, máquina y baristas</h3><p class="lbl">Linea Mini R · 1 o 2 baristas</p></li>
-    <li><h3>Cada shot, pesado</h3><p class="lbl">18 g → 36 g · 27–30 s</p></li>
-    <li><h3>Total con IVA, antes de reservar</h3><p class="lbl">50 personas · 2 h · $678.00</p></li>
+    <li><h3>Café calibrado, siempre</h3><p class="lbl">Cold brew de la receta de Byron, campeón nacional</p></li>
+    <li><h3>Total con IVA, antes de reservar</h3><p class="lbl">50 personas · 2 h · $723.20</p></li>
   </ul>
 </section>
 
@@ -826,13 +828,13 @@ body.incot .bk-top{top:0}
 <section id="hero" class="on-dark" aria-labelledby="h-receta">
   <div class="stick">
     <div>
-      <p class="lbl" style="color:var(--sd)">Receta del espresso · Linea Mini R</p>
-      <h2 id="h-receta" style="margin-top:16px">18&nbsp;g de café. 36&nbsp;g en la taza.</h2>
-      <div class="read" aria-label="Receta del espresso">
-        <div><b id="r-t">00.0 s</b><span>Tiempo</span></div>
-        <div><b id="r-g">0.0 g</b><span>En la taza</span></div>
-        <div><b>18 g</b><span>Dosis</span></div>
-        <div><b>93 °C</b><span>Agua</span></div>
+      <p class="lbl" style="color:var(--sd)">El espresso · Linea Mini R</p>
+      <h2 id="h-receta" style="margin-top:16px">Café calibrado, siempre.</h2>
+      <div class="read" aria-label="Lo que servimos">
+        <div><b>Linea Mini R</b><span>Máquina</span></div>
+        <div><b>Calibrado</b><span>En cada evento</span></div>
+        <div><b>60 por hora</b><span>Bebidas por barista</span></div>
+        <div><b>Cold brew</b><span>Receta de campeón</span></div>
       </div>
     </div>
     <figure aria-hidden="true">
@@ -881,7 +883,7 @@ body.incot .bk-top{top:0}
         <rect x="90" y="522" width="220" height="40" fill="#1C1A16"/>
         <rect x="90" y="518" width="220" height="6" fill="#4A433B"/>
         <rect x="150" y="532" width="100" height="22" fill="#D3DBB8"/>
-        <text id="sc" x="244" y="549" text-anchor="end" font-family="Courier Prime, monospace" font-weight="700" font-size="17" fill="#1C1A16">0.0 g</text>
+        <text id="sc" x="200" y="549" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="16" fill="#1C1A16">LENTO!</text>
         <rect x="70" y="562" width="260" height="10" fill="#4A433B"/>
       </svg>
     </figure>
@@ -895,7 +897,7 @@ body.incot .bk-top{top:0}
   <div class="wrap">
     <div class="head">
       <div><p class="lbl">Qué llevamos a tu evento</p><h2 id="h-beb" style="margin-top:12px">Lo que van a tomar tus invitados.</h2></div>
-      <p>Pesamos cada shot: 18&nbsp;g de café molido, 36&nbsp;g en la taza. El paquete LENTO! lleva espresso, americano, latte y cappuccino, calientes o con hielo; MÁS LENTO! suma el matcha y una bebida personalizada para tu evento. Abajo van las recetas con sus números.</p>
+      <p>Café calibrado, siempre. El paquete LENTO! lleva espresso, americano, latte y cappuccino, calientes o con hielo, y cold brew; MÁS LENTO! suma el matcha y una bebida personalizada para tu evento.</p>
     </div>
     <div class="drinks">
       <article class="drink rv">
@@ -904,7 +906,7 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 40h60l-6 56q-1 8-9 8H45q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path d="M90 52q16 0 14 16t-17 14" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M34 72h52l-3 24q-1 6-7 6H44q-6 0-7-6z" fill="#2E2924"/><rect class="fill" x="34" y="70" width="52" height="5" fill="#B5AC9B"/><rect x="18" y="106" width="84" height="4" fill="#1C1A16"/></svg>
         </div>
         <h3>Espresso</h3>
-        <dl><dt>Dosis</dt><dd>18 g</dd><dt>En la taza</dt><dd>36 g</dd><dt>Tiempo</dt><dd>27–30 s</dd><dt>Agua</dt><dd>93 °C</dd></dl>
+        <dl><dt>Café</dt><dd>calibrado en cada evento</dd><dt>Servido</dt><dd>en taza chica</dd></dl>
       </article>
       <article class="drink rv tw">
         <div class="cupbox">
@@ -912,7 +914,7 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 50h60l-6 54q-1 6-7 6H43q-6 0-7-6z" fill="#2E2924"/><path class="fill" d="M30 46h60v6H30z" fill="#4A433C"/><g class="ice"><rect x="42" y="58" width="16" height="14" rx="3" transform="rotate(-10 50 65)"/><rect x="61" y="61" width="16" height="14" rx="3" transform="rotate(8 69 68)"/><rect x="49" y="77" width="15" height="13" rx="3" transform="rotate(-4 56 83)"/></g><g class="steam"><path d="M46 18q-5-6 0-11t0-11"/><path d="M60 18q-5-6 0-11t0-11"/><path d="M74 18q-5-6 0-11t0-11"/></g></svg><span class="hc" aria-hidden="true"><span class="h">Caliente</span><span class="c">Con hielo</span></span>
         </div>
         <h3>Americano</h3>
-        <dl><dt>Espresso</dt><dd>doble, 36 g</dd><dt>Agua</dt><dd>filtrada</dd><dt>Servido</dt><dd>caliente</dd><dt>Frío</dt><dd>con hielo</dd></dl>
+        <dl><dt>Base</dt><dd>espresso doble</dd><dt>Servido</dt><dd>caliente o con hielo</dd></dl>
       </article>
       <article class="drink rv tw tw2">
         <div class="cupbox">
@@ -920,7 +922,7 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 46h60l-6 58q-1 6-7 6H43q-6 0-7-6z" fill="#E8E0CF"/><path class="fill" d="M33 76h54l-3 28q-1 6-7 6H43q-6 0-7-6z" fill="#4A433C"/><path class="fill" d="M30 40h60v8H30z" fill="#F6F3EC" stroke="#CFC8BA"/><g class="ice"><rect x="42" y="58" width="16" height="14" rx="3" transform="rotate(-10 50 65)"/><rect x="61" y="61" width="16" height="14" rx="3" transform="rotate(8 69 68)"/><rect x="49" y="77" width="15" height="13" rx="3" transform="rotate(-4 56 83)"/></g><g class="steam"><path d="M46 18q-5-6 0-11t0-11"/><path d="M60 18q-5-6 0-11t0-11"/><path d="M74 18q-5-6 0-11t0-11"/></g></svg><span class="hc" aria-hidden="true"><span class="h">Caliente</span><span class="c">Con hielo</span></span>
         </div>
         <h3>Latte</h3>
-        <dl><dt>Espresso</dt><dd>doble, 36 g</dd><dt>Leche</dt><dd>180 ml</dd><dt>Leche a</dt><dd>60 °C</dd><dt>Frío</dt><dd>con hielo</dd></dl>
+        <dl><dt>Base</dt><dd>espresso doble</dd><dt>Leche</dt><dd>la que elijás</dd><dt>Servido</dt><dd>caliente o con hielo</dd></dl>
       </article>
       <article class="drink rv">
         <div class="cupbox">
@@ -928,7 +930,15 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M28 50h64l-7 48q-1 8-9 8H44q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path d="M91 60q15 0 13 14t-16 12" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M32 66h56l-5 32q-1 6-7 6H45q-6 0-7-6z" fill="#4A433C"/><path class="fill" d="M30 52h60q0 14-30 14T30 52z" fill="#F6F3EC" stroke="#CFC8BA"/><path d="M48 58q12 6 24 0" fill="none" stroke="#B5AC9B" stroke-width="2.5"/><rect x="16" y="108" width="88" height="4" fill="#1C1A16"/></svg>
         </div>
         <h3>Cappuccino</h3>
-        <dl><dt>Espresso</dt><dd>doble, 36 g</dd><dt>Leche</dt><dd>más espuma</dd><dt>Taza</dt><dd>corta</dd><dt>Servido</dt><dd>caliente</dd></dl>
+        <dl><dt>Base</dt><dd>espresso doble</dd><dt>Leche</dt><dd>más espuma</dd><dt>Servido</dt><dd>caliente</dd></dl>
+      </article>
+      <article class="drink rv">
+        <div class="cupbox">
+          <span class="tape" style="background:var(--manila)">LENTO!</span>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 44h60l-6 60q-1 6-7 6H43q-6 0-7-6z" fill="#2E2924"/><g fill="#F6F3EC" stroke="#1C1A16" stroke-width="1.5"><rect x="40" y="54" width="16" height="14" rx="3" transform="rotate(-10 48 61)"/><rect x="60" y="58" width="16" height="14" rx="3" transform="rotate(8 68 65)"/><rect x="48" y="74" width="15" height="13" rx="3" transform="rotate(4 55 80)"/></g><rect x="18" y="114" width="84" height="4" fill="#1C1A16"/></svg>
+        </div>
+        <h3>Cold brew</h3>
+        <dl><dt>Receta</dt><dd>de Byron, campeón nacional</dd><dt>Servido</dt><dd>con hielo</dd></dl>
       </article>
       <article class="drink rv">
         <div class="cupbox">
@@ -936,7 +946,7 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 44h60l-6 60q-1 6-7 6H43q-6 0-7-6z" fill="#F6F3EC"/><path class="fill" d="M32 66h56l-4 38q-1 6-7 6H43q-6 0-7-6z" fill="#C5CFA4"/><path class="fill" d="M30 40h60v10H30z" fill="#D3DBB8"/></svg>
         </div>
         <h3>Matcha</h3>
-        <dl><dt>Matcha</dt><dd>2.5 g</dd><dt>Agua</dt><dd>35 ml a 80 °C</dd><dt>Leche</dt><dd>180 ml</dd><dt>Frío</dt><dd>con cold foam</dd></dl>
+        <dl><dt>Matcha</dt><dd>batido al momento</dd><dt>Leche</dt><dd>la que elijás</dd><dt>Frío</dt><dd>con cold foam</dd></dl>
       </article>
       <article class="drink rv">
         <div class="cupbox">
@@ -944,11 +954,11 @@ body.incot .bk-top{top:0}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 50h60l-6 54q-1 6-7 6H43q-6 0-7-6z" fill="#B5AC9B"/><path class="fill" d="M31 58h58l-1 10H32z" fill="#2E2924"/><path class="fill" d="M30 36h60v14H30z" fill="#E9CFC6"/><path d="M44 30l8-6 6 6 8-6 8 6" fill="none" stroke="#1C1A16" stroke-width="2"/></svg>
         </div>
         <h3>Bebida personalizada</h3>
-        <dl><dt>Qué es</dt><dd>una receta para tu evento</dd><dt>Por ejemplo</dt><dd>tiramisú, pistacho, caramelo salado</dd><dt>Base</dt><dd>doble, 36 g</dd><dt>Cold foam</dt><dd>de la casa</dd></dl>
+        <dl><dt>Qué es</dt><dd>una receta para tu evento</dd><dt>Por ejemplo</dt><dd>tiramisú, pistacho, caramelo salado</dd><dt>Base</dt><dd>espresso doble</dd><dt>Cold foam</dt><dd>de la casa, lleva lácteos</dd></dl>
       </article>
     </div>
     <div class="milks">
-      <b>Leches incluidas, siempre:</b><span>entera</span><span>deslactosada</span><span>una vegetal</span>
+      <b>Leches incluidas, siempre:</b><span>entera</span><span>deslactosada</span><span>vegetal: almendra o avena</span>
       <a class="btn solid" style="margin-left:auto" href="#cotizar">Cotizá en 1 minuto</a>
     </div>
   </div>
@@ -973,7 +983,7 @@ body.incot .bk-top{top:0}
   <div class="wrap">
     <div class="pkhead">
       <div><p class="lbl">Paquetes</p><h2 id="h-pk" style="margin-top:10px">Elegí el menú. El precio ya trae todo.</h2></div>
-      <p class="pkintro">Cada precio incluye carrito, barista, café, las tres leches, vasos, montaje y transporte en San Salvador. En La Libertad y otros departamentos, el transporte va aparte, a $1.25 por milla.</p>
+      <p class="pkintro">Cada precio incluye carrito, barista, café, las tres leches, vasos, y traslado y montaje en San Salvador ($40.00 + IVA). En La Libertad y otros departamentos, el transporte va aparte, a $1 por km.</p>
     </div>
     <div class="pkg" role="group" aria-labelledby="pkgL">
       <span class="pkgl" id="pkgL">¿Para cuántas personas?</span>
@@ -982,25 +992,25 @@ body.incot .bk-top{top:0}
     <div class="pk">
       <article>
         <h3>LENTO!</h3>
-        <p class="price" data-pkp="clasico">$678.00<small>con IVA</small></p>
-        <ul><li>Espresso, americano, latte, cappuccino</li><li>Calientes o con hielo</li><li>Entera, deslactosada y una vegetal</li></ul>
+        <p class="price" data-pkp="clasico">$723.20<small>con IVA</small></p>
+        <ul><li>Espresso, americano, latte, cappuccino</li><li>Calientes o con hielo, y cold brew</li><li>Entera, deslactosada o vegetal (almendra o avena)</li></ul>
         <a class="btn" href="#cotizar" data-pk="clasico">Cotizar LENTO!</a>
       </article>
       <article class="mid">
         <span class="badge">Recomendado</span>
         <h3>MÁS LENTO!</h3>
-        <p class="price" data-pkp="especial">$762.75<small>con IVA</small></p>
+        <p class="price" data-pkp="especial">$807.95<small>con IVA</small></p>
         <ul><li>Todo lo de LENTO!</li><li>Matcha: latte caliente o con hielo, y cold foam</li><li>1 bebida personalizada</li></ul>
         <a class="btn" href="#cotizar" data-pk="especial">Cotizar MÁS LENTO!</a>
       </article>
       <article>
         <h3>LENTÍSIMO!</h3>
-        <p class="price" data-pkp="firma">$904.00<small>con IVA</small></p>
+        <p class="price" data-pkp="firma">$949.20<small>con IVA</small></p>
         <ul><li>Todo lo de MÁS LENTO!</li><li>Café filtrado ilimitado</li><li>Vasos impresos con tu logo o monograma</li></ul>
         <a class="btn" href="#cotizar" data-pk="firma">Cotizar LENTÍSIMO!</a>
       </article>
     </div>
-    <p class="pknote" id="pkNote">Precios con IVA para 50 personas y 2 horas de servicio. Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.</p>
+    <p class="pknote" id="pkNote">Precios con IVA para 50 personas y 2 horas de servicio en San Salvador. Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.</p>
   </div>
 </section>
 
@@ -1073,6 +1083,8 @@ body.incot .bk-top{top:0}
           </div>
         </div>
         <div class="warn" id="capw" hidden role="status"><span id="capt"></span><button type="button" id="to3">Deshacer</button></div>
+        <p class="fl" style="margin-top:30px" id="vegL">Leche vegetal</p>
+        <div class="chips" id="vegC" role="radiogroup" aria-labelledby="vegL"></div>
         <p class="fl" style="margin-top:30px" id="tipoL">¿Qué tipo de evento es?</p>
         <div class="chips" id="tipoC" role="radiogroup" aria-labelledby="tipoL"></div>
       </div>
@@ -1080,7 +1092,7 @@ body.incot .bk-top{top:0}
       <!-- 4. MENÚ -->
       <div class="bk-pane" data-step="menu" hidden>
         <h3>¿Qué servimos?</h3>
-        <p class="sub">Todos llevan bebidas ilimitadas y las tres leches: entera, deslactosada y una vegetal. Los precios ya incluyen IVA.</p>
+        <p class="sub">Todos llevan bebidas ilimitadas, cold brew y las tres leches: entera, deslactosada o vegetal (almendra o avena). Los precios ya incluyen IVA.</p>
         <div class="pkr" id="pkr" role="radiogroup" aria-label="Paquete"></div>
         <div class="warn" id="pkw" hidden role="status"></div>
         <p class="fl" style="margin-top:26px" id="exL">Extras</p>
@@ -1154,15 +1166,15 @@ body.incot .bk-top{top:0}
       <div>
         <!-- FOTO pendiente: el carrito LENTO! trabajando · horizontal 3:2, luz natural -->
         <h3>Nuestros baristas</h3>
-        <p class="t">Vienen del café de especialidad y del trabajo en eventos. Antes de abrir el servicio ajustan el molino con el café del día y prueban los primeros shots. Con más de 75 personas van dos baristas.</p>
+        <p class="t">Vienen del café de especialidad y del trabajo en eventos. El café va calibrado, siempre. Nuestro cold brew es la receta de Byron, campeón nacional. Con más de 75 personas van dos baristas.</p>
       </div>
       <div class="roast">
         <p class="lbl">Lo que necesitamos de vos</p>
-        <h3 style="margin-top:12px;font-size:clamp(30px,3vw,40px)">Un espacio y un enchufe.</h3>
+        <h3 style="margin-top:12px;font-size:clamp(30px,3vw,40px)">Un espacio y un tomacorriente.</h3>
         <p style="margin-top:12px">Armamos el carrito en el lugar y al terminar lo recogemos todo. De tu lado solo necesitamos esto:</p>
         <dl>
           <dt>Espacio</dt><dd>3 × 2.5 m, plano</dd>
-          <dt>Electricidad</dt><dd>120 V, 15 A, a menos de 10 m</dd>
+          <dt>Electricidad</dt><dd>1 tomacorriente de 120 V y 15 A, a menos de 10 m</dd>
           <dt>Si es afuera</dt><dd>bajo techo o toldo</dd>
         </dl>
         <p style="margin-top:14px;font:400 13px/1.4 var(--doc);color:var(--string)">¿Dudas sobre tu lugar? Mandanos una foto por WhatsApp al +503 7210 7773 y te decimos si funciona.</p>
@@ -1200,14 +1212,14 @@ body.incot .bk-top{top:0}
     <p class="lbl">Preguntas frecuentes</p>
     <h2 id="h-faq" style="margin-top:12px">Antes de reservar.</h2>
     <div class="faq">
-      <details open><summary>¿Cuánto espacio y electricidad necesita el carrito?</summary><div class="a"><p>Un espacio plano de 3 × 2.5 m y un circuito de 120 V y 15 A a menos de 10 m del carrito, solo para la máquina. Si es al aire libre, que esté bajo techo o toldo.</p></div></details>
+      <details open><summary>¿Cuánto espacio y electricidad necesita el carrito?</summary><div class="a"><p>Un espacio plano de 3 × 2.5 m y 1 tomacorriente de 120 V y 15 A a menos de 10 m del carrito. Si es al aire libre, que esté bajo techo o toldo.</p></div></details>
       <details><summary>¿Con cuánta anticipación tengo que reservar?</summary><div class="a"><p>Con al menos 3 días. Para sábados, mejor con 3 o 4 semanas: hacemos un evento a la vez y la fecha es de quien paga primero el anticipo.</p></div></details>
-      <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>San Salvador y La Libertad; otros departamentos, con transporte aparte. En San Salvador el transporte va incluido, hasta 20 millas ida y vuelta.</p><p>En La Libertad y otros departamentos se cobra aparte, a $1.25 por milla ida y vuelta. Mandanos la ubicación y te decimos el monto antes de que pagués nada.</p></div></details>
-      <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Reservás con $200.00 + IVA ($226.00), no reembolsable. Con más de 100 invitados, el anticipo es el 50% del total; en eventos de venta, $225.00 + IVA.</p><p>El pago final se hace 48 horas antes del evento. La cotización vale 15 días.</p></div></details>
-      <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Tenés un cambio de fecha gratis si nos avisás con más de 7 días y la nueva fecha está libre. Si cancelás, el anticipo no se devuelve.</p></div></details>
+      <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>San Salvador y La Libertad; otros departamentos, con transporte aparte. En San Salvador cobramos un traslado y montaje fijo de $40.00 + IVA, ya incluido en la cotización.</p><p>En La Libertad y otros departamentos, el transporte va aparte, a $1 por km. Mandanos la ubicación y te decimos el monto antes de que pagués nada.</p></div></details>
+      <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Reservás con $200.00 + IVA ($226.00), no reembolsable. Con más de 100 invitados, el anticipo es el 50% del total; en eventos de venta, $225.00 + IVA.</p><p>El pago final se hace 48 horas antes del evento. La cotización vale 7 días.</p></div></details>
+      <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Tenés un cambio de fecha gratis si nos avisás con más de 2 semanas de anticipación y la nueva fecha está libre. Si cancelás, el anticipo no se devuelve.</p></div></details>
       <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Un barista prepara unas 60 bebidas por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más.</p></div></details>
-      <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de $450.00 + IVA ($508.50) y reservás con $225.00 + IVA ($254.25). Fuera de San Salvador, el transporte va aparte. Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento.</p></div></details>
-      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sí. Siempre llevamos leche entera, deslactosada y una vegetal, sin costo extra. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
+      <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de $450.00 + IVA ($508.50) y reservás con $225.00 + IVA ($254.25). En San Salvador se suma el traslado y montaje de $40.00 + IVA; fuera de San Salvador, el transporte va aparte, a $1 por km. Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento.</p></div></details>
+      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: siempre llevamos leche entera, deslactosada y una vegetal (almendra o avena, la que elijás), sin costo extra. Para veganos, cualquier bebida con leche vegetal; el cold foam de la casa sí lleva lácteos. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
     </div>
   </div>
 </section>
@@ -1250,7 +1262,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- HERO POUR ---------- */
 const hero=$('hero');
-const els={s1:$('s1'),s2:$('s2'),s1b:$('s1b'),s2b:$('s2b'),d1:$('d1'),d2:$('d2'),liq:$('liq'),cr:$('crema'),cr2:$('crema2'),sc:$('sc'),rt:$('r-t'),rg:$('r-g'),hint:$('hint'),steam:$('steam')};
+const els={s1:$('s1'),s2:$('s2'),s1b:$('s1b'),s2b:$('s2b'),d1:$('d1'),d2:$('d2'),liq:$('liq'),cr:$('crema'),cr2:$('crema2'),hint:$('hint'),steam:$('steam')};
 let intro=0,scrollP=0,raf=0;
 const CUP_BOTTOM=518,CUP_MAX=110,STREAM_TOP=170;
 function drawPour(p){
@@ -1268,10 +1280,6 @@ function drawPour(p){
   els.liq.setAttribute('y',surf);els.liq.setAttribute('height',level);
   els.cr.setAttribute('y',surf);els.cr.setAttribute('height',cremaH);
   els.cr2.setAttribute('y',surf);els.cr2.setAttribute('height',Math.min(4,cremaH*.35));
-  const t=p*28.5,g=p*36;
-  els.rt.textContent=(t<10?'0':'')+t.toFixed(1)+' s';
-  els.rg.textContent=g.toFixed(1)+' g';
-  els.sc.textContent=g.toFixed(1)+' g';
   els.steam.style.opacity=Math.min(1,p*2);
   els.hint.style.opacity=p>0.5?0:1;
 }
@@ -1329,7 +1337,7 @@ const BANCO={banco:'[banco]',tipo:'[tipo de cuenta]',numero:'[número de cuenta]
 const P={base:40000,guest:400,barista2:15000,extraHourPerGuest:150,extraHourMin:10000,iva:0.13,
   pk:{clasico:{n:'LENTO!',add:0,inc:[]},especial:{n:'MÁS LENTO!',add:150,inc:['matcha','temp1']},firma:{n:'LENTÍSIMO!',add:400,inc:['matcha','temp1','filtrado','vasos']}},
   matcha:75,temp:75,filtrado:150,vasos:100,
-  deposit:20000,ventaMin:45000,ventaDep:22500,cap2:75,cap3:100,second:76};
+  deposit:20000,ssFee:4000,ventaMin:45000,ventaDep:22500,cap2:75,cap3:100,second:76};
 const H0=6,H1=23,SPAN=H1-H0;          // franja visible: 6 a. m. a 11 p. m.
 const SETUP=1,TEAR=1;                  // montaje antes y desmontaje después, en horas
 const FIRST=7,LAST=22;                 // el servicio empieza desde las 7 y termina a más tardar a las 10 p. m.
@@ -1384,7 +1392,9 @@ function nearbyDays(v,h,pref,max=3){
 }
 
 /* ---------- ESTADO ---------- */
-const S={date:null,h:2,start:16,g:50,tipo:'boda',muni:null,pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false};
+const S={date:null,h:2,start:16,g:50,tipo:'boda',muni:null,veg:'almendra',pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false};
+const VEGS=[['almendra','Almendra'],['avena','Avena']];
+const vegN=()=>(VEGS.find(v=>v[0]===S.veg)||VEGS[0])[1];
 const hasPk=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(P.pk,k);
 const far=()=>!!S.muni&&S.muni!=='ss';
 const farN=()=>S.muni==='ll'?'La Libertad':'tu departamento';
@@ -1395,7 +1405,7 @@ const eff=()=>({...S,pk:pkEff(),vasos:S.vasos&&cupsOK()});
 let auto3=null;
 let step=0;
 let cur=new Date(minD.getFullYear(),minD.getMonth(),1);
-try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,150,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos'].forEach(k=>{S[k]=sv[k]===true;});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,150,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos'].forEach(k=>{S[k]=sv[k]===true;});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(['almendra','avena'].includes(sv.veg))S.veg=sv.veg;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
 const save=()=>{try{localStorage.setItem('lento-cot2',JSON.stringify(S))}catch(e){}};
 const stepList=()=>STEPS.filter(s=>!(s[0]==='menu'&&S.tipo==='venta'));
 
@@ -1403,7 +1413,7 @@ function calc(s){
   const g=s.g,h=s.h,pk=P.pk[s.pk];
   const lines=[];
   const farS=!!s.muni&&s.muni!=='ss';
-  lines.push([`Servicio base: carrito, barista y bebidas ilimitadas, ${g} personas, 2 h${farS?'':', transporte en San Salvador incluido'}`,P.base+P.guest*g]);
+  lines.push([`Servicio base: carrito, barista y bebidas ilimitadas, ${g} personas, 2 h`,P.base+P.guest*g]);
   if(pk.add) lines.push([`Paquete ${pk.n}: ${s.pk==='firma'?'matcha, bebida personalizada, filtrado y vasos':'matcha y bebida personalizada'}`,pk.add*g]);
   if(g>=P.second) lines.push(['Segundo barista',P.barista2]);
   if(h>2){const per=Math.max(P.extraHourPerGuest*g,P.extraHourMin);lines.push([`${h-2} hora${h-2>1?'s':''} extra`,per*(h-2)]);}
@@ -1412,14 +1422,15 @@ function calc(s){
   if(s.temp>0) lines.push([`${s.temp} bebida${s.temp>1?'s personalizadas':' personalizada'} extra`,P.temp*g*s.temp]);
   if(s.filtrado&&!hasF) lines.push(['Café filtrado ilimitado',P.filtrado*g]);
   if(s.vasos&&!hasV) lines.push([`Vasos impresos con tu logo (${g})`,P.vasos*g]);
+  if(!farS) lines.push(['Traslado y montaje en San Salvador',P.ssFee]);
   const sub=lines.reduce((a,l)=>a+l[1],0);
   return {lines,sub,iva:iva(sub),tot:sub+iva(sub)};
 }
-if(DEMO||location.protocol==='file:')[[75,2,'clasico',79100],[50,2,'clasico',67800],[100,3,'clasico',124300],[50,4,'clasico',90400]].forEach(([g,h,pk,exp])=>{
+if(DEMO||location.protocol==='file:')[[75,2,'clasico',83620],[50,2,'clasico',72320],[100,3,'clasico',128820],[50,4,'clasico',94920]].forEach(([g,h,pk,exp])=>{
   const r=calc({g,h,pk,matcha:false,temp:0,filtrado:false,vasos:false});
   console[r.tot===exp?'log':'error']('LENTO! check',g,'inv',h,'h',pk,money(r.tot),r.tot===exp?'OK':'esperado '+money(exp));
 });
-function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio. Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.`;}
+function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio en San Salvador. Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.`;}
 pkPrices(50,2);
 $('pkG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pkG').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});pkPrices(+b.dataset.g,+b.dataset.h);});
 const special=()=>'';
@@ -1514,6 +1525,7 @@ $('strip').addEventListener('pointermove',e=>{if(!drag)return;const s=clampS(hou
 const MUNIS=[['ss','San Salvador'],['ll','La Libertad'],['otro','Otro departamento']];
 const SIZES=[['Íntimo',25,'hasta 25'],['Mediano',50,'hasta 50'],['Grande',75,'hasta 75'],['Casa llena',100,'hasta 100'],['Más de 100',120,'hasta 150']];
 $('tipoC').innerHTML=TIPOS.map(([v,n])=>`<label><input type="radio" name="tipo" value="${v}"><span>${n}</span></label>`).join('');
+$('vegC').innerHTML=VEGS.map(([v,n])=>`<label><input type="radio" name="veg" value="${v}"><span>${n}</span></label>`).join('');
 $('muniC').innerHTML=MUNIS.map(([v,n])=>`<label><input type="radio" name="muni" value="${v}"><span>${n}</span></label>`).join('');
 $('sizes').innerHTML=SIZES.map(([n,g,t])=>`<button type="button" data-g="${g}"><b>${n}</b><small>${t}</small></button>`).join('');
 const muniN=()=>(MUNIS.find(m=>m[0]===S.muni)||[0,'por definir'])[1];
@@ -1521,7 +1533,7 @@ let lastBar='';
 function renderGuests(){
   $('gOut').textContent=S.g;$('guests').value=S.g;
   document.querySelectorAll('input[name=tipo]').forEach(i=>i.checked=i.value===S.tipo);
-  document.querySelectorAll('input[name=muni]').forEach(i=>i.checked=i.value===S.muni);
+  document.querySelectorAll('input[name=muni]').forEach(i=>i.checked=i.value===S.muni);document.querySelectorAll('input[name=veg]').forEach(i=>i.checked=i.value===S.veg);
   const size=SIZES.find(z=>S.g<=z[1])||SIZES[SIZES.length-1];
   $('sizes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.g===size[1]));
   const big=S.g>P.cap3, bar=S.g>=P.second?2:1;
@@ -1529,7 +1541,7 @@ function renderGuests(){
   $('gStamp').textContent=stamp;
   if(stamp!==lastBar&&lastBar&&!reduce){const s=$('gStamp');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');}
   lastBar=stamp;
-  $('mLine').textContent=`${S.h} h de servicio · bebidas ilimitadas · las tres leches`;
+  $('mLine').textContent=`${S.h} h de servicio · bebidas ilimitadas · 1 tomacorriente de 120 V y 15 A`;
   const w=$('capw');
   if(auto3&&S.g>P.cap2){w.hidden=false;$('capt').textContent=auto3.noSlot?`Con ${S.g} personas el servicio es de 3 horas con 2 baristas, y a esa hora ya no cabe. Elegí otro horario.`:`Con ${S.g} personas el servicio es de 3 horas con 2 baristas. Lo subimos a 3 h${auto3.moved?', '+fmtRange(S.start,S.h):''}.`;$('to3').textContent=auto3.noSlot?'Cambiar horario':'Deshacer';}
   else{w.hidden=true;if(S.g<=P.cap2)auto3=null;}
@@ -1543,11 +1555,12 @@ $('gPlus').addEventListener('click',()=>setG(S.g+5));
 $('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setG(+b.dataset.g);});
 $('tipoC').addEventListener('change',e=>{S.tipo=e.target.value;update();});
 $('muniC').addEventListener('change',e=>{S.muni=e.target.value;update();});
+$('vegC').addEventListener('change',e=>{S.veg=e.target.value;update();});
 $('tipoC').addEventListener('change',()=>{if(S.tipo!=='venta'&&S.g>P.cap2&&S.h<3)setG(S.g);});
 $('to3').addEventListener('click',()=>{if(!auto3)return;if(auto3.noSlot){auto3=null;go(stepList().findIndex(s=>s[0]==='horario'));return;}const p=auto3.prev;auto3=null;S.g=Math.min(p.g,P.cap2);S.h=p.h;S.start=p.start;update();});
 
 /* ---------- 4. MENÚ ---------- */
-const PKD={clasico:'Espresso, americano, latte y cappuccino, calientes o con hielo.',especial:'Todo lo de LENTO!, más matcha y una bebida personalizada.',firma:'Todo lo de MÁS LENTO!, más café filtrado y vasos impresos con tu logo o monograma.'};
+const PKD={clasico:'Espresso, americano, latte y cappuccino, calientes o con hielo, y cold brew.',especial:'Todo lo de LENTO!, más matcha y una bebida personalizada.',firma:'Todo lo de MÁS LENTO!, más café filtrado y vasos impresos con tu logo o monograma.'};
 $('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio" name="pk" value="${k}"><span><b>${v.n}</b><small>${PKD[k]}</small><strong class="pt" id="pt-${k}"></strong><small class="pts" id="pts-${k}"></small>${k==='especial'?'<em>Recomendado</em>':''}</span></label>`).join('');
 $('exl').innerHTML=`
 <label class="exr" id="x-matcha"><input type="checkbox" id="c-matcha"><span class="nm">Matcha<small>latte caliente o con hielo, y cold foam</small></span><span class="pr"></span></label>
@@ -1578,7 +1591,7 @@ $('t-minus').addEventListener('click',()=>{S.temp=Math.max(0,S.temp-1);update();
 /* ---------- 5. RESUMEN ---------- */
 let qn;try{qn=sessionStorage.getItem('lento-qn')}catch(e){}
 if(!qn){qn='LEN-'+ymd(new Date()).slice(2).replace(/-/g,'')+'-'+(crypto.getRandomValues(new Uint32Array(1))[0]%46656).toString(36).toUpperCase().padStart(3,'0');try{sessionStorage.setItem('lento-qn',qn)}catch(e){}}
-const valid=addDays(today,15);
+const valid=addDays(today,7);
 const fmtDMY=d=>d.toLocaleDateString('es-SV',{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'').replace(/ de /g,' ');
 const validTxt=fmtDMY(valid);
 $('qnum').textContent=qn;$('qval').textContent='Precio válido hasta '+validTxt;
@@ -1591,13 +1604,13 @@ function quote(){
   const sum=[`Cotización ${qn} (precio válido hasta ${validTxt})`,`Evento: ${tipoN}`,`Fecha: ${S.date?fmtLong(S.date):'por definir'}`,`Servicio: ${fmtRange(S.start,S.h)} (${S.h} h)`,`Lugar: ${muniN()}`,`Personas: ${S.g}`];
   const q={sum,why,tot:0,ticket:''};
     if(venta){
-    const dep=P.ventaDep+iva(P.ventaDep),min=P.ventaMin+iva(P.ventaMin);
-    sum.push('Modalidad: evento de venta',`Mínimo garantizado: ${money(P.ventaMin)} + IVA = ${money(min)}`,`Anticipo: ${money(dep)} (no reembolsable)`);if(far())sum.push(`Transporte a ${farN()}: aparte, a $1.25 por milla ida y vuelta (me confirman el monto con la ubicación)`);
-    Object.assign(q,{venta:true,min,dep,tot:min,ticket:'Mín. '+money(min)});return q;
+    const dep=P.ventaDep+iva(P.ventaDep),min=P.ventaMin+iva(P.ventaMin),fee=far()?0:P.ssFee+iva(P.ssFee);
+    sum.push('Modalidad: evento de venta',`Mínimo garantizado: ${money(P.ventaMin)} + IVA = ${money(min)}`,far()?`Transporte a ${farN()}: aparte, a $1 por km (me confirman el monto con la ubicación)`:`Traslado y montaje en San Salvador: ${money(P.ssFee)} + IVA = ${money(fee)}`,`Anticipo: ${money(dep)} (no reembolsable)`,`Leche vegetal: ${vegN()}`);
+    Object.assign(q,{venta:true,min,fee,dep,tot:min+fee,ticket:'Mín. '+money(min+fee)});return q;
   }
   const half=S.g>P.cap3,r=calc(E),dep=half?Math.round(r.tot/2):P.deposit+iva(P.deposit);
   const ext=[];if(E.matcha&&!pk.inc.includes('matcha'))ext.push('matcha');if(E.temp)ext.push(`${E.temp} bebida${E.temp>1?'s personalizadas':' personalizada'} extra`);if(E.filtrado&&!pk.inc.includes('filtrado'))ext.push('café filtrado');if(E.vasos&&!pk.inc.includes('vasos'))ext.push('vasos impresos');
-  sum.push(`Paquete: ${pk.n}`,`Extras: ${ext.length?ext.join(', '):'ninguno'}`,`Total con IVA${far()?' (sin transporte)':''}: ${money(r.tot)}`,`Anticipo para apartar: ${money(dep)} (no reembolsable)`,`Pago final: ${money(r.tot-dep)}${far()?' + transporte':''}, 48 horas antes del evento`,far()?`Transporte a ${farN()}: aparte, a $1.25 por milla ida y vuelta (me confirman el monto con la ubicación)`:'Transporte incluido en San Salvador hasta 20 millas ida y vuelta; más allá, $1.25 por milla');
+  sum.push(`Paquete: ${pk.n}`,`Extras: ${ext.length?ext.join(', '):'ninguno'}`,`Total con IVA${far()?' (sin transporte)':''}: ${money(r.tot)}`,`Anticipo para apartar: ${money(dep)} (no reembolsable)`,`Pago final: ${money(r.tot-dep)}${far()?' + transporte':''}, 48 horas antes del evento`,far()?`Transporte a ${farN()}: aparte, a $1 por km (me confirman el monto con la ubicación)`:`Traslado y montaje en San Salvador incluido en el total (${money(P.ssFee)} + IVA)`,`Leche vegetal: ${vegN()}`);
   Object.assign(q,{r,dep,half,tot:r.tot,ticket:money(r.tot)});return q;
 }
 function renderSummary(q){
@@ -1607,21 +1620,21 @@ function renderSummary(q){
   const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('facts').innerHTML=facts.map(([a,b,g])=>`<dt>${esc(a)}</dt><dd><span>${esc(b)}</span><button type="button" class="chg" data-go="${g}" aria-label="Cambiar ${esc(a.toLowerCase())}">Cambiar</button></dd>`).join('');
   $('std').hidden=!!q.why;$('esp').hidden=!q.why;$('espWhy').textContent=q.why;
   if(q.venta){
-    $('bigL').textContent='Mínimo garantizado con IVA';$('big').textContent=money(q.min);$('pg').textContent='Cada persona paga lo que pide del menú del carrito';
-    $('lines').innerHTML=`<tr><td>Mínimo garantizado en ventas</td><td>${money(P.ventaMin)}</td></tr><tr><td>IVA 13%</td><td>${money(iva(P.ventaMin))}</td></tr><tr class="tot"><td>Mínimo con IVA</td><td>${money(q.min)}</td></tr>`;
-    $('inc').textContent=`Incluye carrito, ${S.g>=P.second?'2 baristas':'1 barista'}, ${S.h} h de servicio y las tres leches.${far()?` El transporte a ${farN()} va aparte, a $1.25 por milla ida y vuelta.`:''} Cada persona paga sus bebidas a los precios del menú del carrito. Si las ventas no llegan a ${money(P.ventaMin)} + IVA, pagás la diferencia al cierre.`;
-    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ($225.00 + IVA, no reembolsable).<br>Un cambio de fecha gratis con más de 7 días de aviso, a otra fecha libre.`;
+    $('bigL').textContent=far()?'Mínimo garantizado con IVA, sin transporte':'Mínimo garantizado con IVA, con traslado';$('big').textContent=money(q.min);$('pg').textContent='Cada persona paga lo que pide del menú del carrito';
+    const vsub=P.ventaMin+(far()?0:P.ssFee);$('big').textContent=money(q.tot);$('lines').innerHTML=`<tr><td>Mínimo garantizado en ventas</td><td>${money(P.ventaMin)}</td></tr>`+(far()?'':`<tr><td>Traslado y montaje en San Salvador</td><td>${money(P.ssFee)}</td></tr>`)+`<tr><td>IVA 13%</td><td>${money(iva(vsub))}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(q.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1 por km)</td><td>por confirmar</td></tr>`:'');
+    $('inc').textContent=`Incluye carrito, ${S.g>=P.second?'2 baristas':'1 barista'}, ${S.h} h de servicio y las tres leches.${far()?` El transporte a ${farN()} va aparte, a $1 por km.`:` Incluye traslado y montaje en San Salvador (${money(P.ssFee)} + IVA).`} Leche vegetal: ${vegN()}. Cada persona paga sus bebidas a los precios del menú del carrito. Si las ventas no llegan a ${money(P.ventaMin)} + IVA, pagás la diferencia al cierre.`;
+    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ($225.00 + IVA, no reembolsable).<br>Un cambio de fecha gratis con más de 2 semanas de aviso, a otra fecha libre.`;
   }else if(!q.why){
     const r=q.r;
     $('bigL').textContent=far()?'Total con IVA, sin transporte':'Total con IVA';$('big').textContent=money(r.tot);$('pg').textContent=`Para ${S.g} personas, ${S.h} h de servicio${far()?'. Transporte aparte':''}`;
-    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${l[0]}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1.25 por milla)</td><td>por confirmar</td></tr>`:'');
-    const inc=pk.inc,S2=E,items=['carrito, montaje y desmontaje',S.g>=P.second?'2 baristas':'1 barista',`${S.h} h de servicio`,'bebidas ilimitadas del menú','leche entera, deslactosada y una vegetal',far()?`transporte a ${farN()} aparte, a $1.25 por milla ida y vuelta`:'transporte en San Salvador hasta 20 millas ida y vuelta'];
+    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${l[0]}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1 por km)</td><td>por confirmar</td></tr>`:'');
+    const inc=pk.inc,S2=E,items=['carrito, montaje y desmontaje',S.g>=P.second?'2 baristas':'1 barista',`${S.h} h de servicio`,'bebidas ilimitadas del menú',`leche entera, deslactosada o vegetal (${vegN().toLowerCase()})`,'cold brew',far()?`transporte a ${farN()} aparte, a $1 por km`:'traslado y montaje en San Salvador'];
     if(inc.includes('matcha')||E.matcha)items.push('matcha');
     const nt=(inc.includes('temp1')?1:0)+E.temp;if(nt)items.push(`${nt} bebida${nt>1?'s personalizadas':' personalizada'}`);
     if(inc.includes('filtrado')||E.filtrado)items.push('café filtrado ilimitado');
     if(inc.includes('vasos')||E.vasos)items.push(`${S.g} vasos impresos con tu logo o monograma`);
     $('inc').textContent='Incluye: '+items.join(', ')+'.';
-    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ${q.half?'(50% del total por ser más de 100 personas, no reembolsable)':'($200.00 + IVA, no reembolsable)'}.<br><b>Pago final: ${money(r.tot-q.dep)}${far()?' + transporte':''}</b>, 48 horas antes del evento.<br>Un cambio de fecha gratis con más de 7 días de aviso, a otra fecha libre.`;
+    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ${q.half?'(50% del total por ser más de 100 personas, no reembolsable)':'($200.00 + IVA, no reembolsable)'}.<br><b>Pago final: ${money(r.tot-q.dep)}${far()?' + transporte':''}</b>, 48 horas antes del evento.<br>Un cambio de fecha gratis con más de 2 semanas de aviso, a otra fecha libre.`;
   }
   const st=S.date?dayState(S.date,S.h):'';
   $('holdT').textContent=st==='parcial'?'Tu horario aparece libre.':'Tu fecha aparece libre.';
@@ -1693,7 +1706,7 @@ $('hq').addEventListener('submit',e=>{
   $('bk').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});focusPane();
 });
 document.querySelectorAll('[data-pk]').forEach(a=>a.addEventListener('click',()=>{S.pk=a.dataset.pk;if(S.tipo==='venta')S.tipo='boda';const on=$('pkG').querySelector('.on');if(on){S.g=+on.dataset.g;if(S.h<+on.dataset.h)S.h=+on.dataset.h;}update();}));
-try{update();}catch(err){try{localStorage.removeItem('lento-cot2')}catch(e){}Object.assign(S,{date:null,h:2,start:16,g:50,tipo:'boda',muni:null,pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false});update();}
+try{update();}catch(err){try{localStorage.removeItem('lento-cot2')}catch(e){}Object.assign(S,{date:null,h:2,start:16,g:50,tipo:'boda',muni:null,veg:'almendra',pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false});update();}
 /* la barra fija de móvil se esconde dentro del cotizador */
 if('IntersectionObserver' in window){const mb=$('mbar'),seen=new Set();const io2=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id);});mb.style.visibility=seen.size?'hidden':'';$('wa').classList.toggle('incot',seen.has('cotizar'));},{threshold:0.05});io2.observe($('cotizar'));io2.observe($('hq'));
   new IntersectionObserver(es=>{document.body.classList.toggle('incot',es[0].isIntersecting);},{rootMargin:'-60px 0px -40% 0px'}).observe($('bk'));}
