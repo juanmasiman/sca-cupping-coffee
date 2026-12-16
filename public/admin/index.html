@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LENTO! · Reservas</title>
+<link rel="icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Archivo";src:url(/shared/fonts/archivo-latin-wdth.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/shared/fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/shared/fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--paper:#F6F3EC;--manila:#E8E0CF;--ink:#1C1A16;--string:#5E574A;--rule:#CFC8BA;--cb:#2E2924;--nota:#C9D6E3;--matcha:#D3DBB8;--disp:"Archivo",system-ui,sans-serif;--doc:"Courier Prime",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--disp)}
+header{display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px);background:var(--cb);color:var(--manila)}
+header b{font:800 20px/1 var(--disp);font-stretch:80%;letter-spacing:.02em}
+header .sp{flex:1}
+header button{background:none;border:1px solid var(--manila);color:var(--manila)}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 80px}
+h1{font:800 28px/1.1 var(--disp);font-stretch:85%;margin:8px 0 16px}
+h2{font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--string)}
+button,select,input,textarea{font:15px/1.3 var(--doc);color:var(--ink)}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);border-radius:2px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+button.solid{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--rule);background:#fff;border-radius:2px;width:100%}
+label{display:block;font:700 12px/1.4 var(--doc);text-transform:uppercase;letter-spacing:.06em;color:var(--string);margin:10px 0 4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:2px;padding:16px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--string)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.res{display:grid;grid-template-columns:120px 1fr auto;gap:6px 16px;align-items:start}
+.res .when{font:700 15px/1.3 var(--doc)}
+.res .who{font-weight:700}
+.tag{display:inline-block;padding:2px 8px;font:700 12px/1.6 var(--doc);text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--ink);border-radius:2px}
+.tag.solicitud{background:var(--nota)}.tag.apartada,.tag.confirmada{background:var(--matcha)}.tag.cancelada{background:var(--manila);text-decoration:line-through}.tag.realizada{background:var(--manila)}
+details{margin-top:8px}
+summary{cursor:pointer;font:700 13px/2 var(--doc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.msg{padding:10px 12px;border:1px solid var(--ink);background:var(--manila);margin:10px 0;border-radius:2px}
+.msg:empty{display:none}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0;font:14px/1.5 var(--doc)}
+dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:640px){.res{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>LENTO!</b><span>Reservas</span><span class="sp"></span><span id="who" class="muted"></span><button id="out" hidden>Salir</button></header>
+<main>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+  <section id="login" hidden>
+    <h1>Entrar al panel</h1>
+    <div class="card" style="max-width:420px">
+      <form id="f-mail">
+        <label for="mail">Correo</label>
+        <input id="mail" type="email" autocomplete="email" required value="jm@lento.cafe">
+        <div class="row" style="margin-top:12px"><button class="solid" type="submit">Mandarme el código</button></div>
+      </form>
+      <form id="f-code" hidden>
+        <label for="code">Código del correo</label>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" required>
+        <div class="row" style="margin-top:12px"><button class="solid" type="submit">Entrar</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <h1>Reservas</h1>
+    <div class="tabs" role="group" aria-label="Filtrar por estado">
+      <button data-f="activas" aria-pressed="true">Activas</button>
+      <button data-f="solicitud" aria-pressed="false">Solicitudes</button>
+      <button data-f="apartada" aria-pressed="false">Apartadas</button>
+      <button data-f="confirmada" aria-pressed="false">Confirmadas</button>
+      <button data-f="pasadas" aria-pressed="false">Pasadas y canceladas</button>
+      <button id="reload" type="button">Actualizar</button>
+    </div>
+    <div id="list"></div>
+
+    <h2>Bloquear horario</h2>
+    <div class="card">
+      <form id="f-block" class="grid2">
+        <div><label for="b-fecha">Fecha</label><input id="b-fecha" type="date" required></div>
+        <div><label for="b-desde">Desde (vacío = todo el día)</label><input id="b-desde" type="time"></div>
+        <div><label for="b-hasta">Hasta</label><input id="b-hasta" type="time"></div>
+        <div><label for="b-motivo">Motivo (solo lo ves vos)</label><input id="b-motivo" maxlength="120"></div>
+        <div class="row" style="margin-top:12px"><button class="solid" type="submit">Bloquear</button></div>
+      </form>
+      <div id="blocks" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/shared/config.js"></script>
+<script src="/shared/account.js"></script>
+<script>
+(function(){
+  var A = window.LentoAccount, URL0 = window.SUPABASE_URL, KEY = window.SUPABASE_ANON_KEY;
+  var $ = function(s){ return document.querySelector(s); };
+  var msg = function(t){ $('#msg').textContent = t || ''; };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var money = function(n){ return n == null ? '—' : '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var ESTADOS = ['solicitud','apartada','confirmada','realizada','cancelada'];
+  var filtro = 'activas', datos = [];
+
+  async function api(path, opts){
+    opts = opts || {};
+    var a = await A.freshAuth();
+    if (!a) { show(); throw new Error('Sin sesión'); }
+    var res = await fetch(URL0 + path, Object.assign({}, opts, { headers: Object.assign({
+      apikey: KEY, Authorization: 'Bearer ' + a.access_token, 'Content-Type': 'application/json'
+    }, opts.headers || {}) }));
+    var text = await res.text(), body = null;
+    try { body = text ? JSON.parse(text) : null; } catch(e) {}
+    if (!res.ok) throw new Error((body && (body.message || body.msg)) || ('Error ' + res.status));
+    return body;
+  }
+
+  function fechaLarga(f, h){
+    var d = new Date(f + 'T12:00:00');
+    return d.toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) + (h ? ' · ' + h.slice(0,5) : '');
+  }
+  function wa(r){
+    var n = String(r.telefono || '').replace(/\D/g,'');
+    if (n.length === 8) n = '503' + n;
+    return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hola ' + (r.nombre || '') + ', te escribimos de LENTO! por tu cotización ' + r.codigo + '.') : '';
+  }
+
+  function render(){
+    var hoy = new Date().toISOString().slice(0,10);
+    var rows = datos.filter(function(r){
+      if (filtro === 'activas') return r.estado !== 'cancelada' && r.estado !== 'realizada' && r.fecha >= hoy;
+      if (filtro === 'pasadas') return r.estado === 'cancelada' || r.estado === 'realizada' || r.fecha < hoy;
+      return r.estado === filtro;
+    });
+    if (!rows.length) { $('#list').innerHTML = '<p class="muted">No hay reservas en esta vista.</p>'; return; }
+    $('#list').innerHTML = rows.map(function(r){
+      var link = wa(r);
+      return '<article class="card" data-id="' + esc(r.id) + '"><div class="res">'
+        + '<div class="when">' + esc(fechaLarga(r.fecha, r.hora_inicio)) + '<br><span class="muted">' + esc(r.horas) + ' h · ' + esc(r.invitados) + ' personas</span></div>'
+        + '<div><span class="who">' + esc(r.nombre || 'Sin nombre') + '</span> · ' + esc(r.tipo_evento || '') + '<br>'
+        + '<span class="muted">' + esc(r.codigo) + ' · ' + esc(r.paquete || '') + ' · ' + esc(r.departamento || '') + '</span><br>'
+        + 'Total ' + esc(money(r.total)) + ' · Anticipo ' + esc(money(r.anticipo)) + (r.anticipo_recibido ? ' · recibido ' + esc(r.anticipo_recibido) : '') + '</div>'
+        + '<div><span class="tag ' + esc(r.estado) + '">' + esc(r.estado) + '</span></div></div>'
+        + '<details><summary>Detalle y cambios</summary>'
+        + '<dl><dt>Teléfono</dt><dd>' + esc(r.telefono || '—') + (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</dd>'
+        + '<dt>Correo</dt><dd>' + esc(r.correo || '—') + '</dd>'
+        + '<dt>Lugar</dt><dd>' + esc(r.lugar || '—') + '</dd>'
+        + '<dt>Notas del cliente</dt><dd>' + esc(r.notas_cliente || '—') + '</dd>'
+        + '<dt>Recibida</dt><dd>' + esc(new Date(r.creada).toLocaleString('es-SV')) + '</dd></dl>'
+        + '<div class="grid2">'
+        + '<div><label>Estado</label><select data-k="estado">' + ESTADOS.map(function(e){ return '<option' + (e === r.estado ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Fecha</label><input type="date" data-k="fecha" value="' + esc(r.fecha) + '"></div>'
+        + '<div><label>Hora de inicio</label><input type="time" data-k="hora_inicio" value="' + esc((r.hora_inicio || '').slice(0,5)) + '"></div>'
+        + '<div><label>Horas</label><input type="number" step="0.5" min="1" max="12" data-k="horas" value="' + esc(r.horas) + '"></div>'
+        + '<div><label>Anticipo recibido</label><input type="date" data-k="anticipo_recibido" value="' + esc(r.anticipo_recibido || '') + '"></div>'
+        + '</div>'
+        + '<label>Notas internas</label><textarea data-k="notas_internas" rows="3">' + esc(r.notas_internas || '') + '</textarea>'
+        + '<div class="row" style="margin-top:12px"><button class="solid" data-act="save">Guardar</button>'
+        + (r.estado === 'solicitud' ? '<button data-act="hold">Anticipo recibido: apartar</button>' : '')
+        + '</div></details></article>';
+    }).join('');
+  }
+
+  async function load(){
+    msg('');
+    try {
+      datos = await api('/rest/v1/reservas?select=*&order=fecha.asc,hora_inicio.asc') || [];
+      render();
+      var b = await api('/rest/v1/bloqueos?select=*&order=fecha.asc') || [];
+      $('#blocks').innerHTML = b.length ? b.map(function(x){
+        return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--rule);padding:6px 0"><span>'
+          + esc(fechaLarga(x.fecha)) + ' · ' + esc(x.desde ? x.desde.slice(0,5) + '–' + (x.hasta || '22:00').slice(0,5) : 'todo el día') + (x.motivo ? ' · ' + esc(x.motivo) : '')
+          + '</span><button data-del="' + esc(x.id) + '">Quitar</button></div>';
+      }).join('') : '<p class="muted">Sin bloqueos.</p>';
+    } catch(e) {
+      msg(/permission|denied|42501/i.test(e.message) ? 'Esta cuenta no tiene acceso al panel.' : e.message);
+    }
+  }
+
+  $('#list').addEventListener('click', async function(ev){
+    var btn = ev.target.closest('button[data-act]'); if (!btn) return;
+    var card = btn.closest('article'), id = card.getAttribute('data-id'), patch = {};
+    card.querySelectorAll('[data-k]').forEach(function(el){ patch[el.getAttribute('data-k')] = el.value === '' ? null : el.value; });
+    if (btn.getAttribute('data-act') === 'hold') { patch.estado = 'apartada'; if (!patch.anticipo_recibido) patch.anticipo_recibido = new Date().toISOString().slice(0,10); }
+    btn.disabled = true;
+    try {
+      await api('/rest/v1/reservas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify(patch) });
+      msg('Guardado.'); await load();
+    } catch(e) { msg(e.message); btn.disabled = false; }
+  });
+
+  $('#blocks').addEventListener('click', async function(ev){
+    var b = ev.target.closest('button[data-del]'); if (!b) return;
+    try { await api('/rest/v1/bloqueos?id=eq.' + encodeURIComponent(b.getAttribute('data-del')), { method:'DELETE' }); await load(); } catch(e) { msg(e.message); }
+  });
+
+  $('#f-block').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var body = { fecha: $('#b-fecha').value, desde: $('#b-desde').value || null, hasta: $('#b-hasta').value || null, motivo: $('#b-motivo').value || null };
+    try { await api('/rest/v1/bloqueos', { method:'POST', headers:{ Prefer:'return=minimal' }, body: JSON.stringify(body) }); ev.target.reset(); msg('Bloqueado.'); await load(); } catch(e) { msg(e.message); }
+  });
+
+  document.querySelectorAll('.tabs button[data-f]').forEach(function(b){
+    b.addEventListener('click', function(){
+      filtro = b.getAttribute('data-f');
+      document.querySelectorAll('.tabs button[data-f]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      render();
+    });
+  });
+  $('#reload').addEventListener('click', load);
+
+  var mail = '';
+  $('#f-mail').addEventListener('submit', async function(ev){
+    ev.preventDefault(); mail = $('#mail').value.trim();
+    try { await A.sendEmailCode(mail); $('#f-code').hidden = false; $('#code').focus(); msg('Te mandamos un código a ' + mail + '.'); }
+    catch(e) { msg(e.status === 429 ? 'Pediste muchos códigos. Esperá unos minutos.' : 'No se pudo mandar el código.'); }
+  });
+  $('#f-code').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var r = await A.verifyCode(mail, $('#code').value.trim());
+    if (r.ok) { msg(''); show(); } else msg(r.status ? 'Código incorrecto o vencido.' : 'Sin conexión.');
+  });
+  $('#out').addEventListener('click', async function(){ await A.signOut(); show(); });
+
+  function show(){
+    var u = A.user && A.user();
+    $('#login').hidden = !!u; $('#app').hidden = !u; $('#out').hidden = !u;
+    $('#who').textContent = u ? (u.email || '') : '';
+    if (u) load();
+  }
+
+  (async function(){
+    if (!A || !A.enabled()) { msg('Falta la configuración de Supabase.'); return; }
+    try { if (A.adoptRedirect) await A.adoptRedirect(); } catch(e) {}
+    show();
+  })();
+})();
+</script>
+</body>
+</html>
