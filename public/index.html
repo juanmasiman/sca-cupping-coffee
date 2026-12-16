@@ -743,7 +743,7 @@ a{color:inherit}
               <a class="btn" id="mailBtn" href="mailto:hola@lento.cafe">Enviar por correo</a>
               <button class="btn" type="button" id="copyBtn">Copiar cotización</button>
             </div>
-            <p class="small">WhatsApp +503 7210 7773 · hola@lento.cafe. Normalmente respondemos el mismo día.</p>
+            <p class="small">WhatsApp +503 7210 7773 · hola@lento.cafe. Te respondemos en menos de 24 horas.</p>
             <div class="bank" id="bank">
               <p class="fl">Cómo pagar el anticipo</p>
               <dl id="bankD"></dl>
@@ -1304,7 +1304,7 @@ function renderMenu(){
     if(k==='vasos')row.querySelector('.nm small').textContent=lock?'faltan 5 días o menos para tu evento; no alcanzamos a imprimirlos':'uno por persona · disponibles si tu evento es en más de 5 días';
   });
   $('t-n').textContent=S.temp;$('x-temp').querySelector('.pr').textContent=`${'+'+money(calc({...S,temp:S.temp+1}).tot-calc(S).tot)} cada una`;
-  $('t-note').textContent=inc.includes('temp1')?`1 incluida en ${pk.n}; aquí agregás más`:'tiramisú, pistacho o panela';
+  $('t-note').textContent=inc.includes('temp1')?`1 incluida en ${pk.n}; aquí agregás más`:'tiramisú, pistacho o caramelo salado';
 }
 $('pkr').addEventListener('change',e=>{S.pk=e.target.value;update();});
 ['matcha','filtrado','vasos'].forEach(k=>$('c-'+k).addEventListener('change',e=>{S[k]=e.target.checked;update();}));
