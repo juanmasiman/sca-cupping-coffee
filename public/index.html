@@ -1144,7 +1144,7 @@ body.incot .bk-top{top:0}
               <button type="button" id="gPlus" aria-label="Cinco personas más">+</button>
             </div>
             <p class="glab">personas</p>
-            <input type="range" id="guests" min="10" max="150" step="5" value="50" aria-label="Número de personas">
+            <input type="range" id="guests" min="10" max="300" step="5" value="50" aria-label="Número de personas">
             <div class="sizes" id="sizes"></div>
           </div>
           <div class="mani mini">
@@ -1288,7 +1288,7 @@ body.incot .bk-top{top:0}
       <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>A San Salvador y La Libertad, con un traslado y montaje fijo de $40.00 + IVA, ya incluido en la cotización.</p><p>A otros departamentos también: el transporte va aparte, a $1 por km. Mandanos la ubicación y te decimos el monto antes de que pagués nada.</p></div></details>
       <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Reservás con $200.00 + IVA ($226.00). Con más de 100 invitados, el anticipo es el 50% del total; en eventos de venta, $225.00 + IVA.</p><p>El anticipo se devuelve si cancelás con más de 2 semanas de anticipación; después ya no. El pago final se hace 48 horas antes del evento. La cotización vale 7 días.</p></div></details>
       <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Tenés un cambio de fecha gratis si nos avisás con más de 2 semanas de anticipación y la nueva fecha está libre. Si cancelás con más de 2 semanas de anticipación, te devolvemos el anticipo; con menos tiempo, ya no.</p></div></details>
-      <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Cada barista sirve unos 50 cafés por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más.</p></div></details>
+      <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Cada barista sirve unos 50 cafés por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. Desde 76: 2 baristas, 3 horas o más.</p></div></details>
       <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de $450.00 + IVA ($508.50) y reservás con $225.00 + IVA ($254.25). En San Salvador y La Libertad se suma el traslado y montaje de $40.00 + IVA; en otros departamentos, el transporte va aparte, a $1 por km. Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento.</p></div></details>
       <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: la leche deslactosada va incluida siempre. Leche vegetal (almendra, avena o las dos) con costo adicional. Para veganos, cualquier bebida con leche vegetal; el cold foam de la casa sí lleva lácteos. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
     </div>
@@ -1482,7 +1482,7 @@ const eff=()=>({...S,pk:pkEff(),vasos:S.vasos&&cupsOK()});
 let auto3=null;
 let step=0;
 let cur=new Date(minD.getFullYear(),minD.getMonth(),1);
-try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,150,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','gSet'].forEach(k=>{S[k]=sv[k]===true;});S.cb=sv.cb===true?S.g:Math.round(num(sv.cb,0,500,0));['otro','dir'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,1000,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','gSet'].forEach(k=>{S[k]=sv[k]===true;});S.cb=sv.cb===true?S.g:Math.round(num(sv.cb,0,500,0));['otro','dir'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
 const save=()=>{try{localStorage.setItem('lento-cot2',JSON.stringify(S))}catch(e){}};
 const stepList=()=>STEPS.filter(s=>!(s[0]==='menu'&&S.tipo==='venta'));
 
@@ -1510,7 +1510,7 @@ if(DEMO||location.protocol==='file:')[[75,2,'clasico',83620],[50,2,'clasico',723
   const r=calc({g,h,pk,matcha:false,temp:0,filtrado:false,vasos:false,cb:0});
   console[r.tot===exp?'log':'error']('LENTO! check',g,'inv',h,'h',pk,money(r.tot),r.tot===exp?'OK':'esperado '+money(exp));
 });
-function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false,cb:0});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkSel').textContent=`${g} personas · ${h} h`;$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio en San Salvador o La Libertad. Hasta 75 personas: 1 barista, 2 horas. De 76 a 150: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.`;}
+function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false,cb:0});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkSel').textContent=`${g} personas · ${h} h`;$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio en San Salvador o La Libertad. Hasta 75 personas: 1 barista, 2 horas. Desde 76: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.`;}
 pkPrices(50,2);
 $('pkG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pkG').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});pkPrices(+b.dataset.g,+b.dataset.h);});
 const special=()=>'';
@@ -1603,7 +1603,7 @@ $('strip').addEventListener('pointermove',e=>{if(!drag)return;const s=clampS(hou
 
 /* ---------- 3. PERSONAS ---------- */
 const MUNIS=[['ss','San Salvador'],['ll','La Libertad'],['otro','Otro departamento']];
-const SIZES=[['Íntimo',25,'hasta 25'],['Mediano',50,'hasta 50'],['Grande',75,'hasta 75'],['Casa llena',100,'hasta 100'],['Más de 100',120,'hasta 150']];
+const SIZES=[['Íntimo',25,'hasta 25'],['Mediano',50,'hasta 50'],['Grande',75,'hasta 75'],['Casa llena',100,'hasta 100'],['Más de 100',120,'101 o más']];
 $('tipoC').innerHTML=TIPOS.map(([v,n])=>`<label><input type="radio" name="tipo" value="${v}"><span>${n}</span></label>`).join('');
 $('vegC').innerHTML=VEGS.map(([v,n])=>`<label><input type="checkbox" name="veg" value="${v}"><span>${n}<small id="vp-${v}"></small></span></label>`).join('');
 $('sizes').innerHTML=SIZES.map(([n,g,t])=>`<button type="button" data-g="${g}"><b>${n}</b><small>${t}</small></button>`).join('');
@@ -1627,7 +1627,7 @@ function renderGuests(){
   if(auto3&&S.g>P.cap2){w.hidden=false;$('capt').textContent=auto3.noSlot?`Con ${S.g} personas el servicio es de 3 horas con 2 baristas, y a esa hora ya no cabe. Elegí otro horario.`:`Con ${S.g} personas el servicio es de 3 horas con 2 baristas. Lo subimos a 3 h${auto3.moved?', '+fmtRange(S.start,S.h):''}.`;$('to3').textContent=auto3.noSlot?'Cambiar horario':'Deshacer';}
   else{w.hidden=true;if(S.g<=P.cap2)auto3=null;}
 }
-const setG=g=>{const prev={g:S.g,h:S.h,start:S.start};S.g=Math.max(10,Math.min(150,g));S.gSet=true;
+const setG=g=>{const prev={g:S.g,h:S.h,start:S.start};S.g=Math.max(10,Math.min(1000,g));S.gSet=true;
   if(S.g>P.cap2&&S.h<3&&S.tipo!=='venta'){S.h=3;let moved=false,noSlot=false;if(S.date&&!fits(S.date,S.start,3)){const s=nearest(S.date,3,S.start);if(s!==null){S.start=s;moved=true;}else noSlot=true;}auto3={prev,moved,noSlot};}
   update();};
 $('guests').addEventListener('input',e=>setG(+e.target.value));
