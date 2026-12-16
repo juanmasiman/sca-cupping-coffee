@@ -25,7 +25,8 @@
 The whole site is one Cloudflare Worker: it serves the static files in `public/` and the cupping live-code API at `/cupping/api/*`. No build step, no second project.
 
 ```
-public/index.html          → lento.cafe          (landing page)
+public/index.html          → lento.cafe          (LENTO! coffee-cart page + instant quote)
+public/herramientas/       → lento.cafe/herramientas (the tools' front door: account, links to the three apps)
 public/cupping/            → lento.cafe/cupping  (the app)
 worker/index.js            → lento.cafe/cupping/api/*
 wrangler.jsonc             → Worker config

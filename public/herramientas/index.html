@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>lento.cafe</title>
+  <meta name="description" content="lento — coffee, taken slowly. Tools for people who cup, pull shots and brew.">
+
+  <!-- A cupping bowl, drawn rather than an emoji, in the ink the rest of the
+       site uses. The emoji favicon rendered in whatever palette the operating
+       system felt like, which is one more place the front door was not this
+       product. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4f73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h16a3 3 0 0 1 0 6h-1'/%3E%3Cpath d='M3 10v2a7 7 0 0 0 7 7h2a7 7 0 0 0 7-7v-2'/%3E%3Cpath d='M8 3v3M12 2v4M16 3v3'/%3E%3C/svg%3E">
+
+  <!-- One design system for every page on lento.cafe, this one included. It
+       carried its own copy of the palette — a fourth one, in the cream and
+       copper the three apps had already moved away from — so the front door
+       and the thing one tap behind it were visibly different products. The
+       faces declare font-display: swap, so linking this costs no blocking
+       paint on the page a first visit lands on. -->
+  <link rel="preload" href="/shared/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <!-- The sheet the account layer injects is built from the same
+       components as the three apps, so this page links the same
+       stylesheet rather than growing a fourth copy of a modal. -->
+  <link rel="stylesheet" href="/shared/components.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding: var(--space-8) var(--space-5);
+    }
+
+    .wrap { width: 100%; max-width: 420px; text-align: center; }
+
+    /* The wordmark was a copper fade clipped to the letters, which
+       the project's own notes flag as an anti-pattern and which no other
+       surface here does. It is the ink, at the weight the app headers use. */
+    /* 46px is off the eight-step ramp deliberately and is the only thing
+       on this page that is. A logotype is not UI text: it is set once, at
+       the size it reads at, and pulling it onto a ramp built for labels
+       and figures would be the ramp deciding something it has no opinion
+       about. Everything else here was moved onto it — 12 and 14 had
+       crept in between 11, 13 and 15, which is the accumulation
+       DESIGN.md's type section exists to stop. */
+    .mark {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .tagline { margin-top: var(--space-2); color: var(--text-dim); }
+
+    .cards {
+      margin-top: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      text-align: left;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      min-height: 64px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.18s var(--ease);
+    }
+    .card:active { background: var(--chrome-soft); }
+    @media (hover: hover) {
+      .card:hover { background: var(--chrome-soft); }
+    }
+    .card:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+
+    /* Same treatment as the icon buttons inside the apps: chrome ink on the
+       soft chrome fill. Not the data ink — that one means "a value somebody
+       set", and a launcher icon is not a measurement. */
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: var(--radius);
+      background: var(--chrome-soft);
+      color: var(--chrome);
+      display: grid;
+      place-items: center;
+    }
+    .card-text { min-width: 0; }
+    .card-title { display: block; font-size: 17px; font-weight: 700; }
+    /* A long sign-in address ran under the chevron and pushed the page 8px
+       sideways at 360px; it ends in an ellipsis, and the sheet has the rest. */
+    .account-card .card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-sub { display: block; font-size: 13px; color: var(--text-dim); margin-top: 1px; }
+    .card-arrow { margin-left: auto; flex: none; color: var(--chrome); }
+
+    /* The account is a row in the page, not an icon floating in the corner.
+
+       It started as the cupping sheet's button, pinned top-right, because
+       that is where that sheet puts it. But the cupping sheet has a header
+       bar for it to belong to and this page has none, so here it was a
+       44px glyph alone in a large empty margin, unlabelled, three hundred
+       pixels from anything else — and a person who wanted to sign in
+       reported that they could not tap it.
+
+       Fixed position at the top edge is also the one place on a phone that
+       is not reliably the page's: browser chrome, a notch, a translucent
+       toolbar and an install prompt all live there, and all of them are
+       outside anything this stylesheet can see. A row in normal flow is
+       occluded by nothing, says in words what it does, and is 64px of
+       target instead of 44. */
+    .account-card {
+      width: 100%;
+      /* The instruments are 8px apart; this is 32px, the same interval the
+         page already uses between the tagline and the cards and between
+         the cards and the footer. At 16px it read as a fifth tool. */
+      margin-top: var(--space-8);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    /* 24px, not 32. The account row added a group to the page and on a
+       640px phone the extra eight pixels were the difference between a
+       launcher that fits and one that scrolls — and a body centred with
+       align-items clips the top of what overflows rather than letting you
+       reach it. The footer is the faintest text on the page; it can give
+       up the eight. (It is 11px now — the ramp's bottom step — rather
+       than the 12 this comment was written against.) */
+    footer { margin-top: var(--space-7); font-size: 11px; color: var(--text-faint); }
+
+    /* ---------- what is yours ----------
+
+       The shelf and the gear were two open sections on the page, and
+       they worked, and they made the front door 2,700px long. The tools
+       are why somebody opens this page and the vault is why they come
+       back to it, and a page that scrolls past the second to reach the
+       first has the wrong thing in hand. So they are two small buttons
+       under the account — a tier below the instruments, on purpose: half
+       the height, no icon tile, two to a row — and the lists live in
+       sheets behind them. The launcher is one screen again.
+
+       Inside those sheets the rows are stock, not doors: no border, no
+       fill, no tile, a hairline between entries and the name carrying
+       the row. Twelve more cards would have been a wall of identical
+       rectangles either way round. */
+    .vault {
+      margin-top: var(--space-4);
+      display: flex;
+      gap: var(--space-3);
+      text-align: left;
+    }
+    .vault-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 52px;
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s var(--ease);
+    }
+    .vault-btn:active { background: var(--chrome-soft); }
+    @media (hover: hover) {
+      .vault-btn:hover { background: var(--chrome-soft); }
+    }
+    .vault-btn:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+    .vault-text { flex: 1; min-width: 0; }
+    .vault-label,
+    .vault-count { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vault-label { font-size: 15px; font-weight: 700; }
+    .vault-count { font-size: 13px; color: var(--text-dim); margin-top: 1px; }
+    .vault-go { flex: none; color: var(--chrome); }
+
+    /* ---------- a row of stock, inside a sheet ----------
+
+       The rows bleed into the sheet's own padding so the hover fill and
+       the rules run the full width of it, while the text stays on the
+       sheet's margin with everything else. */
+    .stock-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      /* The negative margins give back 8px a side, so the extra width is
+         16px and not 20: at --space-6 the row was four pixels wider than
+         the box it bleeds into, and the shelf list scrolled sideways by
+         exactly that at every width. */
+      width: calc(100% + var(--space-5));
+      margin: 0 calc(var(--space-3) * -1);
+      min-height: 52px;
+      padding: var(--space-3);
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.18s var(--ease);
+    }
+    .stock-row:active { background: var(--chrome-soft); }
+    @media (hover: hover) {
+      .stock-row:hover { background: var(--chrome-soft); }
+    }
+    .stock-row:focus-visible { outline: 2px solid var(--data); outline-offset: -2px; }
+
+    .stock-text { flex: 1; min-width: 0; }
+    .stock-name,
+    .stock-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stock-name { font-size: 15px; font-weight: 600; }
+    .stock-sub { font-size: 13px; color: var(--text-dim); margin-top: 1px; }
+
+    /* The marks are the instruments' own glyphs, the same tamper and the
+       same dripper drawn on the cards above. "What do I brew this with"
+       is answered by the thing itself rather than by two more words on
+       every row — and on a list of twenty bags two words a row is forty
+       words nobody reads. */
+    .stock-marks { flex: none; display: flex; gap: var(--space-2); color: var(--chrome); }
+    .stock-go { flex: none; color: var(--text-faint); }
+
+    /* Adding is the last line of the list, not a button parked under it. */
+    .stock-add .stock-name { color: var(--text-dim); }
+    .stock-plus { flex: none; color: var(--text-faint); }
+
+    /* ---------- a piece of gear ----------
+
+       The list is grouped, because "add a grinder" belongs under the
+       grinders and not under a heading that says "gear". Four groups,
+       four words; the add row is the last line of each one, so an empty
+       group is still a way in rather than a dead heading. */
+    .gear-group + .gear-group { margin-top: var(--space-6); }
+    .gear-head {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      padding-bottom: var(--space-2);
+    }
+
+    /* What the brewer does to the water, at the head of its sheet. The
+       one fact about a brewer that does not go stale — see
+       /shared/gear-db.js — so it is worth the room. */
+    .gear-flow { font-size: 15px; font-weight: 600; }
+
+    /* The record, in one line. The eye should be able to finish it and
+       decide there is nothing to correct. */
+    .gear-said { font-size: 15px; line-height: 1.5; }
+    .gear-flow + .gear-said { margin-top: var(--space-2); color: var(--text-dim); }
+    /* What nobody has established. The catalogue leaves a field blank
+       rather than guess, and this is where that becomes something a
+       person can act on instead of a gap they never see. */
+    .gear-unsaid { font-size: 13px; line-height: 1.5; color: var(--text-faint); margin-top: var(--space-3); }
+
+    /* At the end of the record rather than pinned above the bar. */
+    .sheet-destroy-inline { margin-top: var(--space-5); padding: 0; }
+    .gear-note { font-size: 13px; line-height: 1.5; color: var(--text-dim); margin-top: var(--space-2); }
+    /* The method a brewer has, as a fact about the brewer. The steps are
+       in the brew log, beside the kettle, which is the only place they
+       are any use. */
+    .gear-method { font-size: 13px; line-height: 1.5; margin-top: var(--space-2); }
+    .gear-method-where { color: var(--text-faint); }
+    .gear-last {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .gear-ago { font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--text-faint); }
+    /* The way out of a gear sheet is the one button on this site that is
+       a link rather than a button, because it goes to another app. `.btn`
+       never had to say this before, so it does not. */
+    a.btn { text-decoration: none; }
+
+    /* One field: a label, then chips or a control. The gap is tighter
+       than a form's because these stack four and five deep and the
+       sheet has to stay one thumb-scroll. */
+    .gear-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .gear-field .chips { margin-top: 1px; }
+    .gear-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+
+    /* ---------- the two sheets ----------
+
+       Everything a sheet here is made of comes from components.css, which
+       is why this page links it. These two are the layout the bag sheet
+       needs and nothing else: short answers two to a row, so a record
+       with nine fields in it is not nine screens of scrolling. */
+    .bag-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    /* A line that answers one of the pair but needs the width of both.
+       The gap above it is the pair's own, so it lifts to sit under the
+       field it belongs to rather than floating between the two rows. */
+    .bag-pair > .field-echo.across {
+      grid-column: 1 / -1;
+      /* Up by the pair's own gap, so it sits under the field it belongs
+         to rather than floating a row below both of them. An empty one
+         is `display: none` and never gets here. */
+      margin-top: calc(var(--space-4) * -1 + var(--space-2));
+    }
+    .bag-group { display: flex; flex-direction: column; gap: var(--space-3); }
+    /* WCAG exempts an inactive control from contrast, and a grinder an app
+       is currently set to is exactly that: the switch is stating a fact
+       the app will rewrite on its next boot, and the line under it says
+       so in words. */
+    .switch input:disabled + .switch-track { opacity: 0.55; }
+
+    /* Adding is the last line of the list, not a button parked under it. */
+    .stock-add .stock-name { color: var(--text-dim); }
+    .stock-plus { flex: none; color: var(--text-faint); }
+
+    /* ---------- the language ----------
+       A label and the shared segmented switch, at the vault's tier: it
+       is a setting, not a place, so it carries no card. It sits closer
+       to the vault than the footer does, so the launcher grows by as
+       little as it can. */
+    .lang-row {
+      margin-top: var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      text-align: left;
+    }
+    .lang-label { font-size: 13px; color: var(--text-dim); }
+    #lang-slot { flex: 0 1 220px; }
+    #lang-slot .seg-btn { padding: 0 var(--space-3); }
+    @media (prefers-reduced-motion: reduce) {
+      /* Every element on this page that declares one. The vault buttons
+         were left off the list while declaring the identical 0.18s
+         transition forty lines above. */
+      .card, .stock-row, .vault-btn { transition: none; }
+    }
+  </style>
+  <script src="/shared/i18n.js"></script>
+  <script src="/shared/i18n/es-shared.js"></script>
+  <script src="/shared/i18n/es-home.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <h1 class="mark">lento</h1>
+    <p class="tagline">coffee, taken slowly.</p>
+
+    <!-- The icons are drawn in the apps' own language — 2px stroke, rounded
+         caps, currentColor — rather than emoji, which arrive in whatever
+         palette and weight the operating system decides. Each one is the
+         instrument rather than a mood: a cupping bowl, a portafilter, a
+         dripper, a roast curve. -->
+    <div class="cards">
+      <a class="card" href="/cupping/">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10h16a3 3 0 0 1 0 6h-1"/>
+            <path d="M3 10v2a7 7 0 0 0 7 7h2a7 7 0 0 0 7-7v-2"/>
+            <path d="M8 3v3M12 2v4M16 3v3"/>
+          </svg>
+        </span>
+        <span class="card-text">
+          <span class="card-title">Cupping</span>
+          <span class="card-sub" id="sub-cupping">SCA scoresheet · solo or with your table</span>
+        </span>
+        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a class="card" href="/espresso/">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- A tamper. Two attempts at a portafilter both read as a
+                 magnifying glass at 24px — a circle with anything coming
+                 off it does, and shrinking the circle until it did not
+                 left something that was no longer a basket. A tamper is a
+                 simpler silhouette, it is espresso and nothing else, and
+                 it is confusable with nothing else on this page. -->
+            <path d="M12 3v6"/>
+            <path d="M9.5 3h5"/>
+            <rect x="5" y="9" width="14" height="3.4" rx="1.2"/>
+            <path d="M6.5 16.5h11"/>
+            <path d="M8 20h8"/>
+          </svg>
+        </span>
+        <span class="card-text">
+          <span class="card-title">Espresso dial-in</span>
+          <span class="card-sub" id="sub-espresso">dose, yield, time · and what changed</span>
+        </span>
+        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a class="card" href="/filter/">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5h16l-6 8h-4z"/>
+            <!-- The drop hangs clear of the spout. Touching it, the two read
+                 as one object and the whole glyph became a keyhole. -->
+            <path d="M12 13v1.4"/>
+            <path d="M12 22a2.1 2.1 0 0 1-2.1-2.1c0-1.25 2.1-3.15 2.1-3.15s2.1 1.9 2.1 3.15A2.1 2.1 0 0 1 12 22z"/>
+          </svg>
+        </span>
+        <span class="card-text">
+          <span class="card-title">Filter brew log</span>
+          <span class="card-sub" id="sub-filter">coffee, water, time · and the pours</span>
+        </span>
+        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+    </div>
+
+    <!-- Hidden until /shared/config.js says there is a project to sign in
+         to: an account row on a deploy with no backend is a door to a room
+         that does not exist. It sits below the instruments with a gap of
+         its own, because it is not a fifth tool — it is who you are while
+         you use the other four. -->
+    <button type="button" id="btn-account" class="card account-card hidden">
+      <span class="card-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M5 20c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="card-text">
+        <span class="card-title" id="account-name">Sign in</span>
+        <span class="card-sub" id="account-note">One account for cupping, espresso and filter</span>
+      </span>
+      <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <!-- Everything below the account is a thing you own rather than a
+         place to go, and both are shared: the shelf and the grinders live
+         in /shared/, so this is not the dial-in's view of your coffees or
+         the brew log's — it is the shelf. Each button stays out of the
+         page entirely until it has something behind it. A front door that
+         shows an empty vault to somebody who has never brewed is telling
+         them about a thing they have not used. -->
+    <div class="vault hidden" id="vault">
+      <button type="button" class="vault-btn hidden" id="btn-shelf">
+        <span class="vault-text">
+          <span class="vault-label">Your coffees</span>
+          <span class="vault-count" id="shelf-count"></span>
+        </span>
+        <svg class="vault-go" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="vault-btn hidden" id="btn-gear">
+        <span class="vault-text">
+          <span class="vault-label">Your gear</span>
+          <span class="vault-count" id="gear-count"></span>
+        </span>
+        <svg class="vault-go" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <!-- The roasting log was a tool-sized card in the tool group, for a tool
+         that does not exist yet: on a page read in a second, a dead slot
+         among three live ones (critique). It is a line down here now. -->
+    <!-- The language, chosen once. Hidden until /shared/i18n.js has drawn
+         the switch, so a page without it shows no empty row. -->
+    <div class="lang-row hidden" id="lang-row">
+      <span class="lang-label" id="lang-label">Language</span>
+      <div id="lang-slot"></div>
+    </div>
+
+    <footer>lento.cafe · a roasting log is coming</footer>
+  </main>
+
+  <div id="shelf-modal" class="modal hidden">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="shelf-title">
+      <div class="sheet-head">
+        <h2 id="shelf-title">Your coffees</h2>
+        <button id="shelf-close" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="edit-body" id="shelf-list"></div>
+    </div>
+  </div>
+
+  <div id="gear-modal" class="modal hidden">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="gear-title">
+      <div class="sheet-head">
+        <h2 id="gear-title">Your gear</h2>
+        <button id="gear-close" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="edit-body" id="gear-list"></div>
+    </div>
+  </div>
+
+  <!-- A piece of gear: what it is, what you have told us about it, and
+       the way out.
+
+       It used to be a link straight into the instrument, then a
+       read-only page of facts. Neither could add a dripper or cross out
+       a kettle, which is the thing this site could not do at all: your
+       gear was written down in three different apps' stores and none of
+       them had a screen for it.
+
+       The fields are the kind's own. A grinder is asked about its burrs
+       and how it adjusts; a brewer about its filter; a kettle whether
+       it can hold a temperature and which scale it reads in; a machine
+       about its boiler and its portafilter. What /shared/gear-db.js
+       knows about the model is filled in already — see its header for
+       why that is a prefill and never an authority. -->
+  <div id="gear-item-modal" class="modal hidden">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="gear-item-title">
+      <div class="sheet-head">
+        <h2 id="gear-item-title">&nbsp;</h2>
+        <button id="gear-item-close" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="edit-body" id="gear-item-body"></div>
+      <!-- No destroy band. Pinned between the scrolling body and the
+           actions, a red control marked a false bottom: the form looked
+           finished there and the rest of the record was below it with no
+           cue. It is the last line INSIDE the record now, which is where
+           "I no longer own this" belongs anyway. -->
+      <div class="sheet-actions">
+        <a id="gear-item-go" class="btn btn-ghost hidden" href="/filter/">Open the brew log</a>
+        <button id="gear-item-cancel" class="btn btn-ghost hidden" type="button">Cancel</button>
+        <button id="gear-item-fix" class="btn btn-primary" type="button">Correct this</button>
+        <button id="gear-item-save" class="btn btn-primary hidden">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The bag, and only the bag. What is written on a coffee is shared —
+       name, roaster, roast, origin, variety, process, altitude, what it
+       claims to taste like — and this sheet edits that record. What it
+       does not touch is a target dose, a ratio or a grind, because those
+       are the instrument's answers and 1:2 in 28 seconds and 1:16 in
+       three minutes are not two values of one setting. So this is not a
+       third copy of either app's coffee sheet: it is a smaller, different
+       form over the fields the two of them already share. -->
+  <div id="bag-modal" class="modal hidden">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+      <div class="sheet-head">
+        <h2 id="bag-title">The bag</h2>
+        <button id="bag-close" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="edit-body" id="bag-body"></div>
+      <div class="sheet-actions">
+        <button id="bag-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- The three things that belong to you rather than to a tool. The
+       front door used to load one of them and could only ever answer
+       "who are you"; the other two are why it can now answer "what do
+       you own" and "what is on the shelf" without opening an instrument
+       to find out. -->
+  <script src="/shared/config.js"></script>
+  <script src="/shared/account.js"></script>
+  <script src="/shared/account-sheet.js"></script>
+  <script src="/shared/gear-db.js"></script>
+  <script src="/shared/gear.js"></script>
+  <script src="/shared/kit.js"></script>
+  <script src="/shared/coffees.js"></script>
+  <script src="/shared/temp.js"></script>
+  <script src="/shared/recipes.js"></script>
+  <script src="/shared/brewers.js"></script>
+  <script src="/herramientas/home.js"></script>
+</body>
+</html>

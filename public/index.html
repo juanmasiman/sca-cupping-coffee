@@ -1,595 +1,1487 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#fbfaf7">
-  <title>lento.cafe</title>
-  <meta name="description" content="lento — coffee, taken slowly. Tools for people who cup, pull shots and brew.">
-
-  <!-- A cupping bowl, drawn rather than an emoji, in the ink the rest of the
-       site uses. The emoji favicon rendered in whatever palette the operating
-       system felt like, which is one more place the front door was not this
-       product. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4f73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h16a3 3 0 0 1 0 6h-1'/%3E%3Cpath d='M3 10v2a7 7 0 0 0 7 7h2a7 7 0 0 0 7-7v-2'/%3E%3Cpath d='M8 3v3M12 2v4M16 3v3'/%3E%3C/svg%3E">
-
-  <!-- One design system for every page on lento.cafe, this one included. It
-       carried its own copy of the palette — a fourth one, in the cream and
-       copper the three apps had already moved away from — so the front door
-       and the thing one tap behind it were visibly different products. The
-       faces declare font-display: swap, so linking this costs no blocking
-       paint on the page a first visit lands on. -->
-  <link rel="preload" href="/shared/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/shared/tokens.css">
-  <!-- The sheet the account layer injects is built from the same
-       components as the three apps, so this page links the same
-       stylesheet rather than growing a fourth copy of a modal. -->
-  <link rel="stylesheet" href="/shared/components.css">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-
-    body {
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 15px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      padding: var(--space-8) var(--space-5);
-    }
-
-    .wrap { width: 100%; max-width: 420px; text-align: center; }
-
-    /* The wordmark was a copper fade clipped to the letters, which
-       the project's own notes flag as an anti-pattern and which no other
-       surface here does. It is the ink, at the weight the app headers use. */
-    /* 46px is off the eight-step ramp deliberately and is the only thing
-       on this page that is. A logotype is not UI text: it is set once, at
-       the size it reads at, and pulling it onto a ramp built for labels
-       and figures would be the ramp deciding something it has no opinion
-       about. Everything else here was moved onto it — 12 and 14 had
-       crept in between 11, 13 and 15, which is the accumulation
-       DESIGN.md's type section exists to stop. */
-    .mark {
-      font-size: 46px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-    .tagline { margin-top: var(--space-2); color: var(--text-dim); }
-
-    .cards {
-      margin-top: var(--space-8);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      text-align: left;
-    }
-
-    .card {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      min-height: 64px;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: var(--space-4);
-      text-decoration: none;
-      color: inherit;
-      transition: background 0.18s var(--ease);
-    }
-    .card:active { background: var(--chrome-soft); }
-    @media (hover: hover) {
-      .card:hover { background: var(--chrome-soft); }
-    }
-    .card:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
-
-    /* Same treatment as the icon buttons inside the apps: chrome ink on the
-       soft chrome fill. Not the data ink — that one means "a value somebody
-       set", and a launcher icon is not a measurement. */
-    .card-icon {
-      width: 44px;
-      height: 44px;
-      flex: none;
-      border-radius: var(--radius);
-      background: var(--chrome-soft);
-      color: var(--chrome);
-      display: grid;
-      place-items: center;
-    }
-    .card-text { min-width: 0; }
-    .card-title { display: block; font-size: 17px; font-weight: 700; }
-    /* A long sign-in address ran under the chevron and pushed the page 8px
-       sideways at 360px; it ends in an ellipsis, and the sheet has the rest. */
-    .account-card .card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .card-sub { display: block; font-size: 13px; color: var(--text-dim); margin-top: 1px; }
-    .card-arrow { margin-left: auto; flex: none; color: var(--chrome); }
-
-    /* The account is a row in the page, not an icon floating in the corner.
-
-       It started as the cupping sheet's button, pinned top-right, because
-       that is where that sheet puts it. But the cupping sheet has a header
-       bar for it to belong to and this page has none, so here it was a
-       44px glyph alone in a large empty margin, unlabelled, three hundred
-       pixels from anything else — and a person who wanted to sign in
-       reported that they could not tap it.
-
-       Fixed position at the top edge is also the one place on a phone that
-       is not reliably the page's: browser chrome, a notch, a translucent
-       toolbar and an install prompt all live there, and all of them are
-       outside anything this stylesheet can see. A row in normal flow is
-       occluded by nothing, says in words what it does, and is 64px of
-       target instead of 44. */
-    .account-card {
-      width: 100%;
-      /* The instruments are 8px apart; this is 32px, the same interval the
-         page already uses between the tagline and the cards and between
-         the cards and the footer. At 16px it read as a fifth tool. */
-      margin-top: var(--space-8);
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    /* 24px, not 32. The account row added a group to the page and on a
-       640px phone the extra eight pixels were the difference between a
-       launcher that fits and one that scrolls — and a body centred with
-       align-items clips the top of what overflows rather than letting you
-       reach it. The footer is the faintest text on the page; it can give
-       up the eight. (It is 11px now — the ramp's bottom step — rather
-       than the 12 this comment was written against.) */
-    footer { margin-top: var(--space-7); font-size: 11px; color: var(--text-faint); }
-
-    /* ---------- what is yours ----------
-
-       The shelf and the gear were two open sections on the page, and
-       they worked, and they made the front door 2,700px long. The tools
-       are why somebody opens this page and the vault is why they come
-       back to it, and a page that scrolls past the second to reach the
-       first has the wrong thing in hand. So they are two small buttons
-       under the account — a tier below the instruments, on purpose: half
-       the height, no icon tile, two to a row — and the lists live in
-       sheets behind them. The launcher is one screen again.
-
-       Inside those sheets the rows are stock, not doors: no border, no
-       fill, no tile, a hairline between entries and the name carrying
-       the row. Twelve more cards would have been a wall of identical
-       rectangles either way round. */
-    .vault {
-      margin-top: var(--space-4);
-      display: flex;
-      gap: var(--space-3);
-      text-align: left;
-    }
-    .vault-btn {
-      flex: 1 1 0;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      min-height: 52px;
-      padding: var(--space-3) var(--space-4);
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      color: inherit;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.18s var(--ease);
-    }
-    .vault-btn:active { background: var(--chrome-soft); }
-    @media (hover: hover) {
-      .vault-btn:hover { background: var(--chrome-soft); }
-    }
-    .vault-btn:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
-    .vault-text { flex: 1; min-width: 0; }
-    .vault-label,
-    .vault-count { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vault-label { font-size: 15px; font-weight: 700; }
-    .vault-count { font-size: 13px; color: var(--text-dim); margin-top: 1px; }
-    .vault-go { flex: none; color: var(--chrome); }
-
-    /* ---------- a row of stock, inside a sheet ----------
-
-       The rows bleed into the sheet's own padding so the hover fill and
-       the rules run the full width of it, while the text stays on the
-       sheet's margin with everything else. */
-    .stock-row {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      /* The negative margins give back 8px a side, so the extra width is
-         16px and not 20: at --space-6 the row was four pixels wider than
-         the box it bleeds into, and the shelf list scrolled sideways by
-         exactly that at every width. */
-      width: calc(100% + var(--space-5));
-      margin: 0 calc(var(--space-3) * -1);
-      min-height: 52px;
-      padding: var(--space-3);
-      background: none;
-      border: 0;
-      border-bottom: 1px solid var(--line);
-      border-radius: 0;
-      color: inherit;
-      font: inherit;
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.18s var(--ease);
-    }
-    .stock-row:active { background: var(--chrome-soft); }
-    @media (hover: hover) {
-      .stock-row:hover { background: var(--chrome-soft); }
-    }
-    .stock-row:focus-visible { outline: 2px solid var(--data); outline-offset: -2px; }
-
-    .stock-text { flex: 1; min-width: 0; }
-    .stock-name,
-    .stock-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stock-name { font-size: 15px; font-weight: 600; }
-    .stock-sub { font-size: 13px; color: var(--text-dim); margin-top: 1px; }
-
-    /* The marks are the instruments' own glyphs, the same tamper and the
-       same dripper drawn on the cards above. "What do I brew this with"
-       is answered by the thing itself rather than by two more words on
-       every row — and on a list of twenty bags two words a row is forty
-       words nobody reads. */
-    .stock-marks { flex: none; display: flex; gap: var(--space-2); color: var(--chrome); }
-    .stock-go { flex: none; color: var(--text-faint); }
-
-    /* Adding is the last line of the list, not a button parked under it. */
-    .stock-add .stock-name { color: var(--text-dim); }
-    .stock-plus { flex: none; color: var(--text-faint); }
-
-    /* ---------- a piece of gear ----------
-
-       The list is grouped, because "add a grinder" belongs under the
-       grinders and not under a heading that says "gear". Four groups,
-       four words; the add row is the last line of each one, so an empty
-       group is still a way in rather than a dead heading. */
-    .gear-group + .gear-group { margin-top: var(--space-6); }
-    .gear-head {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-faint);
-      padding-bottom: var(--space-2);
-    }
-
-    /* What the brewer does to the water, at the head of its sheet. The
-       one fact about a brewer that does not go stale — see
-       /shared/gear-db.js — so it is worth the room. */
-    .gear-flow { font-size: 15px; font-weight: 600; }
-
-    /* The record, in one line. The eye should be able to finish it and
-       decide there is nothing to correct. */
-    .gear-said { font-size: 15px; line-height: 1.5; }
-    .gear-flow + .gear-said { margin-top: var(--space-2); color: var(--text-dim); }
-    /* What nobody has established. The catalogue leaves a field blank
-       rather than guess, and this is where that becomes something a
-       person can act on instead of a gap they never see. */
-    .gear-unsaid { font-size: 13px; line-height: 1.5; color: var(--text-faint); margin-top: var(--space-3); }
-
-    /* At the end of the record rather than pinned above the bar. */
-    .sheet-destroy-inline { margin-top: var(--space-5); padding: 0; }
-    .gear-note { font-size: 13px; line-height: 1.5; color: var(--text-dim); margin-top: var(--space-2); }
-    /* The method a brewer has, as a fact about the brewer. The steps are
-       in the brew log, beside the kettle, which is the only place they
-       are any use. */
-    .gear-method { font-size: 13px; line-height: 1.5; margin-top: var(--space-2); }
-    .gear-method-where { color: var(--text-faint); }
-    .gear-last {
-      display: flex;
-      align-items: baseline;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .gear-ago { font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--text-faint); }
-    /* The way out of a gear sheet is the one button on this site that is
-       a link rather than a button, because it goes to another app. `.btn`
-       never had to say this before, so it does not. */
-    a.btn { text-decoration: none; }
-
-    /* One field: a label, then chips or a control. The gap is tighter
-       than a form's because these stack four and five deep and the
-       sheet has to stay one thumb-scroll. */
-    .gear-field { display: flex; flex-direction: column; gap: var(--space-2); }
-    .gear-field .chips { margin-top: 1px; }
-    .gear-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-
-    /* ---------- the two sheets ----------
-
-       Everything a sheet here is made of comes from components.css, which
-       is why this page links it. These two are the layout the bag sheet
-       needs and nothing else: short answers two to a row, so a record
-       with nine fields in it is not nine screens of scrolling. */
-    .bag-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-    /* A line that answers one of the pair but needs the width of both.
-       The gap above it is the pair's own, so it lifts to sit under the
-       field it belongs to rather than floating between the two rows. */
-    .bag-pair > .field-echo.across {
-      grid-column: 1 / -1;
-      /* Up by the pair's own gap, so it sits under the field it belongs
-         to rather than floating a row below both of them. An empty one
-         is `display: none` and never gets here. */
-      margin-top: calc(var(--space-4) * -1 + var(--space-2));
-    }
-    .bag-group { display: flex; flex-direction: column; gap: var(--space-3); }
-    /* WCAG exempts an inactive control from contrast, and a grinder an app
-       is currently set to is exactly that: the switch is stating a fact
-       the app will rewrite on its next boot, and the line under it says
-       so in words. */
-    .switch input:disabled + .switch-track { opacity: 0.55; }
-
-    /* Adding is the last line of the list, not a button parked under it. */
-    .stock-add .stock-name { color: var(--text-dim); }
-    .stock-plus { flex: none; color: var(--text-faint); }
-
-    /* ---------- the language ----------
-       A label and the shared segmented switch, at the vault's tier: it
-       is a setting, not a place, so it carries no card. It sits closer
-       to the vault than the footer does, so the launcher grows by as
-       little as it can. */
-    .lang-row {
-      margin-top: var(--space-5);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      text-align: left;
-    }
-    .lang-label { font-size: 13px; color: var(--text-dim); }
-    #lang-slot { flex: 0 1 220px; }
-    #lang-slot .seg-btn { padding: 0 var(--space-3); }
-    @media (prefers-reduced-motion: reduce) {
-      /* Every element on this page that declares one. The vault buttons
-         were left off the list while declaring the identical 0.18s
-         transition forty lines above. */
-      .card, .stock-row, .vault-btn { transition: none; }
-    }
-  </style>
-  <script src="/shared/i18n.js"></script>
-  <script src="/shared/i18n/es-shared.js"></script>
-  <script src="/shared/i18n/es-home.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENTO! · Carrito de café de especialidad para eventos en El Salvador</title>
+<meta name="description" content="Carrito de espresso de especialidad para bodas, cumpleaños y eventos de empresa en San Salvador y La Libertad. Bebidas ilimitadas con barista. Cotizá en línea y apartá tu fecha por WhatsApp.">
+<link rel="canonical" href="https://lento.cafe/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#2E2924">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LENTO!">
+<meta property="og:locale" content="es_SV">
+<meta property="og:url" content="https://lento.cafe/">
+<meta property="og:title" content="LENTO! · Carrito de café para eventos">
+<meta property="og:description" content="Espresso de especialidad con barista para tu evento. Cotizá en línea y apartá tu fecha por WhatsApp.">
+<meta property="og:image" content="https://lento.cafe/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sello LENTO! sobre una ficha manila: carrito de espresso para eventos, lento.cafe">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232E2924'/%3E%3Crect x='8' y='14' width='48' height='36' fill='none' stroke='%23E8E0CF' stroke-width='5' transform='rotate(-8 32 32)'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='900' font-size='24' fill='%23E8E0CF' text-anchor='middle' transform='rotate(-8 32 32)'%3EL!%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"LENTO!","legalName":"LENTO, S.A.S. de C.V.","description":"Carrito de café de especialidad para eventos privados.","url":"https://lento.cafe/","image":"https://lento.cafe/og.jpg","telephone":"+50372107773","email":"hola@lento.cafe","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"San Salvador","addressCountry":"SV"},"areaServed":[{"@type":"AdministrativeArea","name":"San Salvador"},{"@type":"AdministrativeArea","name":"La Libertad"}],"sameAs":["https://www.instagram.com/lentocafesv/"],"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Carrito de café de especialidad para eventos","serviceType":"Catering de café"},"priceCurrency":"USD","price":"678.00","description":"Desde $678.00 con IVA (50 personas, 2 h)"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* LENTO! design system: paper, manila, ink, coldbrew, string, copy colours. No red, no gradients, no shadows, radius 0–4px. */
+:root{color-scheme:light;--paper:#F6F3EC;--manila:#E8E0CF;--ink:#1C1A16;--string:#5E574A;--rule:#CFC8BA;--cb:#2E2924;--sd:#B5AC9B;--matcha:#D3DBB8;--alm:#E9CFC6;--nota:#C9D6E3;--disp:"Archivo",system-ui,sans-serif;--doc:"Courier Prime",ui-monospace,"Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--disp);overflow-x:clip}
+h1,h2,h3{font-weight:800;font-stretch:75%;line-height:1;margin:0;letter-spacing:-.005em}
+h2{font-size:clamp(40px,6.4vw,84px)}
+p{margin:0}
+img,svg{max-width:100%}
+a{color:inherit}
+.band{padding:clamp(56px,9vw,128px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lbl{font:700 13px/1.3 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--string)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:2px solid currentColor;border-radius:2px;font:800 19px/1 var(--disp);font-stretch:75%;text-decoration:none;cursor:pointer;background:transparent;color:inherit}
+.btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.on-dark .btn.solid{background:var(--manila);color:var(--ink);border-color:var(--manila)}
+:focus-visible{outline:3px solid #3B6FB0;outline-offset:3px}
+.on-dark :focus-visible,#nav :focus-visible{outline-color:var(--matcha)}
+.on-dark .bk :focus-visible{outline-color:#3B6FB0}
+.on-dark .bk-top :focus-visible{outline-color:var(--matcha)}
+.stamp{display:inline-block;border:.09em solid currentColor;padding:.08em .22em .04em;font:900 1em/1 var(--disp);letter-spacing:.02em}
+.slot{border:2px dashed var(--string);display:grid;place-items:center;text-align:center;padding:16px;font:700 13px/1.35 var(--doc);color:var(--string);letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#pkr label.off,.exr.off{opacity:.45;cursor:not-allowed}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ftools{color:var(--sd);text-underline-offset:3px;display:inline-block;padding:10px 0}
+.ftools:hover{color:var(--manila)}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <h1 class="mark">lento</h1>
-    <p class="tagline">coffee, taken slowly.</p>
 
-    <!-- The icons are drawn in the apps' own language — 2px stroke, rounded
-         caps, currentColor — rather than emoji, which arrive in whatever
-         palette and weight the operating system decides. Each one is the
-         instrument rather than a mood: a cupping bowl, a portafilter, a
-         dripper, a roast curve. -->
-    <div class="cards">
-      <a class="card" href="/cupping/">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 10h16a3 3 0 0 1 0 6h-1"/>
-            <path d="M3 10v2a7 7 0 0 0 7 7h2a7 7 0 0 0 7-7v-2"/>
-            <path d="M8 3v3M12 2v4M16 3v3"/>
-          </svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">Cupping</span>
-          <span class="card-sub" id="sub-cupping">SCA scoresheet · solo or with your table</span>
-        </span>
-        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+<!-- NAV -->
+<style>
+#nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);background:var(--cb);color:var(--manila);border-bottom:1px solid #4a433b}
+#nav .stamp{font-size:24px;text-decoration:none}
+#nav nav{display:flex;gap:22px;margin-left:auto;font:700 13px/1 var(--doc);letter-spacing:.08em;text-transform:uppercase}
+#nav nav a{text-decoration:none;color:var(--sd);padding:14px 0}
+#nav nav a:hover{color:var(--manila)}
+#nav .btn{min-height:44px;font-size:17px;padding:0 16px}
+@media(max-width:860px){#nav nav{display:none}#nav .btn{margin-left:auto}}
+@media(max-width:420px){#nav .btn{display:none}}
+</style>
+<header id="nav">
+  <a class="stamp" href="#top" aria-label="LENTO!, volver al inicio">LENTO!</a>
+  <nav aria-label="Secciones">
+    <a href="#bebidas">Bebidas</a><a href="#paquetes">Paquetes</a><a href="#cotizar">Cotizador</a><a href="#preguntas">Preguntas</a>
+  </nav>
+  <a class="btn solid" href="#cotizar">Cotizá en 1 minuto</a>
+</header>
 
-      <a class="card" href="/espresso/">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <!-- A tamper. Two attempts at a portafilter both read as a
-                 magnifying glass at 24px — a circle with anything coming
-                 off it does, and shrinking the circle until it did not
-                 left something that was no longer a basket. A tamper is a
-                 simpler silhouette, it is espresso and nothing else, and
-                 it is confusable with nothing else on this page. -->
-            <path d="M12 3v6"/>
-            <path d="M9.5 3h5"/>
-            <rect x="5" y="9" width="14" height="3.4" rx="1.2"/>
-            <path d="M6.5 16.5h11"/>
-            <path d="M8 20h8"/>
-          </svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">Espresso dial-in</span>
-          <span class="card-sub" id="sub-espresso">dose, yield, time · and what changed</span>
-        </span>
-        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-
-      <a class="card" href="/filter/">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 5h16l-6 8h-4z"/>
-            <!-- The drop hangs clear of the spout. Touching it, the two read
-                 as one object and the whole glyph became a keyhole. -->
-            <path d="M12 13v1.4"/>
-            <path d="M12 22a2.1 2.1 0 0 1-2.1-2.1c0-1.25 2.1-3.15 2.1-3.15s2.1 1.9 2.1 3.15A2.1 2.1 0 0 1 12 22z"/>
-          </svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">Filter brew log</span>
-          <span class="card-sub" id="sub-filter">coffee, water, time · and the pours</span>
-        </span>
-        <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-
+<!-- PORTADA (brand v2): foto real + titular ancho + boleto de fecha -->
+<section id="portada" aria-labelledby="h-hero">
+  <div class="pt-copy">
+    <p class="lbl">LENTO! · Carrito de espresso para eventos · San Salvador y La Libertad</p>
+    <h1 id="h-hero" class="wide">Un carrito de espresso que vale la fila.</h1>
+    <p class="lede">Llegamos con el carrito, una Linea Mini de La Marzocco y baristas de café de especialidad. Montamos, servimos y recogemos; vos te ocupás de tus invitados, que piden del menú las veces que quieran. 50 personas, 2 horas: $678 con IVA.</p>
+    <form class="hq boleto" id="hq" novalidate>
+      <div class="stub"><label class="lbl" for="hqd">¿Está libre tu fecha?</label><input type="date" id="hqd" aria-label="Fecha de tu evento"></div>
+      <div class="go"><button class="btn solid" type="submit">Ver precio y disponibilidad</button></div>
+    </form>
+    <a class="more" href="#bebidas">O mirá primero el menú</a>
+  </div>
+  <figure class="pt-photo">
+    <!-- Cambiar el div por: <img src="fotos/portada.jpg" alt="El carrito LENTO! sirviendo en un evento" width="1200" height="1500"> dentro de .photo -->
+    <div class="photo ficha">
+      <p class="lbl">Ficha del carrito · LEN-01</p>
+      <span class="stamp fstamp" aria-hidden="true">LENTO!</span>
+      <dl>
+        <dt>Máquina</dt><dd>La Marzocco Linea Mini R</dd>
+        <dt>Molino</dt><dd>Anfim Luna</dd>
+        <dt>Receta</dt><dd>18 g → 36 g · 27–30 s</dd>
+        <dt>Baristas</dt><dd>1 o 2, según tus invitados</dd>
+        <dt>Leches</dt><dd>entera, deslactosada y vegetal</dd>
+        <dt>Zona</dt><dd>San Salvador y La Libertad</dd>
+      </dl>
     </div>
+    <figcaption>Café, sin prisa</figcaption>
+  </figure>
+</section>
 
-    <!-- Hidden until /shared/config.js says there is a project to sign in
-         to: an account row on a deploy with no backend is a door to a room
-         that does not exist. It sits below the instruments with a gap of
-         its own, because it is not a fifth tool — it is who you are while
-         you use the other four. -->
-    <button type="button" id="btn-account" class="card account-card hidden">
-      <span class="card-icon">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
-          <path d="M5 20c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="card-text">
-        <span class="card-title" id="account-name">Sign in</span>
-        <span class="card-sub" id="account-note">One account for cupping, espresso and filter</span>
-      </span>
-      <svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+<!-- VALOR: tres círculos -->
+<section id="valor" aria-labelledby="h-valor">
+  <h2 id="h-valor" class="vh">Lo que incluye</h2>
+  <ul class="vp">
+    <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v6H3z"/><path d="M6 11V6h7v5"/><path d="M8.5 8.5h2"/><path d="M16 11V8h3"/><circle cx="7" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg></span><h3>Carrito, máquina y baristas</h3><p class="lbl">Linea Mini · 1 o 2 baristas</p></li>
+    <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h9l-1 8H8z"/><path d="M16 8h2.5v3H15.6"/><path d="M3 17h18v3H3z"/><path d="M10 18.5h4"/></svg></span><h3>Cada shot, pesado</h3><p class="lbl">18 g → 36 g · 27–30 s</p></li>
+    <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg></span><h3>El precio, en pantalla</h3><p class="lbl">50 personas · 2 h · $678 con IVA</p></li>
+  </ul>
+</section>
 
-    <!-- Everything below the account is a thing you own rather than a
-         place to go, and both are shared: the shelf and the grinders live
-         in /shared/, so this is not the dial-in's view of your coffees or
-         the brew log's — it is the shelf. Each button stays out of the
-         page entirely until it has something behind it. A front door that
-         shows an empty vault to somebody who has never brewed is telling
-         them about a thing they have not used. -->
-    <div class="vault hidden" id="vault">
-      <button type="button" class="vault-btn hidden" id="btn-shelf">
-        <span class="vault-text">
-          <span class="vault-label">Your coffees</span>
-          <span class="vault-count" id="shelf-count"></span>
-        </span>
-        <svg class="vault-go" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="vault-btn hidden" id="btn-gear">
-        <span class="vault-text">
-          <span class="vault-label">Your gear</span>
-          <span class="vault-count" id="gear-count"></span>
-        </span>
-        <svg class="vault-go" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
+<!-- CLIENTES: guardada en un <template> (no se descarga nada) hasta tener logos reales con permiso. Para mostrarla, sacala del <template> y quitá hidden. -->
+<template id="clientes-tpl"><section id="clientes" class="logostrip" aria-label="Clientes" hidden>
+  <p class="lbl">Clientes</p>
+  <ul>
+    <li><img src="logos/cliente-1.svg" alt="[cliente 1]"></li>
+    <li><img src="logos/cliente-2.svg" alt="[cliente 2]"></li>
+    <li><img src="logos/cliente-3.svg" alt="[cliente 3]"></li>
+    <li><img src="logos/cliente-4.svg" alt="[cliente 4]"></li>
+  </ul>
+</section></template>
 
-    <!-- The roasting log was a tool-sized card in the tool group, for a tool
-         that does not exist yet: on a page read in a second, a dead slot
-         among three live ones (critique). It is a line down here now. -->
-    <!-- The language, chosen once. Hidden until /shared/i18n.js has drawn
-         the switch, so a page without it shows no empty row. -->
-    <div class="lang-row hidden" id="lang-row">
-      <span class="lang-label" id="lang-label">Language</span>
-      <div id="lang-slot"></div>
-    </div>
-
-    <footer>lento.cafe · a roasting log is coming</footer>
-  </main>
-
-  <div id="shelf-modal" class="modal hidden">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="shelf-title">
-      <div class="sheet-head">
-        <h2 id="shelf-title">Your coffees</h2>
-        <button id="shelf-close" class="icon-btn" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
+<div class="edge" style="--from:var(--paper);--to:var(--cb)" aria-hidden="true"></div>
+<!-- HERO -->
+<style>
+#hero{position:relative;height:170vh;background:var(--cb);color:var(--manila)}
+#hero .hq{margin-top:26px;display:grid;gap:8px;max-width:30em}
+#hero .hq div{display:flex;flex-wrap:wrap;gap:8px}
+#hero .hq input{flex:1 1 170px;min-height:52px;padding:0 12px;font:400 17px/1 var(--doc);background:var(--manila);color:var(--ink);border:0;border-radius:2px}
+#hero .hq .btn{flex:0 0 auto}
+#hero .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,64px);padding:72px max(5vw,16px) 40px;max-width:1340px;margin:0 auto;overflow:hidden}
+#hero h1{font-size:clamp(50px,min(7vw,11.5vh),112px);line-height:.92;font-weight:900;font-stretch:72%}
+#hero .lede{margin-top:22px;max-width:30em;font-size:clamp(17px,1.5vw,20px);color:var(--manila)}
+#hero .cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+#hero .read{margin-top:34px;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0;border-top:1px solid #57504a}
+#hero .read div{padding:10px 22px 0 0;margin-right:22px;border-right:1px solid #57504a}
+#hero .read div:last-child{border:0}
+#hero .read b{display:block;font:700 clamp(22px,2.4vw,32px)/1.1 var(--doc);color:var(--manila);font-variant-numeric:tabular-nums}
+#hero .read span{font:700 12px/1.3 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--sd)}
+#hero figure{margin:0;height:min(84svh,760px);display:flex;justify-content:center}
+#hero figure svg{height:100%;width:auto}
+#hero .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:700 12px/1 var(--doc);letter-spacing:.1em;color:var(--sd);text-transform:uppercase}
+.steam path{animation:steam 5.5s linear infinite;opacity:0}
+.steam path:nth-child(2){animation-delay:-1.8s}.steam path:nth-child(3){animation-delay:-3.6s}
+@keyframes steam{0%{transform:translateY(16px);opacity:0}25%{opacity:.55}100%{transform:translateY(-70px);opacity:0}}
+@media(max-width:820px){
+  #hero{height:auto}
+  #hero .stick{position:relative;height:auto;overflow:visible;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding-top:20px;padding-bottom:48px}
+  #hero figure{order:-1;height:26svh}
+  #hero .hint{display:none}
+  #hero .lede{margin-top:14px}
+  #hero .cta{margin-top:18px}
+  #hero .read{margin-top:18px;grid-template-columns:repeat(2,auto)}
+  #hero .read div{padding-bottom:8px}
+  #hero .read div:nth-child(2){border:0}
+}
+@media (prefers-reduced-motion:reduce){#hero{height:auto}#hero .stick{position:relative;height:auto;min-height:100svh}#hero .hint{display:none}}
+</style>
+<section id="hero" class="on-dark" aria-labelledby="h-receta">
+  <div class="stick" id="top">
+    <div>
+      <p class="lbl" style="color:var(--sd)">Receta del espresso · Linea Mini</p>
+      <h2 id="h-receta" style="margin-top:16px">18 g de café. 36 g en la taza.</h2>
+      <div class="read" aria-label="Receta del espresso">
+        <div><b id="r-t">00.0 s</b><span>Tiempo</span></div>
+        <div><b id="r-g">0.0 g</b><span>En la taza</span></div>
+        <div><b>18 g</b><span>Dosis</span></div>
+        <div><b>93 °C</b><span>Agua</span></div>
       </div>
-      <div class="edit-body" id="shelf-list"></div>
+    </div>
+    <figure aria-hidden="true">
+      <svg id="pour" viewBox="0 0 400 600" role="img">
+        <!-- group head -->
+        <rect x="70" y="0" width="260" height="58" fill="#4A433B"/>
+        <rect x="70" y="52" width="260" height="6" fill="#5E574A"/>
+        <rect x="120" y="58" width="160" height="34" fill="#8F877A"/>
+        <rect x="120" y="58" width="160" height="6" fill="#B5AC9B"/>
+        <!-- portafilter basket + handle -->
+        <path d="M128 92h144l-10 38H138z" fill="#B5AC9B"/>
+        <path d="M138 130h124l-4 8H142z" fill="#8F877A"/>
+        <path d="M272 98 L392 112 L392 128 L270 120z" fill="#1C1A16"/>
+        <rect x="380" y="108" width="20" height="24" fill="#1C1A16"/>
+        <!-- spouts -->
+        <path d="M176 138h48v10l-8 12h-32l-8-12z" fill="#8F877A"/>
+        <rect x="183" y="160" width="9" height="10" fill="#5E574A"/>
+        <rect x="208" y="160" width="9" height="10" fill="#5E574A"/>
+        <!-- streams -->
+        <g id="streams">
+          <rect id="s1" x="185.5" y="170" width="4" height="0" fill="#8A5530"/>
+          <rect id="s2" x="210.5" y="170" width="4" height="0" fill="#8A5530"/>
+          <rect id="s1b" x="186.5" y="170" width="1.4" height="0" fill="#D9A06A"/>
+          <rect id="s2b" x="211.5" y="170" width="1.4" height="0" fill="#D9A06A"/>
+        </g>
+        <!-- drips -->
+        <circle id="d1" cx="187.5" cy="174" r="3" fill="#8A5530"/>
+        <circle id="d2" cx="212.5" cy="174" r="3" fill="#8A5530"/>
+        <!-- steam -->
+        <g class="steam" id="steam" fill="none" stroke="#B5AC9B" stroke-width="3" stroke-linecap="round">
+          <path d="M175 360c-10-14 10-22 0-38s8-22 0-36"/>
+          <path d="M200 356c-10-14 10-22 0-38s8-22 0-36"/>
+          <path d="M226 360c-10-14 10-22 0-38s8-22 0-36"/>
+        </g>
+        <!-- glass -->
+        <defs><clipPath id="cup"><path d="M138 382h124l-10 122q-2 14-16 14h-72q-14 0-16-14z"/></clipPath></defs>
+        <g clip-path="url(#cup)">
+          <rect x="120" y="382" width="160" height="140" fill="#3A2A20" opacity=".35"/>
+          <rect id="liq" x="120" y="520" width="160" height="0" fill="#3B2415"/>
+          <rect id="crema" x="120" y="520" width="160" height="0" fill="#C48A52"/>
+          <rect id="crema2" x="120" y="520" width="160" height="0" fill="#E2B886"/>
+        </g>
+        <path d="M138 382h124l-10 122q-2 14-16 14h-72q-14 0-16-14z" fill="none" stroke="#E8E0CF" stroke-width="3"/>
+        <path d="M148 392 l-8 100" stroke="#E8E0CF" stroke-width="2" opacity=".45"/>
+        <!-- scale -->
+        <rect x="90" y="522" width="220" height="40" fill="#1C1A16"/>
+        <rect x="90" y="518" width="220" height="6" fill="#4A433B"/>
+        <rect x="150" y="532" width="100" height="22" fill="#D3DBB8"/>
+        <text id="sc" x="244" y="549" text-anchor="end" font-family="Courier Prime, monospace" font-weight="700" font-size="17" fill="#1C1A16">0.0 g</text>
+        <rect x="70" y="562" width="260" height="10" fill="#4A433B"/>
+      </svg>
+    </figure>
+    <p class="hint" id="hint">Bajá despacio</p>
+  </div>
+</section>
+
+<div class="edge" style="--from:var(--cb);--to:var(--paper)" aria-hidden="true"></div>
+<!-- BEBIDAS -->
+<style>
+#bebidas{background:var(--paper)}
+#bebidas .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:clamp(32px,5vw,64px)}
+#bebidas .head p:last-child{max-width:34em;font-size:17px}
+.drinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.drink{display:flex;flex-direction:column;border-top:2px solid var(--ink);padding-top:14px}
+.drink .cupbox{height:220px;display:grid;place-items:end center;padding:16px 0;position:relative}
+.drink .cupbox svg{height:100%}
+.drink h3{font-size:clamp(34px,3.4vw,46px);margin-top:12px}
+.drink dl{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;font:400 15px/1.3 var(--doc)}
+.drink dt{color:var(--string);padding:7px 0;border-bottom:1px solid var(--rule)}
+.drink dd{margin:0;padding:7px 0;border-bottom:1px solid var(--rule);font-weight:700;text-align:right}
+.drink .tape{position:absolute;top:10px;left:-6px;padding:5px 12px 4px;font:800 18px/1 var(--disp);font-stretch:62%;letter-spacing:.02em;text-transform:uppercase;transform:rotate(-3deg);border-radius:2px}
+.fill{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.6s cubic-bezier(.3,.6,.2,1)}
+.js .rv:not(.in) .fill{transform:scaleY(0)}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .rv:not(.in){opacity:0;transform:translateY(36px)}
+  .drinks .rv:nth-child(2){transition-delay:.12s}.drinks .rv:nth-child(3){transition-delay:.24s}.drinks .rv:nth-child(4){transition-delay:.36s}
+  .drinks .rv:nth-child(2) .fill{transition-delay:.3s}.drinks .rv:nth-child(3) .fill{transition-delay:.45s}.drinks .rv:nth-child(4) .fill{transition-delay:.6s}
+}
+.milks{margin-top:clamp(28px,4vw,48px);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:18px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-size:17px}
+.milks b{font-weight:800;font-stretch:75%;font-size:22px}
+@media(max-width:980px){.drinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#bebidas .head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.drinks{grid-template-columns:minmax(0,1fr)}.drink .cupbox{height:180px}}
+</style>
+<section id="bebidas" class="band" aria-labelledby="h-beb">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="lbl">Qué llevamos a tu evento</p><h2 id="h-beb" style="margin-top:12px">Lo que van a tomar tus invitados.</h2></div>
+      <p>Pesamos cada shot: 18 g de café molido, 36 g en la taza. El menú LENTO! lleva espresso, americano, flat white y latte; con MÁS LENTO! se suman el matcha y una bebida de temporada. Abajo van las recetas con sus números.</p>
+    </div>
+    <div class="drinks">
+      <article class="drink rv">
+        <div class="cupbox">
+          <span class="tape" style="background:var(--manila)">LENTO!</span>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 40h60l-6 56q-1 8-9 8H45q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path d="M90 52q16 0 14 16t-17 14" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M34 72h52l-3 24q-1 6-7 6H44q-6 0-7-6z" fill="#3B2415"/><rect class="fill" x="34" y="70" width="52" height="5" fill="#C48A52"/><rect x="18" y="106" width="84" height="4" fill="#1C1A16"/></svg>
+        </div>
+        <h3>Espresso</h3>
+        <dl><dt>Dosis</dt><dd>18 g</dd><dt>En la taza</dt><dd>36 g</dd><dt>Tiempo</dt><dd>27–30 s</dd><dt>Agua</dt><dd>93 °C</dd></dl>
+      </article>
+      <article class="drink rv">
+        <div class="cupbox">
+          <span class="tape" style="background:var(--manila)">LENTO!</span>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 46h60l-6 58q-1 6-7 6H43q-6 0-7-6z" fill="#E8E0CF"/><path class="fill" d="M33 76h54l-3 28q-1 6-7 6H43q-6 0-7-6z" fill="#8A5530"/><path class="fill" d="M30 40h60v8H30z" fill="#F6F3EC" stroke="#CFC8BA"/></svg>
+        </div>
+        <h3>Latte</h3>
+        <dl><dt>Espresso</dt><dd>doble, 36 g</dd><dt>Leche</dt><dd>180 ml</dd><dt>Leche a</dt><dd>60 °C</dd><dt>Frío</dt><dd>con hielo</dd></dl>
+      </article>
+      <article class="drink rv">
+        <div class="cupbox">
+          <span class="tape" style="background:var(--matcha)">MÁS LENTO!</span>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 44h60l-6 60q-1 6-7 6H43q-6 0-7-6z" fill="#F6F3EC"/><path class="fill" d="M32 66h56l-4 38q-1 6-7 6H43q-6 0-7-6z" fill="#7E9A4E"/><path class="fill" d="M30 40h60v10H30z" fill="#D3DBB8"/></svg>
+        </div>
+        <h3>Matcha</h3>
+        <dl><dt>Matcha</dt><dd>2.5 g</dd><dt>Agua</dt><dd>35 ml a 80 °C</dd><dt>Leche</dt><dd>180 ml</dd><dt>Frío</dt><dd>con cold foam</dd></dl>
+      </article>
+      <article class="drink rv">
+        <div class="cupbox">
+          <span class="tape" style="background:var(--alm)">MÁS LENTO!</span>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 50h60l-6 54q-1 6-7 6H43q-6 0-7-6z" fill="#C48A52"/><path class="fill" d="M31 58h58l-1 10H32z" fill="#3B2415"/><path class="fill" d="M30 36h60v14H30z" fill="#E9CFC6"/><path d="M44 30l8-6 6 6 8-6 8 6" fill="none" stroke="#1C1A16" stroke-width="2"/></svg>
+        </div>
+        <h3>Temporada</h3>
+        <dl><dt>Cambia</dt><dd>cada temporada</dd><dt>Por ejemplo</dt><dd>tiramisú, pistacho, panela</dd><dt>Base</dt><dd>doble, 36 g</dd><dt>Cold foam</dt><dd>de la casa</dd></dl>
+      </article>
+    </div>
+    <div class="milks">
+      <b>Leches incluidas, siempre:</b><span>entera</span><span>deslactosada</span><span>una vegetal</span>
+      <a class="btn solid" style="margin-left:auto" href="#cotizar">Cotizá en 1 minuto</a>
     </div>
   </div>
+</section>
 
-  <div id="gear-modal" class="modal hidden">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="gear-title">
-      <div class="sheet-head">
-        <h2 id="gear-title">Your gear</h2>
-        <button id="gear-close" class="icon-btn" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
+<!-- COMO FUNCIONA -->
+<style>
+#como{background:var(--manila)}
+#como ol{list-style:none;margin:clamp(32px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);position:relative}
+#como li{position:relative;padding-top:92px}
+#como .num{position:absolute;top:0;left:0;width:72px;height:72px;display:grid;place-items:center;font:900 40px/1 var(--disp);border:3px solid var(--ink);background:var(--manila);transform:rotate(-4deg);z-index:1}
+#como li h3{font-size:clamp(30px,3vw,40px)}
+#como li p{margin-top:12px;max-width:26em}
+#como li .lbl{margin-top:16px;display:block;color:var(--ink)}
+#como ol::before{content:"";position:absolute;top:36px;left:36px;right:8%;height:3px;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--p,1))}
+@media (prefers-reduced-motion:no-preference){
+  .js #como .num{transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+  .js #como li:not(.in) .num{transform:rotate(-14deg) scale(1.6);opacity:0}
+  #como li:nth-child(2) .num{transition-delay:.25s}#como li:nth-child(3) .num{transition-delay:.5s}
+}
+@media(max-width:760px){#como ol{grid-template-columns:minmax(0,1fr)}#como li{padding:0 0 0 96px;min-height:80px}#como ol::before{display:none}}
+</style>
+<section id="como" class="band" aria-labelledby="h-como">
+  <div class="wrap">
+    <p class="lbl">Cómo funciona</p>
+    <h2 id="h-como" style="margin-top:12px">De la cotización al primer shot.</h2>
+    <ol id="steps">
+      <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí fecha, horas y cuántas personas van. El total con IVA sale en pantalla y no te pedimos correo ni teléfono para verlo.</p><span class="lbl">1 minuto</span></li>
+      <li class="rv"><span class="num">2</span><h3>Reservá con el anticipo</h3><p>Apartás la fecha con $200 + IVA ($226.00). En diciembre, con más de 100 personas y en eventos de venta, el anticipo es el 50%. El saldo se paga 3 días antes del evento.</p><span class="lbl">Anticipo desde $226.00</span></li>
+      <li class="rv"><span class="num">3</span><h3>Llegamos y montamos</h3><p>Llegamos con tiempo, montamos, servimos y al final recogemos todo. Vos ponés un espacio de 3 × 2.5 m y un tomacorriente de 120 V.</p><span class="lbl">3 × 2.5 m · 120 V</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- PAQUETES -->
+<style>
+#paquetes{background:var(--paper)}
+.pk{margin-top:clamp(32px,5vw,64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:stretch}
+.pk article{position:relative;display:flex;flex-direction:column;padding:28px 24px 24px;border:2px solid var(--ink);border-radius:4px;background:var(--paper)}
+.pk article.mid{background:var(--ink);color:var(--manila)}
+.pk article.mid .lbl,.pk article.mid .ex{color:var(--sd)}
+.pk h3{font-size:clamp(40px,4vw,56px)}
+.pk .price{margin-top:18px;font:800 clamp(42px,4.4vw,60px)/.95 var(--disp);font-stretch:75%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pk .price small{font:700 15px/1.2 var(--doc);display:block;margin-top:8px;letter-spacing:0}
+.pk ul{list-style:none;margin:22px 0 0;padding:0;font-size:16px}
+.pk li{padding:9px 0;border-top:1px solid var(--rule)}
+.pk .mid li{border-color:#4a433b}
+.pk .ex{margin-top:auto;padding-top:18px;font:400 14px/1.4 var(--doc);color:var(--string)}
+.pk .badge{position:absolute;top:-18px;right:18px;background:var(--manila);color:var(--ink);border:3px solid var(--ink);padding:6px 10px 4px;font:700 14px/1 var(--doc);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg)}
+.pk .btn{margin-top:18px}
+.pk .mid .btn{background:var(--manila);color:var(--ink);border-color:var(--manila)}
+.pkg{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.pkgs{display:flex;gap:8px}
+.pkgs button{min-width:64px;min-height:48px;padding:0 14px;border:2px solid var(--ink);background:var(--paper);font:800 20px/1 var(--disp);font-stretch:75%;cursor:pointer;border-radius:2px}
+.pkgs button.on{background:var(--ink);color:var(--manila)}
+.pk .price small{opacity:.8}
+.pknote{margin-top:22px;font:400 14px/1.5 var(--doc);color:var(--string);max-width:70em}
+@media(max-width:900px){.pk{grid-template-columns:minmax(0,1fr)}.pk article.mid{order:-1}}
+</style>
+<section id="paquetes" class="band" aria-labelledby="h-pk">
+  <div class="wrap">
+    <p class="lbl">Paquetes</p>
+    <h2 id="h-pk" style="margin-top:12px">Elegí el menú. El precio ya trae todo.</h2>
+    <p style="margin-top:18px;max-width:40em;font-size:17px">Cada precio incluye carrito, barista, café, las tres leches, vasos, montaje y transporte en San Salvador (en La Libertad va aparte, a $1.25 por milla). Tus invitados repiten las veces que quieran mientras dure el servicio.</p>
+    <div class="pkg" role="group" aria-label="Número de personas">
+      <span class="lbl">¿Para cuántas personas?</span>
+      <div class="pkgs" id="pkG"><button type="button" data-g="25" data-h="2">25</button><button type="button" data-g="50" data-h="2" class="on">50</button><button type="button" data-g="75" data-h="2">75</button><button type="button" data-g="100" data-h="3">100</button></div>
+    </div>
+    <div class="pk">
+      <article>
+        <h3>LENTO!</h3>
+        <p class="price" data-pkp="clasico">$678.00<small>con IVA</small></p>
+        <ul><li>Espresso, americano, flat white, latte</li><li>Calientes o con hielo</li><li>Entera, deslactosada y una vegetal</li></ul>
+        <a class="btn" href="#cotizar" data-pk="clasico">Cotizar LENTO!</a>
+      </article>
+      <article class="mid">
+        <span class="badge">Nuestra recomendación</span>
+        <h3>MÁS LENTO!</h3>
+        <p class="price" data-pkp="especial">$762.75<small>con IVA</small></p>
+        <ul><li>Todo el LENTO!</li><li>Matcha: latte caliente o con hielo, y cold foam</li><li>1 bebida de temporada</li></ul>
+        <a class="btn" href="#cotizar" data-pk="especial">Cotizar MÁS LENTO!</a>
+      </article>
+      <article>
+        <h3>LENTÍSIMO!</h3>
+        <p class="price" data-pkp="firma">$904.00<small>con IVA</small></p>
+        <ul><li>Todo el MÁS LENTO!</li><li>Café filtrado ilimitado</li><li>Vasos impresos con tu logo o monograma</li></ul>
+        <a class="btn" href="#cotizar" data-pk="firma">Cotizar LENTÍSIMO!</a>
+      </article>
+    </div>
+    <p class="pknote" id="pkNote">Precios con IVA para 50 personas y 2 horas de servicio. En 2 horas atendemos hasta 75 personas; de 76 a 150 son 3 horas o más y van dos baristas. ¿Otro número de personas u horas? Usá el cotizador.</p>
+  </div>
+</section>
+
+<div class="edge perf" style="--from:var(--paper);--to:var(--cb)" aria-hidden="true"></div>
+<!-- COTIZADOR: reservá tu fecha -->
+<style>
+#cotizar{background:var(--cb);color:var(--manila)}
+#cotizar .intro{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+#cotizar .intro p{max-width:30em;color:var(--sd);font-size:17px}
+.bk{margin-top:clamp(28px,4vw,48px);background:var(--manila);color:var(--ink);border-radius:4px;overflow:clip}
+/* barra de pasos */
+.bk-top{position:sticky;top:64px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px clamp(16px,3vw,32px);background:var(--ink);color:var(--manila)}
+.bk-top .st{display:flex;align-items:center;gap:12px}
+.tback{flex:none;width:44px;height:44px;border:2px solid var(--manila);background:transparent;color:var(--manila);font:700 20px/1 var(--doc);border-radius:2px;cursor:pointer}
+.tback[hidden]{display:none}
+.bk-bar i.done{cursor:pointer}
+.bk-top .st b{display:block;font:700 13px/1.2 var(--doc);letter-spacing:.08em;text-transform:uppercase}
+.bk-top .st span{font:400 13px/1.3 var(--doc);color:var(--sd)}
+.bk-bar{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.bk-bar i{height:4px;background:#4a433b;border-radius:2px}
+.bk-bar i.done{background:var(--sd)}
+.bk-bar i.on{background:var(--manila)}
+.tk{border:2px solid var(--manila);padding:6px 10px 5px;text-align:right;transform:rotate(-2deg)}
+.tk small{display:block;font:700 11px/1 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--sd)}
+.tk b{font:800 24px/1.05 var(--disp);font-stretch:75%;font-variant-numeric:tabular-nums}
+.tk[hidden]{display:none}
+.bk-pane{padding:clamp(20px,3.4vw,40px)}
+.bk-pane[hidden]{display:none}
+.bk-pane h3{font-size:clamp(36px,4.2vw,56px)}
+.bk-pane .sub{margin-top:10px;max-width:40em;font-size:17px}
+.callout{margin-top:18px;display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--paper);border-left:4px solid var(--ink);font-size:16px}
+.callout svg{flex:none;width:22px;height:22px}
+.fl{font:700 13px/1.3 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--string);display:block;margin:0 0 10px}
+/* calendario */
+.cal{margin-top:22px;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:clamp(12px,2vw,22px)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cal-h h4{margin:0;font:800 clamp(28px,3vw,38px)/1 var(--disp);font-stretch:75%}
+.cal-h button{width:44px;height:44px;border:2px solid var(--ink);background:transparent;border-radius:2px;font:700 20px/1 var(--doc);cursor:pointer}
+.cal-h button:disabled{opacity:.25;cursor:default}
+.dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{margin-top:16px}
+.dow span{font:700 12px/1 var(--doc);letter-spacing:.08em;text-align:center;color:var(--string);padding-bottom:8px}
+.day{position:relative;min-height:64px;padding:7px 7px 14px;border:1.5px solid var(--ink);border-radius:3px;background:var(--paper);text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:space-between}
+.day .n{font:800 20px/1 var(--disp);font-stretch:75%}
+.day .s{font:700 11px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase}
+.day .r{position:absolute;left:6px;right:6px;bottom:6px;height:4px;background:var(--matcha);border-radius:2px;overflow:hidden}
+.day .r i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.day.libre{background:#EEF1E1;border-color:#7E9A4E}
+.day.parcial{background:var(--paper)}
+.day.parcial .r{background:var(--matcha)}
+.day.lleno{background:var(--cb);color:var(--sd);border-color:var(--cb);cursor:not-allowed}
+.day.lleno .n{text-decoration:line-through;text-decoration-thickness:2px}
+.day.lleno .r{background:#57504a}
+.day.lleno::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),#57504a calc(50% - 1px),#57504a calc(50% + 1px),transparent calc(50% + 1px))}
+.day.cerrado{background:transparent;border-color:transparent;color:#B5AC9B;cursor:default}
+.day.cerrado .r,.day.cerrado .s{display:none}
+.day.sel{background:var(--ink);color:var(--manila);border-color:var(--ink);transform:rotate(-1.5deg)}
+.day.sel .r{background:var(--manila)}
+.day.empty{visibility:hidden}
+.day:focus-visible{outline:3px solid #3B6FB0;outline-offset:2px}
+.legend{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 20px;font:400 13px/1.3 var(--doc);color:var(--string)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:18px;height:18px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block}
+.picked{margin-top:18px;padding:16px 18px;border:2px dashed var(--string);border-radius:4px;background:var(--paper)}
+.picked b{display:block;font:800 clamp(26px,3vw,34px)/1.05 var(--disp);font-stretch:75%}
+.picked span{display:block;margin-top:6px;font:400 15px/1.4 var(--doc);color:var(--string)}
+@media(max-width:560px){.dow,.days{gap:3px}.day{min-height:54px;padding:5px 4px 12px}.day .n{font-size:17px}.day .s{display:none}.day .n{font-size:19px}.day .r{left:3px;right:3px;bottom:4px}}
+/* horario */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:2px;font:700 17px/1.1 var(--disp);background:var(--paper);cursor:pointer}
+.chips span small{font:400 12px/1.2 var(--doc);color:var(--string)}
+.chips input:checked+span{background:var(--ink);color:var(--manila)}
+.chips input:checked+span small{color:var(--sd)}
+.chips input:disabled+span{opacity:.35;cursor:not-allowed}
+.chips input:focus-visible+span{outline:3px solid #3B6FB0;outline-offset:2px}
+.tday{margin-top:26px;padding:clamp(14px,2.4vw,24px);border:2px solid var(--ink);border-radius:4px;background:var(--paper)}
+.tday-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
+.tday-h b{font:800 clamp(24px,2.6vw,32px)/1 var(--disp);font-stretch:75%}
+.tday-h span{font:700 17px/1.2 var(--doc)}
+.strip{position:relative;margin-top:18px;height:70px;border:1.5px solid var(--ink);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/17 - 1px),var(--rule) calc(100%/17 - 1px),var(--rule) calc(100%/17));touch-action:pan-y;user-select:none}
+.strip .busy{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#CFC8BA 0 6px,#E8E0CF 6px 12px);border-left:1.5px solid var(--string);border-right:1.5px solid var(--string);display:grid;place-items:center;font:700 11px/1 var(--doc);letter-spacing:.08em;color:var(--string);overflow:hidden}
+.strip .blk{position:absolute;top:8px;bottom:8px;display:flex;border-radius:3px;cursor:grab;outline:none;touch-action:none}
+.strip .blk:active{cursor:grabbing}
+.strip .blk .mt{background:var(--sd);color:var(--ink);display:grid;place-items:center;font:700 10px/1 var(--doc);letter-spacing:.04em;border-radius:3px 0 0 3px;overflow:hidden}
+.strip .blk .sv{flex:1;background:var(--ink);color:var(--manila);display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:3px;padding:0 6px;overflow:hidden;white-space:nowrap}
+.strip .blk .sv b{font:800 16px/1 var(--disp);font-stretch:75%}
+.strip .blk .sv small{font:400 11px/1.2 var(--doc);color:var(--sd)}
+.strip .blk.bad .sv{background:#5E574A}
+.strip .blk:focus-visible{outline:3px solid #3B6FB0;outline-offset:2px}
+.hrs{position:relative;height:20px;margin-top:6px;font:400 12px/1 var(--doc);color:var(--string)}
+.hrs span{position:absolute;transform:translateX(-50%)}
+.tctl{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.tctl .mv{display:flex;align-items:center;gap:8px}
+.tctl button{min-width:44px;height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);font:700 16px/1 var(--doc);cursor:pointer;border-radius:2px}
+.tctl p{font:400 14px/1.4 var(--doc);color:var(--string)}
+.conf{margin-top:16px;padding:14px 16px;background:var(--nota);font-size:16px}
+.conf[hidden]{display:none}
+.conf p+p{margin-top:8px}
+.sugs{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.sugs button{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:var(--paper);font:700 14px/1.1 var(--doc);cursor:pointer;border-radius:2px}
+/* invitados */
+.g3{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.gpick{display:flex;flex-direction:column;justify-content:center}
+.gnum{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+.gnum button{flex:none;width:60px;height:60px;border:2px solid var(--ink);background:var(--paper);font:700 30px/1 var(--doc);cursor:pointer;border-radius:3px}
+.gnum button:active{transform:translateY(1px)}
+.gnum output{min-width:3ch;text-align:center;font:900 clamp(96px,12vw,150px)/.85 var(--disp);font-stretch:72%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.glab{margin-top:6px;font:700 14px/1 var(--doc);letter-spacing:.1em;text-transform:uppercase;color:var(--string);padding-left:calc(60px + clamp(10px,2vw,22px))}
+.gpick input[type=range]{width:100%;height:44px;accent-color:#1C1A16;cursor:pointer;margin-top:18px}
+.sizes{margin-top:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sizes button{min-height:62px;padding:8px 6px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer;border-radius:2px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.sizes button b{font:800 17px/1 var(--disp);font-stretch:75%}
+.sizes button small{font:400 12px/1.1 var(--doc);color:var(--string)}
+.sizes button.on{background:var(--ink);color:var(--manila)}
+.sizes button.on small{color:var(--sd)}
+.mani{position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:22px clamp(16px,2.4vw,26px) 18px;background-image:radial-gradient(circle at 10px 0,var(--manila) 5px,transparent 5.5px),radial-gradient(circle at 10px 100%,var(--manila) 5px,transparent 5.5px);background-size:20px 100%;background-repeat:repeat-x}
+.mani-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 12px/1.3 var(--doc);letter-spacing:.1em;text-transform:uppercase;color:var(--string);padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.mstamp{display:table;margin:16px 0 6px auto;border:4px solid var(--ink);padding:7px 10px 5px;font:900 22px/1 var(--disp);font-stretch:75%;letter-spacing:.02em;text-transform:uppercase;transform:rotate(-7deg);background:var(--paper)}
+.mstamp.hit{animation:seal .45s cubic-bezier(.3,1.5,.5,1)}
+#mani{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+#mani dt{padding:14px 0 12px;border-bottom:1px dashed var(--string);font:400 14px/1.3 var(--doc);color:var(--string);align-self:end}
+#mani dd{margin:0;padding:10px 0 10px 12px;border-bottom:1px dashed var(--string);text-align:right;font:800 30px/1 var(--disp);font-stretch:75%;font-variant-numeric:tabular-nums;align-self:end}
+#mani dd small{font:400 13px/1 var(--doc);margin-left:4px}
+.mnote{margin-top:12px;font:400 13px/1.45 var(--doc);color:var(--string)}
+@media(max-width:820px){.g3{grid-template-columns:minmax(0,1fr)}.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.gnum button{width:52px;height:52px}.gnum output{min-width:0;flex:1;font-size:88px}.glab{padding-left:0;text-align:center}.gnum{justify-content:space-between}}
+.warn{margin-top:16px;padding:12px 14px;background:var(--nota);font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.warn[hidden]{display:none}
+.warn button{min-height:44px;font:700 14px/1 var(--doc);border:1.5px solid var(--ink);background:var(--paper);padding:0 12px;cursor:pointer;border-radius:2px}
+/* menú */
+.pkr{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pkr label{position:relative}
+.pkr input{position:absolute;opacity:0;inset:0;margin:0}
+.pkr span{display:block;height:100%;padding:16px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer;border-radius:2px}
+.pkr b{display:block;font:800 30px/1 var(--disp);font-stretch:75%}
+.pkr small{display:block;margin-top:6px;font:400 14px/1.35 var(--doc)}
+.pkr .pt{display:block;margin-top:14px;font:800 34px/1 var(--disp);font-stretch:75%;font-variant-numeric:tabular-nums}
+.pkr .pts{margin-top:2px;font-size:12px!important}
+.pkr em{display:inline-block;margin-top:8px;font:700 12px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase;font-style:normal;border:1.5px solid currentColor;padding:3px 5px 2px}
+.pkr input:checked+span{background:var(--ink);color:var(--manila)}
+.pkr input:focus-visible+span{outline:3px solid #3B6FB0;outline-offset:2px}
+.ex-list{margin-top:22px;display:grid}
+.exr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);min-height:56px}
+.exr input[type=checkbox]{width:22px;height:22px;accent-color:#1C1A16;margin:0}
+.exr .nm{font-weight:600}
+.exr .nm small{display:block;font:400 13px/1.3 var(--doc);color:var(--string)}
+.exr .pr{font:700 14px/1.2 var(--doc);text-align:right}
+.exr.inc .pr,.exr.off .pr{color:var(--string)}
+.exr.off{opacity:.6}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--paper);font:700 20px/1 var(--doc);cursor:pointer;border-radius:2px}
+.stp output{width:28px;text-align:center;font:700 18px/1 var(--doc)}
+@media(max-width:700px){.pkr{grid-template-columns:minmax(0,1fr)}}
+/* resumen */
+.rc{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.rc .paper{position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:clamp(16px,2.4vw,26px)}
+.rc .qn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:700 13px/1.3 var(--doc);letter-spacing:.08em;color:var(--string)}
+.rc .big{margin-top:14px;font:800 clamp(60px,7vw,92px)/.9 var(--disp);font-stretch:72%;font-variant-numeric:tabular-nums}
+.rc .pg{margin-top:8px;font:700 17px/1.3 var(--doc)}
+.rc .facts{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);font:400 15px/1.3 var(--doc)}
+.rc .facts dt{color:var(--string);padding:7px 0;border-bottom:1px solid var(--rule)}
+.rc .facts dd{margin:0;padding:7px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:700}
+.rc table{width:100%;border-collapse:collapse;margin-top:16px;font:400 15px/1.3 var(--doc)}
+.rc td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.rc td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-weight:700}
+.rc tr.tot td{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-weight:700;font-size:17px}
+.rc .inc{margin-top:14px;font-size:15px;line-height:1.5}
+.rc .pay{margin-top:14px;padding:14px;background:var(--manila);font:400 14px/1.5 var(--doc)}
+.rc .std{position:relative}
+.rc .seal{position:relative;float:right;margin:14px 0 8px 12px;border:4px solid var(--ink);padding:8px 10px 6px;font:700 14px/1.1 var(--doc);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-8deg);text-align:center;pointer-events:none;background:var(--paper)}
+.rc .seal.hit{animation:seal .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes seal{0%{transform:rotate(-18deg) scale(1.7);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.rc .acts{margin-top:16px;display:grid;gap:10px}
+.rc .acts .btn{width:100%;text-align:center;line-height:1.1;padding-top:10px;padding-bottom:10px}
+.rc .wa-q{display:none}
+@media(max-width:860px){.rc .wa-q{display:flex;width:100%;margin-top:16px;text-align:center;line-height:1.1;padding-top:10px;padding-bottom:10px}}
+.rc .small{margin-top:10px;font:400 13px/1.45 var(--doc);color:var(--string)}
+.rc .esp[hidden],.rc .std[hidden]{display:none}
+.rc .hold{padding:16px;border:2px dashed var(--string);border-radius:4px}
+.rc .hold b{display:block;font:800 26px/1.05 var(--disp);font-stretch:75%}
+#nombre{display:block;width:100%;min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:400 17px/1 var(--doc)}
+#nombre::placeholder{color:var(--string)}
+@media(max-width:860px){.rc{grid-template-columns:minmax(0,1fr)}.bk-top{top:60px}}
+@media(max-width:420px){.bk-top{top:52px}}
+/* anticipo */
+.bank{margin-top:22px;padding:16px;background:var(--paper);border:2px solid var(--ink);border-radius:4px}
+.bank dl{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);font:400 15px/1.3 var(--doc)}
+.bank dt{color:var(--string);padding:7px 0;border-bottom:1px solid var(--rule)}
+.bank dd{margin:0;padding:7px 0 7px 12px;border-bottom:1px solid var(--rule);text-align:right;font-weight:700;overflow-wrap:anywhere}
+.bank .btn{width:100%}
+/* navegación */
+.bk-nav{display:flex;justify-content:space-between;gap:12px;padding:0 clamp(20px,3.4vw,40px) clamp(20px,3.4vw,40px)}
+.bk .btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bk-nav .btn[disabled]{opacity:.35;cursor:not-allowed}
+.bk-nav .why{flex:1;align-self:center;text-align:right;font:400 14px/1.35 var(--doc);color:var(--string)}
+@media(max-width:620px){.bk-nav{flex-wrap:wrap;position:sticky;bottom:0;z-index:4;background:var(--manila);border-top:2px solid var(--ink);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.bk-nav .btn{min-height:48px;font-size:17px;padding:0 14px}.bk-nav #next{flex:1 1 auto}.bk-nav:has(#next[style*="none"]){position:static;border-top:0}.bk-nav .why{order:-1;flex:1 1 100%;text-align:left}.hrs span:nth-child(even){display:none}.strip .blk .sv b{font-size:12px}}
+</style>
+<section id="cotizar" class="band on-dark" aria-labelledby="h-cot">
+  <div class="wrap">
+    <div class="intro">
+      <div><p class="lbl" style="color:var(--sd)">Reservá tu fecha</p><h2 id="h-cot" style="margin-top:12px">Mirá tu fecha y tu precio.</h2></div>
+      <p>Elegí el día, la hora y cuántas personas van. El total con IVA aparece al final, sin pedirte correo ni teléfono.</p>
+    </div>
+
+    <div class="bk" id="bk">
+      <div class="bk-top">
+        <div class="st"><button type="button" class="tback" id="tBack" aria-label="Volver al paso anterior">←</button><div><b id="stName">La fecha</b><span id="stNum">Paso 1 de 5</span></div></div>
+        <div class="tk" id="tk" hidden aria-live="polite"><small>Tu cotización</small><b id="tkV">$0.00</b></div>
+        <div class="bk-bar" id="bar"></div>
       </div>
-      <div class="edit-body" id="gear-list"></div>
+
+      <!-- 1. FECHA -->
+      <div class="bk-pane" data-step="fecha">
+        <h3>¿Qué día es tu evento?</h3>
+        <p class="sub">En verde los días libres. Si un día tiene una rayita, ya tiene horas ocupadas pero todavía te cabe un evento.</p>
+        <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Hacemos un evento a la vez. La fecha queda tuya cuando recibimos el anticipo.</span></div>
+        <div class="cal">
+          <div class="cal-h"><button type="button" id="mPrev" aria-label="Mes anterior">←</button><h4 id="mName"></h4><button type="button" id="mNext" aria-label="Mes siguiente">→</button></div>
+          <div class="dow" aria-hidden="true"><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span></div>
+          <div class="days" id="days" role="group" aria-label="Calendario de disponibilidad"></div>
+          <div class="legend"><span><i style="background:var(--matcha)"></i>Libre</span><span><i style="background:var(--paper);border-bottom:4px solid var(--ink)"></i>Parcial: quedan horas</span><span><i style="background:var(--cb);border-color:var(--cb)"></i>Lleno</span><span><i style="background:var(--ink)"></i>Tu fecha</span></div>
+        </div>
+        <div class="picked" id="picked"><b>Ninguna todavía</b><span>Tocá un día libre en el calendario.</span></div>
+      </div>
+
+      <!-- 2. HORARIO -->
+      <div class="bk-pane" data-step="horario" hidden>
+        <h3>¿Cuántas horas y a qué hora?</h3>
+        <p class="sub">Elegí cuánto dura el servicio y arrastrá el bloque a la hora que querés.</p>
+        <p class="fl" style="margin-top:22px">Horas de servicio</p>
+        <div class="chips" id="dur"></div>
+        <div class="tday">
+          <div class="tday-h"><b id="tDay"></b><span id="tRange"></span></div>
+          <div class="strip" id="strip"><div class="blk" id="blk" tabindex="0" role="slider" aria-label="Hora de inicio del servicio"><div class="sv"><b id="blkT"></b></div></div></div>
+          <div class="hrs" id="hrs"></div>
+          <div class="tctl"><div class="mv"><button type="button" id="tMinus" aria-label="30 minutos antes">−30 min</button><button type="button" id="tPlus" aria-label="30 minutos después">+30 min</button></div><p>El servicio puede ir de 7 a. m. a 10 p. m. Arrastrá el bloque o usá los botones. Lo rayado ya está tomado, con el tiempo de montar y desmontar.</p></div>
+          <div class="conf" id="conf" hidden><p id="confT"></p><div class="sugs" id="sugs"></div></div>
+        </div>
+      </div>
+
+      <!-- 3. INVITADOS -->
+      <div class="bk-pane" data-step="invitados" hidden>
+        <h3>¿Para cuántas personas?</h3>
+        <p class="sub">Contá a todos los que van a tomar café, también familia, proveedores y equipo. Con ese número definimos cuántos baristas van y cuánto dura el servicio.</p>
+        <div class="g3">
+          <div class="gpick">
+            <div class="gnum">
+              <button type="button" id="gMinus" aria-label="Cinco personas menos">−</button>
+              <output id="gOut">50</output>
+              <button type="button" id="gPlus" aria-label="Cinco personas más">+</button>
+            </div>
+            <p class="glab">personas</p>
+            <input type="range" id="guests" min="10" max="150" step="5" value="50" aria-label="Número de personas">
+            <div class="sizes" id="sizes"></div>
+          </div>
+          <div class="mani" aria-live="polite">
+            <div class="mani-h"><span>Tu servicio</span><span id="maniH"></span></div>
+            <div class="mstamp" id="gStamp">1 barista</div>
+            <dl id="mani"></dl>
+            <p class="mnote" id="mNote"></p>
+          </div>
+        </div>
+        <div class="warn" id="capw" hidden><span id="capt"></span><button type="button" id="to3">Pasar a 3 h</button></div>
+        <p class="fl" style="margin-top:30px">¿Qué tipo de evento es?</p>
+        <div class="chips" id="tipoC"></div>
+        <p class="fl" style="margin-top:22px">¿Dónde es?</p>
+        <div class="chips" id="muniC"></div>
+      </div>
+
+      <!-- 4. MENÚ -->
+      <div class="bk-pane" data-step="menu" hidden>
+        <h3>¿Qué servimos?</h3>
+        <p class="sub">Todos llevan bebidas ilimitadas y las tres leches: entera, deslactosada y una vegetal. Los precios ya incluyen IVA.</p>
+        <div class="pkr" id="pkr"></div>
+        <p class="fl" style="margin-top:26px">Extras</p>
+        <div class="ex-list" id="exl"></div>
+      </div>
+
+      <!-- 5. RESUMEN -->
+      <div class="bk-pane" data-step="resumen" hidden>
+        <h3>Tu cotización</h3>
+        <p class="sub">Revisala y mandala por WhatsApp. Te confirmamos que la fecha sigue libre y queda tuya cuando recibimos el anticipo.</p>
+        <div class="rc">
+          <div class="paper" aria-live="polite">
+            <div class="qn"><span id="qnum">LEN-2026-0000</span><span id="qval"></span></div>
+            <dl class="facts" id="facts"></dl>
+            <div class="std" id="std">
+              <div class="seal" id="seal" aria-hidden="true">Cotizado<br><span id="sealD" style="font-weight:400;font-size:12px"></span></div>
+
+              <p class="fl" style="margin-top:18px" id="bigL">Total con IVA</p>
+              <p class="big" id="big">$0.00</p>
+              <p class="pg" id="pg"></p>
+              <a class="btn solid wa-q" id="waBtnQ" href="https://wa.me/50372107773" target="_blank" rel="noopener">Apartar mi fecha por WhatsApp</a>
+              <table><tbody id="lines"></tbody></table>
+              <p class="inc" id="inc"></p>
+              <div class="pay" id="pay"></div>
+            </div>
+            <div class="esp" id="esp" hidden>
+              <p class="big" style="font-size:clamp(44px,5vw,60px)">Cotización especial</p>
+              <p style="margin-top:12px" id="espWhy"></p>
+            </div>
+          </div>
+          <div>
+            <div class="hold"><b id="holdT">Tu fecha aparece libre.</b><p style="margin-top:8px;font-size:15px" id="holdS">En nuestro calendario todavía nadie la apartó. Mandanos la cotización y te la confirmamos.</p></div>
+            <label class="fl" for="nombre" style="margin-top:20px">Tu nombre</label>
+            <input type="text" id="nombre" autocomplete="name" placeholder="Para saludarte por tu nombre">
+            <div class="acts">
+              <a class="btn solid" id="waBtn" href="https://wa.me/50372107773" target="_blank" rel="noopener">Mandar cotización por WhatsApp</a>
+              <a class="btn" id="mailBtn" href="mailto:hola@lento.cafe">Enviar por correo</a>
+              <button class="btn" type="button" id="copyBtn">Copiar cotización</button>
+            </div>
+            <p class="small">WhatsApp +503 7210 7773 · hola@lento.cafe. Normalmente respondemos el mismo día.</p>
+            <div class="bank" id="bank">
+              <p class="fl">Cómo pagar el anticipo</p>
+              <dl id="bankD"></dl>
+              <button class="btn" type="button" id="bankCopy">Copiar datos de la cuenta</button>
+              <p class="small">Primero esperá que te confirmemos la fecha por WhatsApp. Después transferí el anticipo y mandanos el comprobante: con eso la fecha queda a tu nombre.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk-nav">
+        <button class="btn" type="button" id="back">← Atrás</button>
+        <span class="why" id="why"></span>
+        <button class="btn solid" type="button" id="next">Seguir →</button>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- A piece of gear: what it is, what you have told us about it, and
-       the way out.
-
-       It used to be a link straight into the instrument, then a
-       read-only page of facts. Neither could add a dripper or cross out
-       a kettle, which is the thing this site could not do at all: your
-       gear was written down in three different apps' stores and none of
-       them had a screen for it.
-
-       The fields are the kind's own. A grinder is asked about its burrs
-       and how it adjusts; a brewer about its filter; a kettle whether
-       it can hold a temperature and which scale it reads in; a machine
-       about its boiler and its portafilter. What /shared/gear-db.js
-       knows about the model is filled in already — see its header for
-       why that is a prefill and never an authority. -->
-  <div id="gear-item-modal" class="modal hidden">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="gear-item-title">
-      <div class="sheet-head">
-        <h2 id="gear-item-title">&nbsp;</h2>
-        <button id="gear-item-close" class="icon-btn" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
+<!-- QUIEN -->
+<style>
+#quien{background:var(--paper)}
+.qg{margin-top:clamp(32px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.qg .slot{min-height:340px;font-size:14px}
+.qg h3{font-size:clamp(34px,3.6vw,48px);margin-top:20px}
+.qg p.t{margin-top:12px;max-width:34em;font-size:17px}
+.roast{background:var(--manila);padding:28px 24px;border-radius:4px;display:flex;flex-direction:column}
+.roast dl{margin:18px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);font:400 15px/1.3 var(--doc)}
+.roast dt{color:var(--string);padding:12px 0;border-bottom:1px solid var(--ink)}
+.roast dd{margin:0;padding:12px 0;border-bottom:1px solid var(--ink);text-align:right;font-weight:700}
+.roast .blank{display:inline-block;min-width:9em;border-bottom:1.5px solid var(--ink);height:1.1em}
+@media(max-width:820px){.qg{grid-template-columns:minmax(0,1fr)}.qg .slot{min-height:240px}}
+</style>
+<section id="quien" class="band" aria-labelledby="h-quien">
+  <div class="wrap">
+    <p class="lbl">Quién hace el café</p>
+    <h2 id="h-quien" style="margin-top:12px">Detrás de la máquina.</h2>
+    <div class="qg">
+      <div>
+        <!-- FOTO pendiente: el carrito LENTO! trabajando · horizontal 3:2, luz natural -->
+        <h3>Nuestros baristas</h3>
+        <p class="t">Vienen del café de especialidad y del trabajo en eventos. Antes de abrir el servicio ajustan el molino con el café del día y prueban los primeros shots. Con más de 75 personas van dos baristas.</p>
       </div>
-      <div class="edit-body" id="gear-item-body"></div>
-      <!-- No destroy band. Pinned between the scrolling body and the
-           actions, a red control marked a false bottom: the form looked
-           finished there and the rest of the record was below it with no
-           cue. It is the last line INSIDE the record now, which is where
-           "I no longer own this" belongs anyway. -->
-      <div class="sheet-actions">
-        <a id="gear-item-go" class="btn btn-ghost hidden" href="/filter/">Open the brew log</a>
-        <button id="gear-item-cancel" class="btn btn-ghost hidden" type="button">Cancel</button>
-        <button id="gear-item-fix" class="btn btn-primary" type="button">Correct this</button>
-        <button id="gear-item-save" class="btn btn-primary hidden">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- The bag, and only the bag. What is written on a coffee is shared —
-       name, roaster, roast, origin, variety, process, altitude, what it
-       claims to taste like — and this sheet edits that record. What it
-       does not touch is a target dose, a ratio or a grind, because those
-       are the instrument's answers and 1:2 in 28 seconds and 1:16 in
-       three minutes are not two values of one setting. So this is not a
-       third copy of either app's coffee sheet: it is a smaller, different
-       form over the fields the two of them already share. -->
-  <div id="bag-modal" class="modal hidden">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="bag-title">
-      <div class="sheet-head">
-        <h2 id="bag-title">The bag</h2>
-        <button id="bag-close" class="icon-btn" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-      <div class="edit-body" id="bag-body"></div>
-      <div class="sheet-actions">
-        <button id="bag-save" class="btn btn-primary">Save</button>
+      <div class="roast">
+        <p class="lbl">Lo que necesitamos de vos</p>
+        <h3 style="margin-top:12px;font-size:clamp(30px,3vw,40px)">Un espacio y un enchufe.</h3>
+        <p style="margin-top:12px">Armamos el carrito en el lugar y al terminar lo recogemos todo. De tu lado solo necesitamos esto:</p>
+        <dl>
+          <dt>Espacio</dt><dd>3 × 2.5 m, plano</dd>
+          <dt>Electricidad</dt><dd>120 V, 15 A, a menos de 10 m</dd>
+          <dt>Si es afuera</dt><dd>bajo techo o toldo</dd>
+        </dl>
+        <p style="margin-top:14px;font:400 13px/1.4 var(--doc);color:var(--string)">¿Dudas sobre tu lugar? Mandanos una foto por WhatsApp al +503 7210 7773 y te decimos si funciona.</p>
       </div>
     </div>
   </div>
+</section>
 
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<!-- EVENTOS -->
+<style>
+#eventos{background:var(--manila)}
+.gal{margin-top:clamp(28px,4vw,48px);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gal .slot{flex:0 0 min(78vw,380px);aspect-ratio:4/5;scroll-snap-align:start;background:var(--paper)}
+.galnav{display:flex;gap:8px;margin-top:12px}
+.galnav button{width:48px;height:48px;border:2px solid var(--ink);background:transparent;font:700 20px/1 var(--doc);cursor:pointer;border-radius:2px}
+.logos{margin-top:clamp(32px,5vw,56px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.logos .slot{min-height:84px;background:var(--paper)}
+.revs{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.revs .slot{min-height:150px;background:var(--paper)}
+@media(max-width:760px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.revs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<!-- Oculta hasta tener fotos y reseñas reales: quitar el atributo hidden para mostrarla. -->
+<section id="eventos" class="band" aria-labelledby="h-ev" hidden>
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px">
+      <div><p class="lbl">Eventos que hicimos</p><h2 id="h-ev" style="margin-top:12px">Así se ve el carrito trabajando.</h2></div>
+      <a class="btn solid" href="#cotizar">Cotizá en 1 minuto</a>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Galería de eventos">
+      <div class="slot">Foto 1 · Carrito montado, vista completa</div>
+      <div class="slot">Foto 2 · Shot cayendo, primer plano</div>
+      <div class="slot">Foto 3 · Fila de invitados en una boda</div>
+      <div class="slot">Foto 4 · Matcha con cold foam</div>
+      <div class="slot">Video 5 · 10 s del servicio, sin audio</div>
+      <div class="slot">Foto 6 · Vasos impresos con logo</div>
+    </div>
+    <div class="galnav"><button type="button" id="gPrev" aria-label="Anterior">←</button><button type="button" id="gNext" aria-label="Siguiente">→</button></div>
+    <p class="lbl" style="margin-top:clamp(32px,5vw,56px)">Clientes y reseñas</p>
+    <div class="logos"><div class="slot">Logo cliente</div><div class="slot">Logo cliente</div><div class="slot">Logo cliente</div><div class="slot">Logo cliente</div><div class="slot">Logo cliente</div></div>
+    <div class="revs"><div class="slot">Reseña real de cliente, con nombre y tipo de evento</div><div class="slot">Reseña real de cliente, con nombre y tipo de evento</div><div class="slot">Reseña real de cliente, con nombre y tipo de evento</div></div>
+  </div>
+</section>
 
-  <!-- The three things that belong to you rather than to a tool. The
-       front door used to load one of them and could only ever answer
-       "who are you"; the other two are why it can now answer "what do
-       you own" and "what is on the shelf" without opening an instrument
-       to find out. -->
-  <script src="/shared/config.js"></script>
-  <script src="/shared/account.js"></script>
-  <script src="/shared/account-sheet.js"></script>
-  <script src="/shared/gear-db.js"></script>
-  <script src="/shared/gear.js"></script>
-  <script src="/shared/kit.js"></script>
-  <script src="/shared/coffees.js"></script>
-  <script src="/shared/temp.js"></script>
-  <script src="/shared/recipes.js"></script>
-  <script src="/shared/brewers.js"></script>
-  <script src="/home.js"></script>
+<!-- FAQ -->
+<style>
+#preguntas{background:var(--paper)}
+.faq{margin-top:clamp(28px,4vw,48px);border-top:2px solid var(--ink);max-width:900px}
+.faq details{border-bottom:1px solid var(--ink)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:64px;padding:14px 0;font:800 clamp(22px,2.2vw,28px)/1.15 var(--disp);font-stretch:75%}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:700 28px/1 var(--doc);flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq .a{padding:0 0 20px;max-width:46em;font-size:17px}
+.faq .a p+p{margin-top:10px}
+</style>
+<section id="preguntas" class="band" aria-labelledby="h-faq">
+  <div class="wrap">
+    <p class="lbl">Preguntas frecuentes</p>
+    <h2 id="h-faq" style="margin-top:12px">Antes de reservar.</h2>
+    <div class="faq">
+      <details open><summary>¿Cuánto espacio y electricidad necesita el carrito?</summary><div class="a"><p>Un espacio plano de 3 × 2.5 m y un circuito de 120 V y 15 A a menos de 10 m del carrito, solo para la máquina. Si es al aire libre, que esté bajo techo o toldo.</p></div></details>
+      <details><summary>¿Con cuánta anticipación tengo que reservar?</summary><div class="a"><p>Con al menos 3 días. Para sábados y fechas de diciembre, mejor con 3 o 4 semanas: hacemos un evento a la vez y la fecha es de quien paga primero el anticipo.</p></div></details>
+      <details><summary>¿A qué zonas llegan?</summary><div class="a"><p>San Salvador y La Libertad. En San Salvador el transporte va incluido, hasta 20 millas ida y vuelta. En La Libertad se cobra aparte, a $1.25 por milla ida y vuelta: mandanos la ubicación y te decimos el monto antes de que pagués nada. Para otros departamentos también: el cotizador te da el total y el transporte se suma igual, a $1.25 por milla.</p></div></details>
+      <details><summary>¿Cómo reservo y cuánto es el anticipo?</summary><div class="a"><p>Reservás con $200 + IVA ($226.00), no reembolsable. En eventos de más de 100 invitados, fechas de diciembre y eventos de venta, el anticipo es el 50% del total.</p><p>El saldo se paga 3 días antes del evento. La cotización vale 15 días.</p></div></details>
+      <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Tenés un cambio de fecha gratis si nos avisás con más de 7 días y la nueva fecha está libre. Si cancelás, el anticipo no se devuelve.</p></div></details>
+      <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú mientras dure el servicio. Un barista prepara unas 60 bebidas por hora, así que en 2 horas atendemos hasta 75 personas y en 3 horas hasta 100; desde 76 personas va un segundo barista.</p></div></details>
+      <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>En lugar de que vos invités, cada persona paga lo que pide del menú del carrito. Garantizás un mínimo de $450 + IVA ($508.50) y reservás con $225 + IVA ($254.25). Si las ventas no llegan al mínimo, pagás la diferencia al cierre del evento.</p></div></details>
+      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sí. Siempre llevamos leche entera, deslactosada y una vegetal, sin costo extra. Si alguien tiene alergias, por ejemplo a frutos secos, avisanos al reservar y te decimos qué lleva cada bebida.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<div class="edge" style="--from:var(--paper);--to:var(--cb)" aria-hidden="true"></div>
+<!-- CIERRE -->
+<style>
+#cierre{background:var(--cb);color:var(--manila);text-align:left;overflow:clip}
+#cierre .bigstamp{display:inline-block;font-size:clamp(72px,16vw,220px);transform:rotate(-4deg);margin:0 0 clamp(20px,3vw,40px) -.04em}
+#cierre .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
+#cierre h2{color:var(--manila)}
+#cierre .ct{display:grid;gap:12px}
+#cierre .ct a:not(.btn){font:700 19px/1.3 var(--doc);text-decoration:none;padding:10px 0;border-bottom:1px solid #57504a;display:flex;justify-content:space-between;gap:12px}
+#cierre .ct a span{color:var(--sd);font-weight:400}
+footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;font:400 13px/1.5 var(--doc);border-top:1px solid #4a433b}
+@media(max-width:760px){#cierre .grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.js #cierre .bigstamp.rv:not(.in){transform:rotate(-16deg) scale(1.4);opacity:0}.js #cierre .bigstamp.rv{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s}}
+</style>
+<section id="cierre" class="band on-dark" aria-labelledby="h-cierre">
+  <div class="wrap">
+    <span class="stamp bigstamp rv" aria-hidden="true">LENTO!</span>
+    <div class="grid">
+      <div>
+        <h2 id="h-cierre">¿Ya tenés fecha?</h2>
+        <p style="margin-top:16px;color:var(--sd);font-size:17px;max-width:32em">Cotizá en 1 minuto y mandanos la cotización por WhatsApp. Con el anticipo la fecha queda tuya, y el día del evento nosotros nos encargamos del café.</p>
+        <a class="btn solid" style="margin-top:24px" href="#cotizar">Cotizá en 1 minuto</a>
+      </div>
+      <div class="ct">
+        <a href="https://wa.me/50372107773" target="_blank" rel="noopener">WhatsApp <span>+503 7210 7773</span></a>
+        <a href="https://www.instagram.com/lentocafesv/" target="_blank" rel="noopener">Instagram <span>@lentocafesv</span></a>
+        <a href="mailto:hola@lento.cafe">Correo <span>hola@lento.cafe</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>LENTO, S.A.S. de C.V. · San Salvador, El Salvador · lento.cafe · @lentocafesv · Precios en dólares de EE. UU., con IVA (13%) incluido salvo donde dice + IVA. Sujetos a disponibilidad de fecha. Café, sin prisa.<br><a class="ftools" href="/herramientas/">Herramientas de café</a></footer>
+
+<!-- MOBILE BAR + WHATSAPP -->
+<style>
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cb);border-top:1px solid #57504a}
+#mbar .btn{width:100%;background:var(--manila);color:var(--ink);border-color:var(--manila)}
+/* WhatsApp: glifo lleno en tinta sobre matcha, borde tinta, radio 4 px. Con texto en escritorio; cuadro de 52 px dentro de la barra fija en móvil; se esconde (móvil) o se compacta (escritorio) dentro del cotizador. */
+#wa{position:fixed;right:16px;bottom:20px;z-index:41;display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 14px;background:var(--matcha);color:var(--ink);border:2px solid var(--ink);border-radius:4px;font:800 19px/1 var(--disp);font-stretch:75%;letter-spacing:.01em;text-decoration:none;transition:background .15s,color .15s}
+#wa svg{flex:none;width:28px;height:28px}
+#wa:hover{background:var(--manila)}
+#wa:focus-visible{outline:3px solid #3B6FB0;outline-offset:3px;background:var(--ink);color:var(--matcha);border-color:var(--matcha)}
+#wa.incot{width:56px;padding:0;justify-content:center}
+#wa.incot span{display:none}
+@media(max-width:860px){
+  #mbar{display:block;padding-right:calc(16px + 52px + 10px)}
+  #wa{right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:52px;height:52px;padding:0;justify-content:center;border-radius:2px;border-color:var(--matcha)}
+  #wa span{display:none}
+  #wa.incot{display:none}
+}
+</style>
+<div id="mbar"><a class="btn" href="#cotizar">Cotizá en 1 minuto</a><a class="btn solid wa-sq" href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20quiero%20cotizar%20el%20carrito%20para%20un%20evento." target="_blank" rel="noopener" aria-label="WhatsApp +503 7210 7773"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.49A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41"/></svg></a></div>
+<a id="wa" href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20quiero%20cotizar%20el%20carrito%20para%20un%20evento." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp al +503 7210 7773">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.49A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41"/></svg><span>WhatsApp</span>
+</a>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- HERO POUR ---------- */
+const hero=$('hero');
+const els={s1:$('s1'),s2:$('s2'),s1b:$('s1b'),s2b:$('s2b'),d1:$('d1'),d2:$('d2'),liq:$('liq'),cr:$('crema'),cr2:$('crema2'),sc:$('sc'),rt:$('r-t'),rg:$('r-g'),hint:$('hint'),steam:$('steam')};
+let intro=0,scrollP=0,raf=0;
+const CUP_BOTTOM=518,CUP_MAX=110,STREAM_TOP=170;
+function drawPour(p){
+  p=Math.max(0,Math.min(1,p));
+  const level=CUP_MAX*Math.min(1,p*1.04);
+  const surf=CUP_BOTTOM-level;
+  const flowing=p>0.04&&p<0.97;
+  const thin=p<0.12?0.6:(p>0.85?0.55:1);
+  const h=flowing?Math.max(0,surf-STREAM_TOP):0;
+  [els.s1,els.s2].forEach((s,i)=>{s.setAttribute('height',h);s.setAttribute('width',4*thin);s.setAttribute('x',(i?210.5:185.5)+(4-4*thin)/2);});
+  [els.s1b,els.s2b].forEach(s=>s.setAttribute('height',flowing?h:0));
+  const dy=flowing?0:((performance.now()/9)%60);
+  [els.d1,els.d2].forEach(d=>{d.setAttribute('cy',174+dy);d.style.opacity=flowing||p>=0.97?0:(p<0.04?.9:0)});
+  const cremaH=Math.min(16,level*0.22);
+  els.liq.setAttribute('y',surf);els.liq.setAttribute('height',level);
+  els.cr.setAttribute('y',surf);els.cr.setAttribute('height',cremaH);
+  els.cr2.setAttribute('y',surf);els.cr2.setAttribute('height',Math.min(4,cremaH*.35));
+  const t=p*28.5,g=p*36;
+  els.rt.textContent=(t<10?'0':'')+t.toFixed(1)+' s';
+  els.rg.textContent=g.toFixed(1)+' g';
+  els.sc.textContent=g.toFixed(1)+' g';
+  els.steam.style.opacity=Math.min(1,p*2);
+  els.hint.style.opacity=p>0.5?0:1;
+}
+let hTop=0,hH=0;
+function measureHero(){const r=hero.getBoundingClientRect();hTop=r.top+scrollY;hH=r.height;}
+measureHero();if(document.fonts)document.fonts.ready.then(measureHero);addEventListener('load',measureHero);
+function heroProgress(){
+  const span=hH-innerHeight;
+  return span>0?Math.max(0,Math.min(1,(scrollY-hTop)/span)):1;
+}
+let lastP=-1;
+function tick(){raf=0;scrollP=heroProgress();const p=Math.max(intro,scrollP);if(p===lastP)return;lastP=p;drawPour(p);}
+if(reduce){drawPour(1);}
+else{
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+  addEventListener('resize',()=>{measureHero();if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+  const t0=performance.now();
+  (function introAnim(now){intro=Math.min(0.18,((now-t0)/3200)*0.18);drawPour(Math.max(intro,heroProgress()));if(intro<0.18)requestAnimationFrame(introAnim);})(t0);
+}
+
+/* ---------- REVEALS ---------- */
+const rvs=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window&&!reduce){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25,rootMargin:'0px 0px -8% 0px'});
+  rvs.forEach(el=>io.observe(el));
+}else rvs.forEach(el=>el.classList.add('in'));
+/* steps line grows with scroll */
+const steps=$('steps');
+function stepLine(){const r=steps.getBoundingClientRect();const p=Math.max(0,Math.min(1,(innerHeight*0.85-r.top)/(r.height+innerHeight*0.3)));steps.style.setProperty('--p',reduce?1:p);}
+let slRaf=0,slOn=true;if('IntersectionObserver' in window)new IntersectionObserver(es=>{slOn=es[0].isIntersecting;if(slOn)stepLine();},{rootMargin:'50% 0px'}).observe(steps);if(!reduce)addEventListener('scroll',()=>{if(slOn&&!slRaf)slRaf=requestAnimationFrame(()=>{slRaf=0;stepLine();});},{passive:true});stepLine();
+
+/* ---------- GALLERY ---------- */
+const gal=$('gal');
+const gstep=d=>{const s=gal.querySelector('.slot');gal.scrollBy({left:d*(s.offsetWidth+16),behavior:reduce?'auto':'smooth'})};
+$('gPrev').addEventListener('click',()=>gstep(-1));$('gNext').addEventListener('click',()=>gstep(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){gstep(1);e.preventDefault()}if(e.key==='ArrowLeft'){gstep(-1);e.preventDefault()}});
+
+/* ---------- AGENDA DEL CARRITO ---------- */
+// Tenemos un solo carrito. Anotá aquí cada evento confirmado (con anticipo pagado).
+// Formato: 'AAAA-MM-DD': [[inicio, fin]], en horas de 24 h, con montaje y desmontaje incluidos.
+//   '2026-12-19': [[14, 19]]            → ocupado de 2 a 7 p. m.
+//   '2026-12-20': [[8, 12], [16, 21]]   → dos bloques ocupados
+//   '2026-12-24': 'lleno'               → día entero bloqueado
+const AGENDA={
+};
+// Para ver el calendario con días ocupados de ejemplo, abrí la página con ?demo=1 al final del enlace.
+const DEMO=/[?&]demo=1/.test(location.search)&&!/(^|\.)lento\.cafe$/.test(location.hostname);
+
+/* ---------- DATOS PARA EL ANTICIPO ---------- */
+// Llenar con la cuenta de la empresa que factura. Mientras diga [ ], la página muestra el espacio vacío.
+const BANCO={banco:'[banco]',tipo:'[tipo de cuenta]',numero:'[número de cuenta]',titular:'[titular de la cuenta]'};
+
+/* ---------- PRECIOS ---------- */
+// Precios en centavos, + IVA. Cambiar aquí para actualizar toda la página.
+const P={base:40000,guest:400,barista2:15000,extraHourPerGuest:150,extraHourMin:10000,iva:0.13,
+  pk:{clasico:{n:'LENTO!',add:0,inc:[]},especial:{n:'MÁS LENTO!',add:150,inc:['matcha','temp1']},firma:{n:'LENTÍSIMO!',add:400,inc:['matcha','temp1','filtrado','vasos']}},
+  matcha:75,temp:75,filtrado:150,vasos:100,
+  deposit:20000,ventaMin:45000,ventaDep:22500,cap2:75,cap3:100,second:76};
+const H0=6,H1=23,SPAN=H1-H0;          // franja visible: 6 a. m. a 11 p. m.
+const SETUP=1,TEAR=1;                  // montaje antes y desmontaje después, en horas
+const FIRST=7,LAST=22;                 // el servicio empieza desde las 7 y termina a más tardar a las 10 p. m.
+const LEAD=3;                          // días mínimos de anticipación
+const TIPOS=[['boda','Boda'],['cumple','Cumpleaños'],['empresa','Evento de empresa'],['baby','Baby shower'],['venta','Evento de venta'],['otro','Otro']];
+const DURS=[2,3,4,5,6];
+const STEPS=[['fecha','La fecha'],['horario','El horario'],['invitados','Las personas'],['menu','El menú'],['resumen','Tu cotización']];
+
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iva=c=>Math.round(c*P.iva);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=new Date();today.setHours(0,0,0,0);
+const minD=addDays(today,LEAD);
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const fmtLong=v=>cap(parseD(v).toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'}));
+const fmtShort=v=>cap(parseD(v).toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''));
+function fmtH(h,suf=true){const hh=Math.floor(h),mm=Math.round((h-hh)*60);const ap=hh<12?'a. m.':'p. m.';const t=`${((hh+11)%12)+1}${mm?':'+pad(mm):''}`;return suf?`${t} ${ap}`:t;}
+function fmtRange(s,h){const e=s+h;const same=(s<12)===(e<12);return same?`${fmtH(s,false)} a ${fmtH(e)}`:`${fmtH(s)} a ${fmtH(e)}`;}
+
+if(DEMO){[[5,[[8,14]]],[6,'lleno'],[9,[[15,21]]],[12,'lleno'],[13,[[9,13],[16,20]]],[16,[[13,23]]],[20,'lleno'],[27,[[7,12]]]].forEach(([n,v])=>{AGENDA[ymd(addDays(today,n))]=v;});}
+
+/* ---------- DISPONIBILIDAD ---------- */
+function busyOf(v){const a=AGENDA[v];if(a==='lleno')return [[0,24]];return Array.isArray(a)?a:[];}
+// Lo que ve el cliente: cada evento ya agendado más el margen que necesitamos para desmontar y volver a montar.
+const shownBusy=v=>busyOf(v).map(([a,b])=>[a-TEAR,b+SETUP]);
+function fits(v,s,h){
+  if(!v||parseD(v)<minD)return false;
+  if(s<FIRST||s+h>LAST)return false;
+  const a=s-SETUP,b=s+h+TEAR;
+  return !busyOf(v).some(([x,y])=>a<y&&b>x);
+}
+function starts(v,h){const r=[];for(let s=FIRST;s+h<=LAST;s+=0.5)if(fits(v,s,h))r.push(s);return r;}
+function dayState(v,h){
+  if(parseD(v)<minD)return 'cerrado';
+  if(!starts(v,h).length)return 'lleno';
+  return busyOf(v).length?'parcial':'libre';
+}
+function nearest(v,h,pref){const st=starts(v,h);if(!st.length)return null;return st.reduce((a,b)=>Math.abs(b-pref)<Math.abs(a-pref)?b:a);}
+function nearbyDays(v,h,pref,max=3){
+  const base=parseD(v),out=[];
+  for(let i=1;i<=21&&out.length<max;i++){
+    for(const d of [addDays(base,i),addDays(base,-i)]){
+      if(d<minD||out.length>=max)continue;
+      const k=ymd(d),s=nearest(k,h,pref);
+      if(s!==null)out.push([k,s]);
+    }
+  }
+  return out.sort((a,b)=>a[0]<b[0]?-1:1);
+}
+
+/* ---------- ESTADO ---------- */
+const S={date:null,h:2,start:16,g:50,tipo:'boda',muni:'ss',pk:'clasico',matcha:false,temp:0,filtrado:false,vasos:false};
+let step=0;
+let cur=new Date(minD.getFullYear(),minD.getMonth(),1);
+try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,150,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos'].forEach(k=>{S[k]=sv[k]===true;});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(P.pk[sv.pk])S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!P.pk[S.pk])S.pk='clasico';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
+const save=()=>{try{localStorage.setItem('lento-cot2',JSON.stringify(S))}catch(e){}};
+const stepList=()=>STEPS.filter(s=>!(s[0]==='menu'&&S.tipo==='venta'));
+
+function calc(s){
+  const g=s.g,h=s.h,pk=P.pk[s.pk];
+  const lines=[];
+  lines.push([`Carrito, barista y bebidas ilimitadas para ${g} personas, 2 h, con transporte`,P.base+P.guest*g]);
+  if(pk.add) lines.push([`Paquete ${pk.n}: ${s.pk==='firma'?'matcha, temporada, filtrado y vasos':'matcha y bebida de temporada'}`,pk.add*g]);
+  if(g>=P.second) lines.push(['Segundo barista',P.barista2]);
+  if(h>2){const per=Math.max(P.extraHourPerGuest*g,P.extraHourMin);lines.push([`${h-2} hora${h-2>1?'s':''} extra`,per*(h-2)]);}
+  const hasM=pk.inc.includes('matcha'),hasF=pk.inc.includes('filtrado'),hasV=pk.inc.includes('vasos');
+  if(s.matcha&&!hasM) lines.push(['Matcha',P.matcha*g]);
+  if(s.temp>0) lines.push([`${s.temp} bebida${s.temp>1?'s':''} de temporada extra`,P.temp*g*s.temp]);
+  if(s.filtrado&&!hasF) lines.push(['Café filtrado ilimitado',P.filtrado*g]);
+  if(s.vasos&&!hasV) lines.push([`Vasos impresos con tu logo (${g})`,P.vasos*g]);
+  const sub=lines.reduce((a,l)=>a+l[1],0);
+  return {lines,sub,iva:iva(sub),tot:sub+iva(sub)};
+}
+if(DEMO||location.protocol==='file:')[[75,2,'clasico',79100],[50,2,'clasico',67800],[100,3,'clasico',124300],[50,4,'clasico',90400]].forEach(([g,h,pk,exp])=>{
+  const r=calc({g,h,pk,matcha:false,temp:0,filtrado:false,vasos:false});
+  console[r.tot===exp?'log':'error']('LENTO! check',g,'inv',h,'h',pk,money(r.tot),r.tot===exp?'OK':'esperado '+money(exp));
+});
+function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio. En 2 horas atendemos hasta 75 personas; de 76 a 150 son 3 horas o más y van dos baristas. ¿Otro número de personas u horas? Usá el cotizador.`;}
+pkPrices(50,2);
+$('pkG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pkG').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pkPrices(+b.dataset.g,+b.dataset.h);});
+const special=()=>'';
+const far=()=>S.muni!=='ss';
+const farN=()=>S.muni==='ll'?'La Libertad':'tu departamento';
+const daysTo=()=>S.date?Math.round((parseD(S.date)-today)/864e5):99;
+const cupsOK=()=>daysTo()>5;
+
+/* ---------- 1. CALENDARIO ---------- */
+const MONTHS_AHEAD=12;
+function renderCal(){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  $('mName').textContent=cap(cur.toLocaleDateString('es-SV',{month:'long',year:'numeric'}));
+  const first=new Date(minD.getFullYear(),minD.getMonth(),1);
+  $('mPrev').disabled=cur<=first;
+  $('mNext').disabled=cur>=new Date(first.getFullYear(),first.getMonth()+MONTHS_AHEAD,1);
+  const lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+  let html='';
+  for(let i=0;i<lead;i++)html+='<span class="day empty" aria-hidden="true"></span>';
+  for(let d=1;d<=n;d++){
+    const v=ymd(new Date(y,m,d)),st=dayState(v,S.h),sel=v===S.date;
+    const bars=(st==='parcial'||st==='lleno')?shownBusy(v).map(([a,b])=>{const l=Math.max(0,(Math.max(a,H0)-H0)/SPAN*100),w=Math.max(0,(Math.min(b,H1)-Math.max(a,H0))/SPAN*100);return `<i style="left:${l}%;width:${w}%"></i>`;}).join(''):'';
+    const lab={libre:'Libre',parcial:'Parcial',lleno:'Lleno',cerrado:''}[st];
+    const aria=`${fmtLong(v)}: ${st==='cerrado'?'no disponible':lab}${sel?', seleccionado':''}`;
+    html+=`<button type="button" class="day ${st}${sel?' sel':''}" data-d="${v}" aria-label="${aria}" ${st==='lleno'||st==='cerrado'?'aria-disabled="true"':''}><span class="n">${d}</span><span class="s">${sel?'Tuyo':lab}</span><span class="r">${bars}</span></button>`;
+  }
+  $('days').innerHTML=html;
+  const pk=$('picked');
+  if(S.date){
+    const st=dayState(S.date,S.h),dec=parseD(S.date).getMonth()===11;
+    pk.innerHTML=`<b>${fmtLong(S.date)}</b><span>${st==='parcial'?'Ese día ya hay otro evento, pero te caben varias horas. En el siguiente paso ves cuáles.':'Día libre.'}${dec?' En diciembre el anticipo es el 50% del total.':''}</span>`;
+  }else pk.innerHTML='<b>Ninguna todavía</b><span>Tocá un día libre en el calendario.</span>';
+}
+$('days').addEventListener('click',e=>{
+  const b=e.target.closest('.day');if(!b||!b.dataset.d)return;
+  const v=b.dataset.d,st=dayState(v,S.h);if(st==='lleno'||st==='cerrado')return;
+  S.date=v;const s=nearest(v,S.h,S.start);if(s!==null)S.start=s;
+  update();
+});
+$('mPrev').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);renderCal();});
+$('mNext').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal();});
+
+/* ---------- 2. HORARIO ---------- */
+$('dur').innerHTML=DURS.map(h=>`<label><input type="radio" name="dur" value="${h}"><span>${h} h<small>${h===2?'incluidas':'+'+(h-2)+' h extra'}</small></span></label>`).join('');
+$('hrs').innerHTML=[6,8,10,12,14,16,18,20,22].map(h=>`<span style="left:${(h-H0)/SPAN*100}%">${h===12?'12 m.':fmtH(h,false)}</span>`).join('');
+function renderTime(){
+  document.querySelectorAll('input[name=dur]').forEach(i=>{const h=+i.value;i.checked=h===S.h;i.disabled=!!S.date&&!starts(S.date,h).length;});
+  if(!S.date)return;
+  $('tDay').textContent=fmtLong(S.date);
+  const ok=fits(S.date,S.start,S.h);
+  $('tRange').textContent=`${fmtRange(S.start,S.h)} · ${S.h} horas`;
+  $('strip').querySelectorAll('.busy').forEach(x=>x.remove());
+  shownBusy(S.date).forEach(([a,b])=>{const l=(Math.max(a,H0)-H0)/SPAN*100,w=(Math.min(b,H1)-Math.max(a,H0))/SPAN*100;if(w<=0)return;const el=document.createElement('div');el.className='busy';el.style.left=l+'%';el.style.width=w+'%';el.textContent=w>8?'OCUPADO':'';$('strip').insertBefore(el,$('blk'));});
+  const blk=$('blk');
+  blk.style.left=((S.start-H0)/SPAN*100)+'%';blk.style.width=(S.h/SPAN*100)+'%';
+  $('blkT').textContent=`${fmtH(S.start,false)}–${fmtH(S.start+S.h,false)}`;
+  blk.classList.toggle('bad',!ok);
+  blk.setAttribute('aria-valuetext',`${fmtRange(S.start,S.h)}${ok?'':', no disponible'}`);
+  const conf=$('conf');conf.hidden=ok;
+  if(!ok){
+    const same=starts(S.date,S.h).sort((a,b)=>Math.abs(a-S.start)-Math.abs(b-S.start)).slice(0,3).sort((a,b)=>a-b);
+    let html='',t;
+    if(S.start<FIRST||S.start+S.h>LAST)t=`El servicio va de 7 a. m. a 10 p. m. Mové el bloque.`;
+    else t=`Ese horario choca con otro evento del carrito ese día.`;
+    if(same.length){t+=' Te cabe:';html+=same.map(s=>`<button type="button" data-s="${s}">${fmtRange(s,S.h)}</button>`).join('');}
+    else{
+      t=`Tu servicio de ${S.h} horas ya no cabe ese día.`;
+      const shorter=DURS.filter(h=>h<S.h&&starts(S.date,h).length).pop();
+      if(shorter)html+=`<button type="button" data-h="${shorter}">Bajar a ${shorter} h ese día</button>`;
+      const nb=nearbyDays(S.date,S.h,S.start);
+      if(nb.length){t+=' Días cerca con espacio:';html+=nb.map(([k,s])=>`<button type="button" data-d="${k}" data-s="${s}">${fmtShort(k)}, ${fmtRange(s,S.h)}</button>`).join('');}
+    }
+    $('confT').textContent=t;$('sugs').innerHTML=html;
+  }
+}
+$('dur').addEventListener('change',e=>{S.h=+e.target.value;if(S.date&&!fits(S.date,S.start,S.h)){const s=nearest(S.date,S.h,S.start);if(s!==null)S.start=s;}update();});
+$('sugs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h)S.h=+b.dataset.h;if(b.dataset.d){S.date=b.dataset.d;const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}if(b.dataset.s)S.start=+b.dataset.s;else{const s=nearest(S.date,S.h,S.start);if(s!==null)S.start=s;}update();});
+const clampS=s=>Math.min(LAST-S.h,Math.max(FIRST,Math.round(s*2)/2));
+$('tMinus').addEventListener('click',()=>{S.start=clampS(S.start-0.5);update();});
+$('tPlus').addEventListener('click',()=>{S.start=clampS(S.start+0.5);update();});
+$('blk').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){S.start=clampS(S.start-0.5);update();e.preventDefault();}if(e.key==='ArrowRight'||e.key==='ArrowUp'){S.start=clampS(S.start+0.5);update();e.preventDefault();}});
+let drag=null;
+const hourAt=x=>{const r=$('strip').getBoundingClientRect();return H0+(x-r.left)/r.width*SPAN;};
+$('strip').addEventListener('pointerdown',e=>{
+  if(!S.date)return;
+  const onBlk=e.target.closest('#blk');if(!onBlk&&e.pointerType==='touch')return;
+  drag={off:onBlk?hourAt(e.clientX)-S.start:S.h/2};
+  S.start=clampS(hourAt(e.clientX)-drag.off);update();
+  $('strip').setPointerCapture(e.pointerId);
+});
+$('strip').addEventListener('pointermove',e=>{if(!drag)return;const s=clampS(hourAt(e.clientX)-drag.off);if(s!==S.start){S.start=s;update();}});
+['pointerup','pointercancel'].forEach(t=>$('strip').addEventListener(t,()=>{drag=null;}));
+
+/* ---------- 3. PERSONAS ---------- */
+const MUNIS=[['ss','San Salvador'],['ll','La Libertad'],['otro','Otro departamento']];
+const SIZES=[['Íntimo',25,'hasta 25'],['Mediano',50,'hasta 50'],['Grande',75,'hasta 75'],['Casa llena',100,'hasta 100'],['Más de 100',120,'hasta 150']];
+$('tipoC').innerHTML=TIPOS.map(([v,n])=>`<label><input type="radio" name="tipo" value="${v}"><span>${n}</span></label>`).join('');
+$('muniC').innerHTML=MUNIS.map(([v,n])=>`<label><input type="radio" name="muni" value="${v}"><span>${n}</span></label>`).join('');
+$('sizes').innerHTML=SIZES.map(([n,g,t])=>`<button type="button" data-g="${g}"><b>${n}</b><small>${t}</small></button>`).join('');
+const muniN=()=>MUNIS.find(m=>m[0]===S.muni)[1];
+let lastBar='';
+function renderGuests(){
+  $('gOut').textContent=S.g;$('guests').value=S.g;
+  document.querySelectorAll('input[name=tipo]').forEach(i=>i.checked=i.value===S.tipo);
+  document.querySelectorAll('input[name=muni]').forEach(i=>i.checked=i.value===S.muni);
+  const size=SIZES.find(z=>S.g<=z[1])||SIZES[SIZES.length-1];
+  $('sizes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.g===size[1]));
+  const big=S.g>P.cap3, bar=S.g>=P.second?2:1;
+  const cap=bar*60*S.h, drinks=Math.min(Math.round(S.g*2),cap);
+  const kg=(drinks*18/1000), lt=Math.round(drinks*0.7*0.18), cups=Math.ceil(drinks/10)*10;
+  $('maniH').textContent=`${S.h} h de servicio`;
+  const stamp=bar===2?'2 baristas':'1 barista';
+  $('gStamp').textContent=stamp;
+  if(stamp!==lastBar&&lastBar&&!reduce){const s=$('gStamp');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');}
+  lastBar=stamp;
+  $('mani').innerHTML=`<dt>Bebidas</dt><dd><small>ilimitadas</small></dd><dt>Leches</dt><dd><small>3 opciones</small></dd><dt>Montaje</dt><dd><small>incluido</small></dd><dt>Espacio</dt><dd><small>3 × 2.5 m</small></dd>`;
+  $('mNote').textContent='Leche entera, deslactosada y una vegetal. Llegamos antes, montamos y al final recogemos todo; de tu lado solo necesitamos un enchufe. Nadie cuenta tazas: cada persona repite las veces que quiera.';
+  const w=$('capw');
+  if(S.g>P.cap2&&S.h<3&&S.tipo!=='venta'){w.hidden=false;$('capt').textContent=`Con ${S.g} personas el servicio es de 3 horas y van 2 baristas, para que todos alcancen a repetir.`;}
+  else w.hidden=true;
+}
+const setG=g=>{S.g=Math.max(10,Math.min(150,g));update();};
+$('guests').addEventListener('input',e=>setG(+e.target.value));
+$('gMinus').addEventListener('click',()=>setG(S.g-5));
+$('gPlus').addEventListener('click',()=>setG(S.g+5));
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setG(+b.dataset.g);});
+$('tipoC').addEventListener('change',e=>{S.tipo=e.target.value;update();});
+$('muniC').addEventListener('change',e=>{S.muni=e.target.value;update();});
+$('to3').addEventListener('click',()=>{S.h=3;if(!fits(S.date,S.start,3)){const s=nearest(S.date,3,S.start);if(s!==null)S.start=s;else{update();go(stepList().findIndex(s=>s[0]==='horario'));return;}}update();});
+
+/* ---------- 4. MENÚ ---------- */
+const PKD={clasico:'Espresso, americano, flat white y latte, calientes o con hielo.',especial:'Todo el LENTO!, más matcha y una bebida de temporada.',firma:'Todo el MÁS LENTO!, más café filtrado y vasos impresos con tu logo.'};
+$('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio" name="pk" value="${k}"><span><b>${v.n}</b><small>${PKD[k]}</small><strong class="pt" id="pt-${k}"></strong><small class="pts" id="pts-${k}"></small>${k==='especial'?'<em>Recomendado</em>':''}</span></label>`).join('');
+$('exl').innerHTML=`
+<label class="exr" id="x-matcha"><input type="checkbox" id="c-matcha"><span class="nm">Matcha<small>latte caliente o con hielo, y cold foam</small></span><span class="pr"></span></label>
+<div class="exr" id="x-temp"><span class="stp"><button type="button" id="t-minus" aria-label="Quitar bebida de temporada">−</button><output id="t-n">0</output><button type="button" id="t-plus" aria-label="Agregar bebida de temporada">+</button></span><span class="nm">Bebida de temporada<small id="t-note">tiramisú, pistacho o panela</small></span><span class="pr"></span></div>
+<label class="exr" id="x-filtrado"><input type="checkbox" id="c-filtrado"><span class="nm">Café filtrado ilimitado<small>en termos, sin hacer fila</small></span><span class="pr"></span></label>
+<label class="exr" id="x-vasos"><input type="checkbox" id="c-vasos"><span class="nm">Vasos impresos con logo<small>uno por persona · disponibles si tu evento es en más de 5 días</small></span><span class="pr"></span></label>
+(vacío: borrar)`;
+function renderMenu(){
+  const pk=P.pk[S.pk],inc=pk.inc;
+  document.querySelectorAll('input[name=pk]').forEach(i=>i.checked=i.value===S.pk);
+  const delta=o=>{const on=calc({...S,...o}).tot,off=calc({...S,...Object.fromEntries(Object.keys(o).map(x=>[x,false]))}).tot;return '+'+money(on-off);};
+  const cok=cupsOK();if(!cok){S.vasos=false;if(S.pk==='firma')S.pk='especial';}
+  document.querySelectorAll('input[name=pk]').forEach(i=>{i.disabled=!cok&&i.value==='firma';i.checked=i.value===S.pk;i.closest('label').classList.toggle('off',i.disabled);});
+  Object.keys(P.pk).forEach(k=>{$('pt-'+k).textContent=money(calc({...S,pk:k}).tot);$('pts-'+k).textContent=(!cok&&k==='firma')?'No disponible: los vasos impresos necesitan más de 5 días':`con IVA, para ${S.g} personas y ${S.h} h${far()?', sin transporte':''}`;});
+  [['matcha',delta({matcha:true})],['filtrado',delta({filtrado:true})],['vasos',delta({vasos:true})]].forEach(([k,pr])=>{
+    const row=$('x-'+k),cb=$('c-'+k),i=inc.includes(k);
+    const lock=k==='vasos'&&!cok;row.classList.toggle('inc',i);row.classList.toggle('off',lock);cb.disabled=i||lock;cb.checked=!lock&&(i||S[k]);
+    row.querySelector('.pr').textContent=lock?'No disponible':i?'Incluido en '+pk.n:pr;
+    if(k==='vasos')row.querySelector('.nm small').textContent=lock?'faltan 5 días o menos para tu evento; no alcanzamos a imprimirlos':'uno por persona · disponibles si tu evento es en más de 5 días';
+  });
+  $('t-n').textContent=S.temp;$('x-temp').querySelector('.pr').textContent=`${'+'+money(calc({...S,temp:S.temp+1}).tot-calc(S).tot)} cada una`;
+  $('t-note').textContent=inc.includes('temp1')?`1 incluida en ${pk.n}; aquí agregás más`:'tiramisú, pistacho o panela';
+}
+$('pkr').addEventListener('change',e=>{S.pk=e.target.value;update();});
+['matcha','filtrado','vasos'].forEach(k=>$('c-'+k).addEventListener('change',e=>{S[k]=e.target.checked;update();}));
+$('t-plus').addEventListener('click',()=>{S.temp=Math.min(3,S.temp+1);update();});
+$('t-minus').addEventListener('click',()=>{S.temp=Math.max(0,S.temp-1);update();});
+
+/* ---------- 5. RESUMEN ---------- */
+let qn;try{qn=sessionStorage.getItem('lento-qn')}catch(e){}
+if(!qn){qn='LEN-'+ymd(new Date()).slice(2).replace(/-/g,'')+'-'+(crypto.getRandomValues(new Uint32Array(1))[0]%46656).toString(36).toUpperCase().padStart(3,'0');try{sessionStorage.setItem('lento-qn',qn)}catch(e){}}
+const valid=addDays(today,15);
+const validTxt=valid.toLocaleDateString('es-SV',{day:'numeric',month:'short',year:'numeric'});
+$('qnum').textContent=qn;$('qval').textContent='Precio válido hasta '+validTxt;
+$('sealD').textContent=today.toLocaleDateString('es-SV',{day:'2-digit',month:'2-digit',year:'numeric'});
+let lastKey='',ticket='';
+function quote(){
+  const venta=S.tipo==='venta',why=special(),pk=P.pk[S.pk],tipoN=TIPOS.find(t=>t[0]===S.tipo)[1];
+  const dec=S.date&&parseD(S.date).getMonth()===11;
+  const sum=[`Cotización ${qn} (precio válido hasta ${validTxt})`,`Evento: ${tipoN}`,`Fecha: ${S.date?fmtLong(S.date):'por definir'}`,`Servicio: ${fmtRange(S.start,S.h)} (${S.h} h)`,`Lugar: ${muniN()}`,`Personas: ${S.g}`];
+  const q={sum,why,tot:0,ticket:''};
+    if(venta){
+    const dep=P.ventaDep+iva(P.ventaDep),min=P.ventaMin+iva(P.ventaMin);
+    sum.push('Modalidad: evento de venta',`Mínimo garantizado: ${money(P.ventaMin)} + IVA = ${money(min)}`,`Anticipo: ${money(dep)} (no reembolsable)`);
+    Object.assign(q,{venta:true,min,dep,tot:min,ticket:'Mín. '+money(min)});return q;
+  }
+  const half=dec||S.g>P.cap3,r=calc(S),dep=half?Math.round(r.tot/2):P.deposit+iva(P.deposit);
+  const ext=[];if(S.matcha&&!pk.inc.includes('matcha'))ext.push('matcha');if(S.temp)ext.push(`${S.temp} bebida${S.temp>1?'s':''} de temporada extra`);if(S.filtrado&&!pk.inc.includes('filtrado'))ext.push('café filtrado');if(S.vasos&&!pk.inc.includes('vasos'))ext.push('vasos impresos');
+  sum.push(`Paquete: ${pk.n}`,`Extras: ${ext.length?ext.join(', '):'ninguno'}`,`Total con IVA: ${money(r.tot)}`,`Anticipo para apartar: ${money(dep)} (no reembolsable)`,`Saldo: ${money(r.tot-dep)}, 3 días antes del evento`,far()?`Transporte a ${farN()}: aparte, a $1.25 por milla ida y vuelta (me confirman el monto con la ubicación)`:'Transporte incluido en San Salvador hasta 20 millas ida y vuelta; más allá, $1.25 por milla');
+  Object.assign(q,{r,dep,dec,half,tot:r.tot,ticket:money(r.tot)});return q;
+}
+function renderSummary(q){
+  const pk=P.pk[S.pk],tipoN=TIPOS.find(t=>t[0]===S.tipo)[1];
+  const facts=[['Fecha',S.date?fmtLong(S.date):'—'],['Servicio',`${fmtRange(S.start,S.h)} · ${S.h} h`],['Personas',S.g],['Evento',tipoN],['Lugar',muniN()]];
+  if(!q.venta&&!q.why)facts.push(['Paquete',pk.n]);
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('facts').innerHTML=facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $('std').hidden=!!q.why;$('esp').hidden=!q.why;$('espWhy').textContent=q.why;
+  if(q.venta){
+    $('bigL').textContent='Mínimo garantizado con IVA';$('big').textContent=money(q.min);$('pg').textContent='Cada persona paga lo que pide del menú del carrito';
+    $('lines').innerHTML=`<tr><td>Mínimo garantizado en ventas</td><td>${money(P.ventaMin)}</td></tr><tr><td>IVA 13%</td><td>${money(iva(P.ventaMin))}</td></tr><tr class="tot"><td>Mínimo con IVA</td><td>${money(q.min)}</td></tr>`;
+    $('inc').textContent=`Incluye carrito, ${S.g>=P.second?'2 baristas':'1 barista'}, ${S.h} h de servicio y las tres leches. Cada persona paga sus bebidas a los precios del menú del carrito. Si las ventas no llegan a ${money(P.ventaMin)} + IVA, pagás la diferencia al cierre.`;
+    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ($225 + IVA, no reembolsable).<br>Un cambio de fecha gratis con más de 7 días de aviso, a otra fecha libre.`;
+  }else if(!q.why){
+    const r=q.r;
+    $('bigL').textContent=far()?'Total con IVA, sin transporte':'Total con IVA';$('big').textContent=money(r.tot);$('pg').textContent=`Para ${S.g} personas, ${S.h} h de servicio`;
+    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${l[0]}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1.25 por milla)</td><td>por confirmar</td></tr>`:'');
+    const inc=pk.inc,items=['carrito, montaje y desmontaje',S.g>=P.second?'2 baristas':'1 barista',`${S.h} h de servicio`,'bebidas ilimitadas del menú','leche entera, deslactosada y una vegetal',far()?`transporte a ${farN()} aparte, a $1.25 por milla ida y vuelta`:'transporte en San Salvador hasta 20 millas ida y vuelta'];
+    if(inc.includes('matcha')||S.matcha)items.push('matcha');
+    const nt=(inc.includes('temp1')?1:0)+S.temp;if(nt)items.push(`${nt} bebida${nt>1?'s':''} de temporada`);
+    if(inc.includes('filtrado')||S.filtrado)items.push('café filtrado ilimitado');
+    if(inc.includes('vasos')||S.vasos)items.push(`${S.g} vasos impresos con tu logo`);
+    $('inc').textContent='Incluye: '+items.join(', ')+'.';
+    $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ${q.half?(q.dec?'(50% del total por ser diciembre, no reembolsable)':'(50% del total por ser más de 100 personas, no reembolsable)'):'($200 + IVA, no reembolsable)'}.<br><b>Saldo: ${money(r.tot-q.dep)}</b>, 3 días antes del evento.<br>Un cambio de fecha gratis con más de 7 días de aviso, a otra fecha libre.`;
+  }
+  const st=S.date?dayState(S.date,S.h):'';
+  $('holdT').textContent=st==='parcial'?'Tu horario aparece libre.':'Tu fecha aparece libre.';
+  $('holdS').textContent=st==='parcial'?'Ese día el carrito tiene otro evento, pero tu horario cabe. Mandanos la cotización y te lo confirmamos.':'En nuestro calendario todavía nadie la apartó. Mandanos la cotización y te la confirmamos.';
+  const nm=$('nombre').value.trim();
+  const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'cotizar el carrito para mi evento':'apartar esta fecha para el carrito'}.`,'',...q.sum].join('\n');
+  $('waBtn').href='https://wa.me/50372107773?text='+encodeURIComponent(text);
+  $('waBtn').textContent=q.why?'Pedir cotización por WhatsApp':'Mandar cotización por WhatsApp';if($('waBtnQ')){$('waBtnQ').href=$('waBtn').href;$('waBtnQ').textContent=$('waBtn').textContent;}
+  $('mailBtn').href='mailto:hola@lento.cafe?subject='+encodeURIComponent(`Cotización ${qn} · ${tipoN}`)+'&body='+encodeURIComponent(text);
+  $('copyBtn').dataset.text=text+(q.why||BANCO.numero.startsWith('[')?'':'\n\nDatos para el anticipo:\n'+bankTxt());
+  $('bank').hidden=!!q.why||BANCO.numero.startsWith('[');
+  const key=q.why+'|'+q.tot;
+  if(key!==lastKey&&!reduce&&!$('bk').querySelector('[data-step=resumen]').hidden){const s=$('seal');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');}
+  lastKey=key;
+}
+$('nombre').addEventListener('input',()=>renderSummary(quote()));
+const bankTxt=()=>`Banco: ${BANCO.banco}\nCuenta ${BANCO.tipo}: ${BANCO.numero}\nA nombre de: ${BANCO.titular}\nReferencia: ${qn}`;
+$('bankD').innerHTML=[['Banco',BANCO.banco],['Cuenta',BANCO.tipo],['Número',BANCO.numero],['A nombre de',BANCO.titular],['Referencia',qn]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('bankCopy').addEventListener('click',async()=>{const b=$('bankCopy');try{await navigator.clipboard.writeText(bankTxt());b.textContent='Datos copiados'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar datos de la cuenta',2200)});
+$('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='Cotización copiada'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar cotización',2200)});
+
+/* ---------- PASOS ---------- */
+function blocker(){
+  const id=stepList()[step][0];
+  if(id==='fecha')return S.date?'':'Elegí un día libre para seguir.';
+  if(id==='horario')return fits(S.date,S.start,S.h)?'':'Elegí un horario que esté libre.';
+  if(id==='invitados'&&S.g>P.cap2&&S.h<3&&S.tipo!=='venta')return 'Con más de 75 invitados el servicio es de 3 horas o más.';
+  return '';
+}
+function update(){
+  const ss=stepList();if(step>=ss.length)step=ss.length-1;
+  const id=ss[step][0];
+  document.querySelectorAll('.bk-pane').forEach(p=>p.hidden=p.dataset.step!==id);
+  $('stName').textContent=ss[step][1];$('stNum').textContent=`Paso ${step+1} de ${ss.length}`;
+  $('bar').innerHTML=ss.map((x,i)=>`<i class="${i<step?'done':i===step?'on':''}" ${i<step?`data-i="${i}" title="Volver a: ${x[1]}"`:''}></i>`).join('');
+  $('tBack').hidden=!step;
+  renderCal();renderTime();renderGuests();renderMenu();
+  const q=quote();renderSummary(q);
+  $('tk').hidden=!S.date;$('tkV').textContent=q.ticket;
+  const why=blocker();
+  $('back').style.visibility=step?'visible':'hidden';
+  $('next').style.display=id==='resumen'?'none':'';
+  $('next').disabled=!!why;$('why').textContent=why;
+  $('next').textContent=step===ss.length-2?'Ver mi cotización →':'Seguir →';
+  save();
+}
+function go(i){step=Math.max(0,Math.min(stepList().length-1,i));update();const t=$('bk').getBoundingClientRect().top;if(t<0||t>innerHeight*0.6)$('bk').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+$('next').addEventListener('click',()=>{if(!blocker())go(step+1);});
+$('back').addEventListener('click',()=>go(step-1));
+$('tBack').addEventListener('click',()=>go(step-1));
+$('bar').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined)go(+i);});
+
+/* entrada desde el hero y los paquetes */
+$('hqd').min=ymd(minD);
+$('hq').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('hqd').value;let msg=null;
+  if(!v){step=0;msg=['Elegí tu fecha aquí.','Los días en verde están libres.'];}
+  else if(parseD(v)<minD){step=0;msg=['Esa fecha ya no alcanza.',`Necesitamos al menos ${LEAD} días para preparar el carrito. Elegí otro día libre.`];}
+  else{const d=parseD(v);cur=new Date(d.getFullYear(),d.getMonth(),1);
+    if(dayState(v,S.h)!=='lleno'){S.date=v;const s=nearest(v,S.h,S.start);if(s!==null)S.start=s;step=1;}
+    else{S.date=null;step=0;msg=[`${fmtLong(v)} ya está lleno.`,'Tenemos un solo carrito. Mirá los días libres en verde.'];}}
+  update();if(msg){$('picked').innerHTML=`<b>${msg[0]}</b><span>${msg[1]}</span>`;$('why').textContent=msg[0];}
+  $('bk').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+document.querySelectorAll('[data-pk]').forEach(a=>a.addEventListener('click',()=>{S.pk=a.dataset.pk;if(S.tipo==='venta')S.tipo='boda';const on=$('pkG').querySelector('.on');if(on){S.g=+on.dataset.g;if(S.h<+on.dataset.h)S.h=+on.dataset.h;}update();}));
+update();
+/* la barra fija de móvil se esconde dentro del cotizador */
+if('IntersectionObserver' in window){const mb=$('mbar'),seen=new Set();const io2=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id);});mb.style.visibility=seen.size?'hidden':'';$('wa').classList.toggle('incot',seen.has('cotizar'));},{threshold:0.05});io2.observe($('cotizar'));io2.observe($('hq'));}
+}
+</script>
+<style id="brand-v2">
+/* ===== LENTO! web brand v2 (Importador) =====
+   Appended as the LAST <style> before </body> so it wins the cascade over the per-section
+   <style> blocks that live inside <body>. Remove this block to roll back. */
+:root{
+  --sand:#B5AC9B;
+  --gut:clamp(16px,2vw,24px);
+  --edge-x:max(5vw,16px);
+  /* elevation: copia desplazada */
+  --off:4px; --off-lg:6px;
+  --btn-fill:var(--manila); --btn-edge:var(--ink); --btn-sh:var(--ink); --btn-ink:var(--ink);
+}
+/* grounds set the button tokens */
+.on-dark{--btn-fill:var(--manila);--btn-edge:var(--manila);--btn-sh:var(--sand);--btn-ink:var(--ink)}
+.bk,#como,.roast,.pk article.mid{--btn-fill:var(--paper);--btn-edge:var(--ink);--btn-sh:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.on-dark :focus-visible{outline-color:var(--manila)}
+.bk :focus-visible{outline-color:var(--ink)}
+
+/* ---------- type ---------- */
+.wide{font-weight:900;font-stretch:112%;text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
+
+/* ---------- buttons ---------- */
+.btn{min-height:52px;padding:12px 22px;border:2px solid currentColor;border-radius:2px;font:800 16px/1.1 var(--disp);font-stretch:100%;text-transform:uppercase;letter-spacing:.04em;white-space:normal;text-align:center;transition:transform 90ms ease-out,box-shadow 90ms ease-out,background-color 120ms}
+.btn:not(.solid):hover{background:var(--manila);color:var(--ink);border-color:var(--ink)}
+.on-dark .btn:not(.solid):hover{background:var(--manila);color:var(--ink);border-color:var(--manila)}
+.bk .btn:not(.solid):hover{background:var(--paper)}
+/* primary = sombra dura */
+.btn.solid,.on-dark .btn.solid,.bk .btn.solid,.pk .mid .btn,#mbar .btn,#nav .btn{background:var(--btn-fill);color:var(--btn-ink);border-color:var(--btn-edge);box-shadow:var(--off) var(--off) 0 0 var(--btn-sh)}
+.btn.solid:hover,.pk .mid .btn:hover,#mbar .btn:hover{transform:translate(-1px,-1px);box-shadow:calc(var(--off) + 1px) calc(var(--off) + 1px) 0 0 var(--btn-sh)}
+.btn.solid:active,.pk .mid .btn:active,#mbar .btn:active{transform:translate(var(--off),var(--off));box-shadow:0 0 0 0 var(--btn-sh)}
+.btn.solid[disabled],.bk-nav .btn.solid[disabled]{box-shadow:none;transform:none}
+/* ticket = boleto (die-cut notches; --ground must match the surface behind) */
+.btn.ticket{position:relative;--ground:var(--paper);background:var(--manila);color:var(--ink);border:2px solid var(--ink);padding-inline:30px}
+.btn.ticket::before,.btn.ticket::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid var(--ink);border-radius:50%;background:var(--ground)}
+.btn.ticket::before{left:-9px;clip-path:inset(0 0 0 50%)}
+.btn.ticket::after{right:-9px;clip-path:inset(0 50% 0 0)}
+
+/* ---------- nav on paper ---------- */
+#nav{background:var(--paper);color:var(--ink);border-bottom:2px solid var(--ink)}
+#nav nav a{color:var(--string)}#nav nav a:hover{color:var(--ink)}
+#nav .btn{min-height:42px;font-size:14px;padding:8px 14px;--off:3px}
+
+/* ---------- portada (new hero) ---------- */
+#portada{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100svh - 66px);background:var(--paper)}
+#portada .pt-copy{align-self:center;padding:clamp(40px,6vw,88px) clamp(24px,4vw,64px) clamp(40px,6vw,88px) var(--edge-x);max-width:720px;justify-self:end;width:100%}
+#portada h1{margin-top:18px;font-size:clamp(36px,4.9vw,76px)}
+#portada .lede{margin-top:22px;max-width:30em;font-size:clamp(17px,1.4vw,19px)}
+#portada .more{display:inline-block;margin-top:14px;padding:8px 0;font:700 13px/1.3 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--string)}
+#portada .pt-photo{position:relative;margin:0;min-height:100%;border-left:2px solid var(--ink)}
+#portada .photo{position:absolute;inset:0;background:var(--manila);display:grid;place-items:center;padding:24px;text-align:center;font:700 13px/1.5 var(--doc);letter-spacing:.06em;text-transform:uppercase;color:var(--string);outline:2px dashed var(--string);outline-offset:-18px}
+#portada .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#portada .ficha{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(18px,3vh,32px);padding:clamp(24px,4vw,56px);text-align:left;text-transform:none;letter-spacing:0;outline:none;color:var(--ink);background:var(--manila) repeating-linear-gradient(0deg,transparent 0 31px,rgba(28,26,22,.06) 31px 32px)}
+#portada .ficha .fstamp{align-self:flex-start;font-size:clamp(48px,6vw,92px);transform:rotate(-4deg);color:var(--ink)}
+#portada .ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:2px solid var(--ink)}
+#portada .ficha dt,#portada .ficha dd{margin:0;padding:11px 0;border-bottom:1px solid var(--rule);font:400 15px/1.35 var(--doc)}
+#portada .ficha dt{color:var(--string);padding-right:18px}
+#portada .ficha dd{font-weight:700;text-align:right}
+@media(max-width:860px){#portada .ficha dt,#portada .ficha dd{font-size:14px;padding:9px 0}}
+#portada figcaption{position:absolute;left:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);border-right:2px solid var(--ink);padding:8px 12px;font:700 12px/1.3 var(--doc);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+/* the date form as a boleto */
+.boleto{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;max-width:34em;background:var(--manila);border:2px solid var(--ink);border-radius:2px}
+.boleto .stub{position:relative;padding:14px 18px;border-bottom:2px dashed var(--ink);display:grid;gap:8px}
+.boleto .stub::before,.boleto .stub::after{content:"";position:absolute;bottom:-12px;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
+.boleto .stub::before{left:-12px;clip-path:inset(0 0 0 50%)}
+.boleto .stub::after{right:-12px;clip-path:inset(0 50% 0 0)}
+.boleto .stub .lbl{color:var(--string);font-size:12px}
+.boleto input{min-height:44px;width:100%;padding:0 10px;font:700 18px/1 var(--doc);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:2px}
+.boleto .go{display:flex;align-items:center;padding:16px 22px 20px 18px}
+.boleto .go .btn{--btn-fill:var(--paper)}
+
+/* ---------- value props ---------- */
+#valor{background:var(--paper);padding:clamp(36px,5vw,64px) var(--edge-x);border-top:2px solid var(--ink)}
+.vp{list-style:none;margin:0 auto;padding:0;max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gut)}
+.vp li{display:grid;justify-items:center;text-align:center;gap:10px}
+.vp .ic{width:96px;height:96px;margin-bottom:6px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--paper)}
+.vp .ic svg{width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vp .ic svg *{vector-effect:non-scaling-stroke}
+.vp h3{font-size:clamp(24px,2.2vw,30px);font-stretch:75%}
+.vp .lbl{color:var(--string)}
+
+/* ---------- client strip (hidden until real logos) ---------- */
+.logostrip{background:var(--paper);padding:28px var(--edge-x);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.logostrip ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:16px 48px;align-items:center}
+.logostrip img{height:32px;width:auto;filter:grayscale(1) contrast(1.2);mix-blend-mode:multiply;opacity:.85}
+
+/* ---------- section edges ---------- */
+.edge{display:block;height:12px;background-color:var(--from);background-image:radial-gradient(circle at 10px 100%,var(--to) 6px,transparent 6.5px);background-size:20px 12px;background-repeat:repeat-x;background-position:0 100%;margin:0}
+.edge.perf{height:20px;background-color:var(--from);background-image:radial-gradient(circle,var(--to) 3px,transparent 3.5px);background-size:14px 20px;background-position:0 50%}
+
+/* ---------- receta (old pour hero) ---------- */
+#hero{height:140vh}
+#hero h2{font-size:clamp(44px,min(6vw,10vh),96px);line-height:.92;font-weight:900;font-stretch:72%}
+#hero .read b{white-space:nowrap}
+#hero .read div:first-child b,#hero .read div:nth-child(2) b{min-width:4.6ch}
+
+/* ---------- cards & documents ---------- */
+.pk article.mid{background:var(--manila);color:var(--ink);box-shadow:var(--off-lg) var(--off-lg) 0 0 var(--ink)}
+.pk article.mid .lbl,.pk article.mid .ex{color:var(--string)}
+.pk .mid li{border-color:var(--rule)}
+.pk .badge{background:var(--paper)}
+.pkgs button{transition:transform 90ms,box-shadow 90ms}
+.pkgs button:not(.on){box-shadow:0 3px 0 0 var(--ink)}
+.pkgs button.on{transform:translateY(3px)}
+.gnum button,.stp button,.tctl button,.cal-h button,.tback{box-shadow:0 3px 0 0 currentColor;transition:transform 80ms,box-shadow 80ms}
+.gnum button:active,.stp button:active,.tctl button:active,.cal-h button:active,.tback:active{transform:translateY(3px);box-shadow:0 0 0 0 currentColor}
+.cal-h button:disabled{box-shadow:none}
+/* quote = expediente: carbon copy sheet behind the original */
+.rc .paper{box-shadow:8px 8px 0 -2px var(--matcha),8px 8px 0 0 var(--ink);margin-right:8px}
+/* date = boleto */
+.picked{position:relative;border:2px solid var(--ink);background:var(--paper);padding-left:28px;padding-right:28px}
+.picked::before,.picked::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--ink);border-radius:50%;background:var(--manila)}
+.picked::before{left:-12px;clip-path:inset(0 0 0 50%)}
+.picked::after{right:-12px;clip-path:inset(0 50% 0 0)}
+/* cotizador accent: matcha only */
+.day.libre{background:var(--matcha);border-color:var(--ink)}
+.conf,.warn{background:var(--matcha)}
+.callout{border-left-width:4px}
+
+/* ---------- floating + mobile bar ---------- */
+#wa{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 0 var(--ink)}
+#mbar{background:var(--paper);border-top:2px solid var(--ink);padding-right:20px}
+#mbar .btn{--btn-fill:var(--manila);--btn-edge:var(--ink);--btn-sh:var(--ink)}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.7,.2,1)}
+  .js .rv:not(.in){opacity:0;transform:translateY(16px)}
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:860px){
+  #portada{grid-template-columns:minmax(0,1fr);min-height:0}
+  #portada .pt-photo{order:-1;aspect-ratio:3/2;border-left:0;border-bottom:2px solid var(--ink)}
+  #portada .pt-photo{order:0;aspect-ratio:auto;border-bottom:0;border-top:2px solid var(--ink)}
+  #portada .photo.ficha{position:relative;inset:auto;padding:28px max(5vw,16px) 64px}
+  #portada .pt-copy{justify-self:stretch;padding:28px var(--edge-x) 40px}
+  .vp{grid-template-columns:minmax(0,1fr);gap:20px}
+  .vp li{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:2px 16px;align-items:center}
+  .vp .ic{grid-row:span 2;width:72px;height:72px;margin:0}.vp .ic svg{width:34px;height:34px}
+  .vp h3{align-self:end}.vp .lbl{align-self:start}
+}
+@media(max-width:520px){
+  .boleto .go .btn{width:100%}
+}
+
+/* ---------- fixes found in render ---------- */
+#nombre{display:block;width:100%;min-height:48px;padding:0 12px;font:400 17px/1 var(--doc);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:2px}
+@media(max-width:520px){.rc .std{padding-top:64px}.rc .seal{top:4px}}
+#mbar{display:none;gap:10px;align-items:stretch}
+#mbar .btn{flex:1}
+#mbar .wa-sq{flex:none;width:56px;padding:0;--btn-fill:var(--paper)}
+#mbar .wa-sq svg{width:26px;height:26px}
+@media(max-width:860px){#mbar{display:flex}#wa{display:none}}
+.drink dl{gap:0}.drink dd{padding-left:14px}
+@media (prefers-reduced-motion:reduce){#hero .stick{min-height:0;padding-bottom:64px}}
+</style>
 </body>
 </html>

@@ -1833,7 +1833,7 @@
      does not take the apps over. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      navigator.serviceWorker.register('/herramientas/sw.js').catch(function () {});
     });
   }
 
