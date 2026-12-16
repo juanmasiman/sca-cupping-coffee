@@ -332,7 +332,7 @@ a{color:inherit}
           <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M26 22h68l-8 84q-1 8-9 8H43q-8 0-9-8z" fill="none" stroke="#1C1A16" stroke-width="3"/><path class="fill" d="M30 50h60l-6 54q-1 6-7 6H43q-6 0-7-6z" fill="#C48A52"/><path class="fill" d="M31 58h58l-1 10H32z" fill="#3B2415"/><path class="fill" d="M30 36h60v14H30z" fill="#E9CFC6"/><path d="M44 30l8-6 6 6 8-6 8 6" fill="none" stroke="#1C1A16" stroke-width="2"/></svg>
         </div>
         <h3>Personalizada</h3>
-        <dl><dt>Qué es</dt><dd>una receta para tu evento</dd><dt>Por ejemplo</dt><dd>tiramisú, pistacho, panela</dd><dt>Base</dt><dd>doble, 36 g</dd><dt>Cold foam</dt><dd>de la casa</dd></dl>
+        <dl><dt>Qué es</dt><dd>una receta para tu evento</dd><dt>Por ejemplo</dt><dd>tiramisú, pistacho, caramelo salado</dd><dt>Base</dt><dd>doble, 36 g</dd><dt>Cold foam</dt><dd>de la casa</dd></dl>
       </article>
     </div>
     <div class="milks">
@@ -366,7 +366,7 @@ a{color:inherit}
     <h2 id="h-como" style="margin-top:12px">De la cotización al evento.</h2>
     <ol id="steps">
       <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí la fecha, las horas y cuántas personas van. Después contanos qué querés que sirvamos y el total con IVA te sale al instante.</p><span class="lbl">Al instante</span></li>
-      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Con el anticipo, la fecha queda tuya. Mandanos la cotización por WhatsApp y te confirmamos el mismo día.</p><span class="lbl">Tu fecha, apartada</span></li>
+      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Con el anticipo, la fecha queda tuya. Mandanos la cotización por WhatsApp y te confirmamos en menos de 24 horas.</p><span class="lbl">Tu fecha, apartada</span></li>
       <li class="rv"><span class="num">3</span><h3>Llegamos</h3><p>Llegamos con tiempo, montamos el carrito y servimos mientras dure el evento. Al final recogemos todo.</p><span class="lbl">Montaje incluido</span></li>
       <li class="rv"><span class="num">4</span><h3>Disfrutá el café</h3><p>Vos y tus invitados piden las veces que quieran. Del resto nos encargamos nosotros.</p><span class="lbl">Café, sin prisa</span></li>
     </ol>
@@ -1286,7 +1286,7 @@ const PKD={clasico:'Espresso, americano, latte y cappuccino, calientes o con hie
 $('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio" name="pk" value="${k}"><span><b>${v.n}</b><small>${PKD[k]}</small><strong class="pt" id="pt-${k}"></strong><small class="pts" id="pts-${k}"></small>${k==='especial'?'<em>Recomendado</em>':''}</span></label>`).join('');
 $('exl').innerHTML=`
 <label class="exr" id="x-matcha"><input type="checkbox" id="c-matcha"><span class="nm">Matcha<small>latte caliente o con hielo, y cold foam</small></span><span class="pr"></span></label>
-<div class="exr" id="x-temp"><span class="stp"><button type="button" id="t-minus" aria-label="Quitar bebida personalizada">−</button><output id="t-n">0</output><button type="button" id="t-plus" aria-label="Agregar bebida personalizada">+</button></span><span class="nm">Bebida personalizada<small id="t-note">la pensamos con vos: tiramisú, pistacho, panela</small></span><span class="pr"></span></div>
+<div class="exr" id="x-temp"><span class="stp"><button type="button" id="t-minus" aria-label="Quitar bebida personalizada">−</button><output id="t-n">0</output><button type="button" id="t-plus" aria-label="Agregar bebida personalizada">+</button></span><span class="nm">Bebida personalizada<small id="t-note">la pensamos con vos: tiramisú, pistacho, caramelo salado</small></span><span class="pr"></span></div>
 <label class="exr" id="x-filtrado"><input type="checkbox" id="c-filtrado"><span class="nm">Café filtrado ilimitado<small>en termos, sin hacer fila</small></span><span class="pr"></span></label>
 <label class="exr" id="x-vasos"><input type="checkbox" id="c-vasos"><span class="nm">Vasos impresos con logo<small>uno por persona · disponibles si tu evento es en más de 5 días</small></span><span class="pr"></span></label>
 (vacío: borrar)`;
