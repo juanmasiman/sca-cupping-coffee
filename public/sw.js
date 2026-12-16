@@ -17,7 +17,11 @@ self.addEventListener('activate', event => {
     const names = await caches.keys();
     await Promise.all(names.filter(n => n.startsWith('lento-home-')).map(n => caches.delete(n)));
     await self.registration.unregister();
+    // Reload only the pages this worker used to serve: the old home ("/")
+    // and the tools' front door. An app (/cupping/, /espresso/, /filter/)
+    // that happens to be controlled by it is left alone mid-session.
     const clients = await self.clients.matchAll({ type: 'window' });
-    await Promise.all(clients.map(c => Promise.resolve().then(() => c.navigate(c.url)).catch(() => {})));
+    const ours = c => { const p = new URL(c.url).pathname; return p === '/' || p.startsWith('/herramientas/'); };
+    await Promise.all(clients.filter(ours).map(c => Promise.resolve().then(() => c.navigate(c.url)).catch(() => {})));
   })());
 });

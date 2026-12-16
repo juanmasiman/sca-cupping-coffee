@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LENTO! · Carrito de café de especialidad para eventos en El Salvador</title>
-<meta name="description" content="Carrito de café de especialidad para bodas, cumpleaños y eventos de empresa en San Salvador y La Libertad; otros departamentos con transporte aparte. Bebidas ilimitadas con barista. Cotizá en línea y apartá tu fecha por WhatsApp.">
+<meta name="description" content="Carrito de café de especialidad con barista para bodas, cumpleaños y eventos de empresa en El Salvador. Cotizá en línea y apartá tu fecha por WhatsApp.">
 <link rel="canonical" href="https://lento.cafe/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#2E2924">
@@ -1329,6 +1329,7 @@ body.incot .bk-top{top:0}
 {
 document.documentElement.classList.add('js');
 const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- HERO POUR ---------- */
@@ -1482,7 +1483,7 @@ const eff=()=>({...S,pk:pkEff(),vasos:S.vasos&&cupsOK()});
 let auto3=null;
 let step=0;
 let cur=new Date(minD.getFullYear(),minD.getMonth(),1);
-try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,1000,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','gSet'].forEach(k=>{S[k]=sv[k]===true;});S.cb=sv.cb===true?S.g:Math.round(num(sv.cb,0,500,0));['otro','dir'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,1000,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=Math.round(num(sv.start,FIRST,LAST-2,S.start)*2)/2;S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','gSet'].forEach(k=>{S[k]=sv[k]===true;});S.cb=sv.cb===true?S.g:Math.round(num(sv.cb,0,500,0));['otro','dir'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40).replace(/[<>]/g,''):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date))?sv.date:null;if(!hasPk(S.pk))S.pk='especial';if(S.date&&(parseD(S.date)<minD||dayState(S.date,S.h)==='lleno'))S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}}catch(e){}
 const save=()=>{try{localStorage.setItem('lento-cot2',JSON.stringify(S))}catch(e){}};
 const stepList=()=>STEPS.filter(s=>!(s[0]==='menu'&&S.tipo==='venta'));
 
@@ -1707,17 +1708,17 @@ function renderSummary(q){
   const E=eff(),pk=P.pk[E.pk],tipoN=TIPOS.find(t=>t[0]===S.tipo)[1];
   const facts=[['Fecha',S.date?fmtLong(S.date):'—','fecha'],['Servicio',`${fmtRange(S.start,S.h)} · ${S.h} h`,'horario'],['Personas',S.g,'invitados'],['Evento',tipoN,'invitados'],['Lugar',muniN(),'invitados']];
   if(!q.venta&&!q.why)facts.push(['Paquete',pk.n,'menu']);
-  const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('facts').innerHTML=facts.map(([a,b,g])=>`<dt>${esc(a)}</dt><dd><span>${esc(b)}</span><button type="button" class="chg" data-go="${g}" aria-label="Cambiar ${esc(a.toLowerCase())}">Cambiar</button></dd>`).join('');
+  $('facts').innerHTML=facts.map(([a,b,g])=>`<dt>${esc(a)}</dt><dd><span>${esc(b)}</span><button type="button" class="chg" data-go="${g}" aria-label="Cambiar ${esc(a.toLowerCase())}">Cambiar</button></dd>`).join('');
   $('std').hidden=!!q.why;$('esp').hidden=!q.why;$('espWhy').textContent=q.why;
   if(q.venta){
     $('bigL').textContent=far()?'Mínimo garantizado con IVA, sin transporte':'Mínimo garantizado con IVA, con traslado';$('big').textContent=money(q.min);$('pg').textContent='Cada persona paga lo que pide del menú del carrito';
-    const vsub=P.ventaMin+(far()?0:P.ssFee);$('big').textContent=money(q.tot);$('lines').innerHTML=`<tr><td>Mínimo garantizado en ventas</td><td>${money(P.ventaMin)}</td></tr>`+(far()?'':`<tr><td>Traslado y montaje en ${muniN()}</td><td>${money(P.ssFee)}</td></tr>`)+`<tr><td>IVA 13%</td><td>${money(iva(vsub))}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(q.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1 por km)</td><td>por confirmar</td></tr>`:'');
+    const vsub=P.ventaMin+(far()?0:P.ssFee);$('big').textContent=money(q.tot);$('lines').innerHTML=`<tr><td>Mínimo garantizado en ventas</td><td>${money(P.ventaMin)}</td></tr>`+(far()?'':`<tr><td>Traslado y montaje en ${esc(muniN())}</td><td>${money(P.ssFee)}</td></tr>`)+`<tr><td>IVA 13%</td><td>${money(iva(vsub))}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(q.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${esc(farN())} ($1 por km)</td><td>por confirmar</td></tr>`:'');
     $('inc').textContent=`Incluye carrito, ${S.g>=P.second?'2 baristas':'1 barista'}, ${S.h} h de servicio y leche entera y deslactosada.${far()?` El transporte a ${farN()} va aparte, a $1 por km.`:` Incluye traslado y montaje en ${muniN()} (${money(P.ssFee)} + IVA).`} Cada persona paga sus bebidas a los precios del menú del carrito. Si las ventas no llegan a ${money(P.ventaMin)} + IVA, pagás la diferencia al cierre.`;
     $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b> ($225.00 + IVA). Se devuelve si cancelás con más de 2 semanas de anticipación.<br>Un cambio de fecha gratis con más de 2 semanas de aviso, a otra fecha libre.`;
   }else if(!q.why){
     const r=q.r;
     $('bigL').textContent=far()?'Total con IVA, sin transporte':'Total con IVA';$('big').textContent=money(r.tot);$('pg').textContent=`Para ${S.g} personas, ${S.h} h de servicio${far()?'. Transporte aparte':''}`;
-    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${l[0]}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${farN()} ($1 por km)</td><td>por confirmar</td></tr>`:'');
+    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`+(far()?`<tr><td>Transporte a ${esc(farN())} ($1 por km)</td><td>por confirmar</td></tr>`:'');
     const inc=pk.inc,S2=E,items=['carrito, montaje y desmontaje',S.g>=P.second?'2 baristas':'1 barista',`${S.h} h de servicio`,'bebidas ilimitadas del menú','leche entera y deslactosada',far()?`transporte a ${farN()} aparte, a $1 por km`:`traslado y montaje en ${muniN()}`];
     if(E.alm||E.ave)items.push(`leche de ${vegN()}`);
     if(inc.includes('matcha')||E.matcha)items.push('matcha');
@@ -1741,7 +1742,7 @@ function renderSummary(q){
 }
 $('nombre').addEventListener('input',()=>renderSummary(quote()));
 const bankTxt=()=>`Banco: ${BANCO.banco}\nCuenta ${BANCO.tipo}: ${BANCO.numero}\nA nombre de: ${BANCO.titular}\nReferencia: ${qn}`;
-{const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('bankD').innerHTML=[['Banco',BANCO.banco],['Cuenta',BANCO.tipo],['Número',BANCO.numero],['A nombre de',BANCO.titular],['Referencia',qn]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');}
+{$('bankD').innerHTML=[['Banco',BANCO.banco],['Cuenta',BANCO.tipo],['Número',BANCO.numero],['A nombre de',BANCO.titular],['Referencia',qn]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');}
 $('bankCopy').addEventListener('click',async()=>{const b=$('bankCopy');try{await navigator.clipboard.writeText(bankTxt());b.textContent='Datos copiados'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar datos de la cuenta',2200)});
 ['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',()=>{$('sent').hidden=false;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
 $('facts').addEventListener('click',e=>{const b=e.target.closest('.chg');if(!b)return;const i=stepList().findIndex(s=>s[0]===b.dataset.go);if(i>=0)go(i);});
