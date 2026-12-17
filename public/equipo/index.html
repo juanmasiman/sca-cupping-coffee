@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LENTO! · Equipo</title>
+<link rel="icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Archivo";src:url(/shared/fonts/archivo-latin-wdth.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/shared/fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/shared/fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--paper:#F6F3EC;--manila:#E8E0CF;--ink:#1C1A16;--string:#5E574A;--rule:#CFC8BA;--cb:#2E2924;--nota:#C9D6E3;--matcha:#D3DBB8;--disp:"Archivo",system-ui,sans-serif;--doc:"Courier Prime",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--disp)}
+header{display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px);background:var(--cb);color:var(--manila)}
+header b{font:800 20px/1 var(--disp);font-stretch:80%;letter-spacing:.02em}
+header .sp{flex:1}
+header button{background:none;border:1px solid var(--manila);color:var(--manila)}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 80px}
+h1{font:800 28px/1.1 var(--disp);font-stretch:85%;margin:8px 0 16px}
+h2{font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--string)}
+button,select,input,textarea{font:15px/1.3 var(--doc);color:var(--ink)}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);border-radius:2px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+button.solid{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--rule);background:#fff;border-radius:2px;width:100%}
+label{display:block;font:700 12px/1.4 var(--doc);text-transform:uppercase;letter-spacing:.06em;color:var(--string);margin:10px 0 4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:2px;padding:16px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--string)}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:2px;color:var(--ink);text-decoration:none;font:15px/1.3 var(--doc);box-shadow:2px 2px 0 var(--ink);background:var(--manila)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.res{display:grid;grid-template-columns:120px 1fr auto;gap:6px 16px;align-items:start}
+.res .when{font:700 15px/1.3 var(--doc)}
+.res .who{font-weight:700}
+.tag{display:inline-block;padding:2px 8px;font:700 12px/1.6 var(--doc);text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--ink);border-radius:2px}
+.tag.solicitud{background:var(--nota)}.tag.cotizacion{background:#fff;border-style:dashed}.tag.apartada,.tag.confirmada{background:var(--matcha)}.tag.cancelada{background:var(--manila);text-decoration:line-through}.tag.realizada{background:var(--manila)}
+details{margin-top:8px}
+summary{cursor:pointer;font:700 13px/2 var(--doc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.msg{padding:10px 12px;border:1px solid var(--ink);background:var(--manila);margin:10px 0;border-radius:2px}
+.msg:empty{display:none}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0;font:14px/1.5 var(--doc)}
+dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:640px){.res{grid-template-columns:1fr}}
+/* iPhone: 16 px para que Safari no haga zoom al tocar un campo, y fecha/hora nativas que no se salgan de su caja ni se encojan vacías */
+input,select,textarea{font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font:700 12px/1.6 var(--doc);padding:1px 8px;border:1px solid var(--rule);border-radius:2px;background:var(--paper)}
+.chip.pago-no{border-color:var(--ink);background:#fff}.chip.pago-ant{background:var(--nota)}.chip.pago-ok{background:var(--matcha)}.chip.pronto{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hoja{border-top:1px solid var(--rule);margin-top:14px;padding-top:6px}
+.hoja h3{font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px;color:var(--string)}
+.pack{width:100%;border-collapse:collapse;font:14px/1.5 var(--doc)}
+.pack td{border-top:1px solid var(--rule);padding:6px 6px 6px 0;vertical-align:top}
+.pack td.q{text-align:right;white-space:nowrap;font-weight:700}
+.pack input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--ink)}
+.pack tr.on td:not(:first-child){text-decoration:line-through;color:var(--string)}
+.sched{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font:14px/1.6 var(--doc)}
+.com{border-left:3px solid var(--rule);padding:4px 0 4px 10px;margin:6px 0;font:14px/1.5 var(--doc)}
+.com small{color:var(--string);display:block}
+button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
+@media print{header,#msg,h1,h2,#funnel,.tabs,#f-block,#blocks,.noprint,summary{display:none!important}
+ body.imprimir article:not(.imp){display:none} body.imprimir article.imp details{display:block} .card{border:0;padding:0} main{padding:0}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 8px}
+.stat{background:#fff;border:1px solid var(--rule);padding:14px;border-radius:2px}
+.stat b{display:block;font:800 30px/1 var(--disp);font-stretch:85%}
+.stat span{font:700 11px/1.4 var(--doc);text-transform:uppercase;letter-spacing:.06em;color:var(--string)}
+.ev{display:grid;grid-template-columns:1fr auto;gap:4px 14px}
+.ev .q{font:700 15px/1.3 var(--doc);text-align:right}
+</style>
+</head>
+<body>
+<header><b>LENTO!</b><span>Equipo</span><span class="sp"></span><span id="who" class="muted"></span><button id="out" hidden>Salir</button></header>
+<main>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  <section id="login" hidden>
+    <h1>Portal de baristas</h1>
+    <p class="muted">Entrá con el correo que le diste a LENTO!. Te mandamos un código.</p>
+    <div class="card" style="max-width:420px">
+      <form id="f-mail"><label for="mail">Correo</label><input id="mail" type="email" autocomplete="email" required>
+        <div class="row" style="margin-top:12px"><button class="solid" type="submit">Mandarme el código</button></div></form>
+      <form id="f-code" hidden><label for="code">Código del correo</label><input id="code" inputmode="numeric" autocomplete="one-time-code" required>
+        <div class="row" style="margin-top:12px"><button class="solid" type="submit">Entrar</button></div></form>
+    </div>
+  </section>
+  <section id="app" hidden>
+    <h1 id="hola">Hola</h1>
+    <div class="stats" id="stats"></div>
+    <h2>Próximos eventos</h2><div id="prox"></div>
+    <h2>Pagos</h2><div class="stats" id="pagos"></div>
+    <h2>Eventos anteriores</h2><div id="ant"></div>
+  </section>
+</main>
+<script src="/shared/config.js"></script>
+<script src="/shared/account.js"></script>
+<script>
+(function(){
+  var A = window.LentoAccount, URL0 = window.SUPABASE_URL, KEY = window.SUPABASE_ANON_KEY;
+  var $ = function(s){ return document.querySelector(s); };
+  var msg = function(t){ $('#msg').textContent = t || ''; };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var money = function(n){ return '$' + Number(n || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var num = function(n){ return Number(n || 0).toLocaleString('es-SV',{maximumFractionDigits:1}); };
+  function hoyISO(){ var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+  function fecha(f, h){ return new Date(f + 'T12:00:00').toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short'}) + (h ? ' · ' + h.slice(0,5) : ''); }
+  function hm(min){ min = ((min % 1440) + 1440) % 1440; var h = Math.floor(min/60), m = min % 60; return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' a. m.' : ' p. m.'); }
+  async function rpc(fn){
+    var a = await A.freshAuth(); if (!a) { show(); throw new Error('Sin sesión'); }
+    var res = await fetch(URL0 + '/rest/v1/rpc/' + fn, { method:'POST', headers:{ apikey: KEY, Authorization:'Bearer ' + a.access_token, 'Content-Type':'application/json' }, body:'{}' });
+    var b = await res.json().catch(function(){ return null; });
+    if (!res.ok) throw new Error((b && b.message) || 'Error ' + res.status);
+    return b;
+  }
+  function stat(v, l){ return '<div class="stat"><b>' + v + '</b><span>' + esc(l) + '</span></div>'; }
+  async function load(){
+    msg('');
+    var rows;
+    try { rows = await rpc('mis_turnos'); } catch(e) { msg(e.message); return; }
+    var u = A.user && A.user();
+    if (!rows.length) {
+      $('#hola').textContent = 'Hola';
+      $('#stats').innerHTML = ''; $('#pagos').innerHTML = ''; $('#ant').innerHTML = '';
+      $('#prox').innerHTML = '<p class="muted">Todavía no tenés eventos asignados. Si creés que es un error, revisá que entraste con el mismo correo que le diste a LENTO!' + (u && u.email ? ' (' + esc(u.email) + ')' : '') + '.</p>';
+      return;
+    }
+    var hoy = hoyISO(), pas = rows.filter(function(r){ return r.fecha < hoy; }), fut = rows.filter(function(r){ return r.fecha >= hoy; });
+    var sum = function(a, k){ return a.reduce(function(s, r){ return s + Number(r[k] || 0); }, 0); };
+    $('#hola').textContent = 'Tu trabajo con LENTO!';
+    $('#stats').innerHTML = stat(pas.length, 'eventos hechos') + stat(num(sum(pas,'horas')), 'horas trabajadas') + stat(num(sum(pas,'personas_atendidas')), 'personas atendidas') + stat(fut.length, 'próximos eventos');
+    var ganado = sum(pas,'pago') + sum(pas,'propina'), pagado = pas.filter(function(r){ return r.pagado; }), porp = pas.filter(function(r){ return !r.pagado; });
+    $('#pagos').innerHTML = stat(money(ganado), 'ganado en total') + stat(money(sum(pas,'propina')), 'de eso, propinas') + stat(money(sum(pagado,'pago') + sum(pagado,'propina')), 'ya pagado') + stat(money(sum(porp,'pago') + sum(porp,'propina')), 'por pagar');
+    $('#prox').innerHTML = fut.length ? fut.map(function(r){
+      var ini = (function(t){ t = t.split(':'); return +t[0]*60 + +t[1]; })(r.hora_inicio), q = encodeURIComponent([r.lugar, r.departamento, 'El Salvador'].filter(Boolean).join(', '));
+      var coms = (r.comentarios || []);
+      return '<article class="card"><div class="ev"><div><b>' + esc(fecha(r.fecha)) + '</b> · ' + esc(r.tipo_evento || '') + '<br><span class="muted">' + esc(r.paquete || '') + ' · ' + esc(r.invitados) + ' personas · ' + esc(r.baristas) + ' barista' + (r.baristas > 1 ? 's' : '') + '</span></div><div class="q">' + esc(r.horas) + ' h<br><span class="muted" style="font:12px var(--doc)">' + esc(money(r.pago)) + '</span></div></div>'
+        + '<dl><dt>Llegar</dt><dd>' + hm(ini - 60) + ' para montar</dd><dt>Servicio</dt><dd>' + hm(ini) + ' a ' + hm(ini + Number(r.horas_evento) * 60) + '</dd><dt>Lugar</dt><dd>' + esc(r.lugar || 'Te confirmamos') + ' · ' + esc(r.departamento || '') + '</dd>' + (r.contacto_dia ? '<dt>Contacto</dt><dd>' + esc(r.contacto_dia) + '</dd>' : '') + '</dl>'
+        + (coms.length ? coms.map(function(c){ return '<p class="muted" style="margin:4px 0;font:14px/1.5 var(--doc)">· ' + esc(c.x) + '</p>'; }).join('') : '')
+        + '<div class="row" style="margin-top:8px"><a class="btnlink" target="_blank" rel="noopener" href="' + esc(r.mapa || 'https://www.google.com/maps/search/?api=1&query=' + q) + '">Google Maps</a><a class="btnlink" target="_blank" rel="noopener" href="https://waze.com/ul?q=' + q + '&navigate=yes">Waze</a></div></article>';
+    }).join('') : '<p class="muted">No tenés eventos próximos.</p>';
+    $('#ant').innerHTML = pas.length ? '<div class="card"><table class="pack" style="width:100%;border-collapse:collapse;font:14px/1.5 var(--doc)">' + pas.slice().reverse().map(function(r){
+      return '<tr><td style="border-top:1px solid var(--rule);padding:6px 0">' + esc(fecha(r.fecha)) + ' · ' + esc(r.tipo_evento || '') + '<br><span class="muted" style="font-size:12px">' + esc(r.horas) + ' h · ' + num(r.personas_atendidas) + ' personas · propina ' + esc(money(r.propina)) + '</span></td><td style="border-top:1px solid var(--rule);text-align:right;white-space:nowrap"><b>' + esc(money(Number(r.pago) + Number(r.propina))) + '</b><br><span class="muted" style="font-size:12px">' + (r.pagado ? 'pagado ' + esc(r.pagado) : 'por pagar') + '</span></td></tr>';
+    }).join('') + '</table></div>' : '<p class="muted">Todavía no hay eventos anteriores.</p>';
+  }
+  var mail = '';
+  $('#f-mail').addEventListener('submit', async function(ev){
+    ev.preventDefault(); mail = $('#mail').value.trim();
+    try { await A.sendEmailCode(mail); $('#f-code').hidden = false; $('#code').focus(); msg('Te mandamos un código a ' + mail + '.'); }
+    catch(e) { msg(e.status === 429 ? 'Pediste muchos códigos. Esperá unos minutos.' : 'No se pudo mandar el código.'); }
+  });
+  $('#f-code').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var r = await A.verifyCode(mail, $('#code').value.trim());
+    if (r.ok) { msg(''); show(); } else msg(r.status ? 'Código incorrecto o vencido.' : 'Sin conexión.');
+  });
+  $('#out').addEventListener('click', async function(){ await A.signOut(); show(); });
+  function show(){
+    var u = A.user && A.user();
+    $('#login').hidden = !!u; $('#app').hidden = !u; $('#out').hidden = !u;
+    $('#who').textContent = u ? (u.email || '') : '';
+    if (u) load();
+  }
+  (async function(){
+    if (!A || !A.enabled()) { msg('Falta la configuración.'); return; }
+    try { if (A.adoptRedirect) await A.adoptRedirect(); } catch(e) {}
+    show();
+  })();
+})();
+</script>
+</body>
+</html>

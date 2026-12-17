@@ -92,6 +92,8 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
 
   <section id="app" hidden>
     <h1>Reservas</h1>
+    <h2>Pendientes</h2>
+    <div class="card" id="pend"></div>
     <h2>Embudo, últimos 30 días</h2>
     <div class="card" id="funnel"></div>
     <div class="tabs" role="group" aria-label="Filtrar por estado">
@@ -106,6 +108,9 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     </div>
     <div class="row noprint" style="margin:0 0 12px"><label for="orden" style="margin:0">Ordenar por</label><select id="orden" style="width:auto"><option value="evento">Fecha del evento</option><option value="enviada">Más recientes primero</option></select></div>
     <div id="list"></div>
+
+    <h2>Equipo</h2>
+    <div class="card" id="equipo"></div>
 
     <h2>Bloquear horario</h2>
     <div class="card">
@@ -267,6 +272,88 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     }).join('') + '</table>';
   }
   function lugarQ(r){ return [r.lugar, r.departamento, 'El Salvador'].filter(Boolean).join(', '); }
+  /* ---------- Equipo, preparación y pendientes ---------- */
+  var baristas = [], turnos = [];
+  function turnosDe(r){ return turnos.filter(function(t){ return t.reserva_id === r.id; }); }
+  function bNombre(id){ var b = baristas.filter(function(x){ return x.id === id; })[0]; return b ? b.nombre : '—'; }
+  function necesita(r){ return Number(r.invitados) > 75 ? 2 : 1; }
+  function addDias(f, n){ var d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
+  /* Tareas de cada evento: [clave, texto, días respecto al evento, ¿aplica?, ¿se resuelve sola?] */
+  function tareas(r){
+    var m = menuDe(r), tt = turnosDe(r);
+    return [
+      ['t_anticipo','Cobrar el anticipo y apartar', -14, r.estado === 'solicitud', !!r.anticipo_recibido],
+      ['t_baristas','Asignar ' + necesita(r) + ' barista' + (necesita(r) > 1 ? 's' : ''), -7, true, tt.length >= necesita(r)],
+      ['t_vasos','Pedir los vasos impresos', -7, !!m.vasos, false],
+      ['t_cliente','Confirmar con el cliente: contacto del día, ubicación y entrada', -3, true, !!(r.contacto_dia && (r.mapa || r.lugar))],
+      ['t_final','Cobrar el pago final', -2, true, !!r.pago_final_recibido],
+      ['t_equipo','Avisar a los baristas hora y lugar', -2, tt.length > 0, false],
+      ['t_compras','Comprar leche, hielo y café según la lista', -1, true, false],
+      ['t_calibrar','Limpiar y calibrar máquina y molino', -1, true, false],
+      ['t_empacar','Empacar con la lista y cargar el carrito', 0, true, false],
+      ['t_propinas','Anotar propinas y cerrar el evento', 1, true, r.estado === 'realizada'],
+      ['t_pagar','Pagar a los baristas', 3, tt.length > 0, tt.length > 0 && tt.every(function(t){ return t.pagado; })]
+    ].filter(function(x){ return x[3]; }).map(function(x){
+      return { k: x[0], txt: x[1], due: addDias(r.fecha, x[2]), done: x[4] || !!(r.empaque || {})[x[0]], auto: x[4] };
+    });
+  }
+  function tablaTareas(r){
+    var e = 'empaque' in r;
+    return '<table class="pack">' + tareas(r).map(function(t){
+      var d = diasA(t.due), tarde = !t.done && d < 0;
+      return '<tr class="' + (t.done ? 'on' : '') + '"><td style="width:30px"><input type="checkbox" data-pk="' + esc(t.k) + '"' + (t.done ? ' checked' : '') + (t.auto || !e ? ' disabled' : '') + ' aria-label="' + esc(t.txt) + '"></td><td>' + esc(t.txt) + (t.auto ? '<br><span class="muted" style="font-size:12px">se marca sola</span>' : '') + '</td><td class="q"' + (tarde ? ' style="color:#8a1c1c"' : '') + '>' + esc(new Date(t.due + 'T12:00:00').toLocaleDateString('es-SV',{day:'numeric',month:'short'})) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  function renderPendientes(){
+    var hoy = hoyISO(), lista = [];
+    datos.forEach(function(r){
+      if (['solicitud','apartada','confirmada'].indexOf(r.estado) < 0 && !(r.estado === 'realizada')) return;
+      if (diasA(r.fecha) < -10) return;
+      tareas(r).forEach(function(t){ if (!t.done && diasA(t.due) <= 3 && !(diasA(r.fecha) < 0 && t.due <= r.fecha)) lista.push({ r: r, t: t }); });
+    });
+    lista.sort(function(a, b){ return a.t.due.localeCompare(b.t.due); });
+    $('#pend').innerHTML = lista.length ? '<table class="pack">' + lista.map(function(x){
+      var d = diasA(x.t.due);
+      return '<tr><td style="width:30px">' + (x.t.auto ? '' : '<input type="checkbox" data-tk="' + esc(x.t.k) + '" data-rid="' + esc(x.r.id) + '" aria-label="' + esc(x.t.txt) + '">') + '</td><td>' + esc(x.t.txt) + '<br><span class="muted" style="font-size:12px">' + esc((x.r.nombre || 'Sin nombre') + ' · ' + fechaLarga(x.r.fecha) + ' · ' + x.r.codigo) + '</span></td><td class="q"' + (d < 0 ? ' style="color:#8a1c1c"' : '') + '>' + (d < 0 ? 'atrasada' : d === 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="muted" style="margin:0">Nada pendiente para los próximos 3 días.</p>';
+  }
+  function seccionBaristas(r){
+    var tt = turnosDe(r), libres = baristas.filter(function(b){ return b.activo && !tt.some(function(t){ return t.barista_id === b.id; }); });
+    var k = tt.length || 1, prop = Number(r.propinas || 0);
+    return '<h3>Baristas · ' + tt.length + ' de ' + necesita(r) + '</h3>'
+      + (tt.length ? '<table class="pack">' + tt.map(function(t){
+          var pagoB = t.horas * t.tarifa_hora;
+          return '<tr><td>' + esc(bNombre(t.barista_id)) + '<br><span class="muted" style="font-size:12px">' + esc(t.horas) + ' h × ' + esc(money(t.tarifa_hora)) + ' + propina ' + esc(money(prop / k)) + (t.pagado ? ' · pagado ' + esc(t.pagado) : '') + '</span></td><td class="q">' + esc(money(pagoB + prop / k)) + '</td><td style="width:90px" class="noprint"><button data-act="quitarb" data-tid="' + esc(t.id) + '"' + (t.pagado ? ' disabled' : '') + '>Quitar</button></td></tr>';
+        }).join('') + '</table>' : '<p class="muted" style="margin:0">Sin baristas asignados.</p>')
+      + '<div class="row noprint" style="margin-top:8px">'
+      + (libres.length ? '<select data-nb style="width:auto">' + libres.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.nombre) + '</option>'; }).join('') + '</select><button data-act="asignar">Asignar</button>' : '<span class="muted">' + (baristas.length ? 'Todos los baristas activos ya están asignados.' : 'Agregá baristas en la sección Equipo, abajo.') + '</span>')
+      + '</div><p class="muted" style="font-size:12px;margin:6px 0 0">Horas por barista: 1 de montaje + ' + esc(r.horas) + ' de evento. Las propinas se reparten por partes iguales.</p>'
+      + '<div class="grid2 noprint"><div><label>Propinas del evento</label><input type="number" step="0.01" min="0" data-k="propinas" value="' + esc(r.propinas || 0) + '"></div></div>';
+  }
+  function renderEquipo(){
+    var hoy = hoyISO();
+    var porPagar = baristas.map(function(b){
+      var tt = turnos.filter(function(t){
+        var r = datos.filter(function(x){ return x.id === t.reserva_id; })[0];
+        return t.barista_id === b.id && !t.pagado && r && r.fecha < hoy && r.estado !== 'cancelada';
+      });
+      var total = tt.reduce(function(s, t){
+        var r = datos.filter(function(x){ return x.id === t.reserva_id; })[0], k = turnosDe(r).length || 1;
+        return s + t.horas * t.tarifa_hora + Number(r.propinas || 0) / k;
+      }, 0);
+      return { b: b, tt: tt, total: total };
+    });
+    $('#equipo').innerHTML = (baristas.length ? '<table class="pack">' + porPagar.map(function(x){
+      var b = x.b, hechos = turnos.filter(function(t){ return t.barista_id === b.id; }).length;
+      return '<tr data-bid="' + esc(b.id) + '"><td>' + esc(b.nombre) + (b.activo ? '' : ' <span class="muted">(inactivo)</span>') + '<br><span class="muted" style="font-size:12px">' + esc(b.correo) + (b.telefono ? ' · ' + esc(b.telefono) : '') + ' · ' + hechos + ' turno' + (hechos === 1 ? '' : 's') + '</span></td>'
+        + '<td style="width:110px"><input type="number" step="0.25" min="0" data-tarifa value="' + esc(b.tarifa_hora) + '" aria-label="Tarifa por hora de ' + esc(b.nombre) + '"><span class="muted" style="font-size:11px">por hora</span></td>'
+        + '<td class="q">' + (x.tt.length ? 'Por pagar ' + esc(money(x.total)) + '<br><button type="button" data-pagar style="margin-top:4px">Registrar pago</button>' : '<span class="muted">al día</span>') + '</td>'
+        + '<td style="width:110px"><button type="button" data-activo>' + (b.activo ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+    }).join('') + '</table>' : '<p class="muted" style="margin:0 0 8px">Todavía no hay baristas.</p>')
+      + '<form id="f-bar" class="grid2" style="margin-top:12px"><div><label for="nb-n">Nombre</label><input id="nb-n" required maxlength="80"></div><div><label for="nb-c">Correo (con este entra al portal)</label><input id="nb-c" type="email" required></div><div><label for="nb-t">Teléfono</label><input id="nb-t" inputmode="tel" maxlength="20"></div><div><label for="nb-r">Tarifa por hora ($)</label><input id="nb-r" type="number" step="0.25" min="0" required></div><div class="row" style="margin-top:12px"><button class="solid" type="submit">Agregar barista</button></div></form>'
+      + '<p class="muted" style="font-size:13px;margin:10px 0 0">Cada barista entra a <b>lento.cafe/equipo/</b> con su correo y ve sus eventos, horas, personas atendidas y pagos.</p>';
+  }
+
   function hoja(r){
     var p = empaque(r), ini = (function(t){ t = (t || '00:00').split(':'); return +t[0]*60 + +t[1]; })(r.hora_inicio), fin = ini + Number(r.horas) * 60;
     var viaje = cercano(r) ? 60 : 120;
@@ -275,6 +362,8 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     var waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
     var coms = (r.comentarios || []).slice().reverse();
     return '<div class="hoja">'
+      + ('empaque' in r && r.estado !== 'cotizacion' ? '<h3>Preparación</h3>' + tablaTareas(r) : '')
+      + ('propinas' in r && r.estado !== 'cotizacion' ? seccionBaristas(r) : '')
       + '<h3>Cómo llegar</h3><p style="margin:0 0 8px;font:14px/1.5 var(--doc)">' + esc(r.lugar || 'Sin dirección') + ' · ' + esc(r.departamento || '') + '</p>'
       + '<div class="row noprint"><a class="btnlink" href="' + esc(maps) + '" target="_blank" rel="noopener">Abrir en Google Maps</a><a class="btnlink" href="' + esc(waze) + '" target="_blank" rel="noopener">Abrir en Waze</a></div>'
       + '<h3>Horario del día</h3><div class="sched">'
@@ -353,7 +442,8 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     msg('');
     try {
       datos = await api('/rest/v1/reservas?select=*&order=fecha.asc,hora_inicio.asc') || [];
-      render(); renderFunnel();
+      try { baristas = await api('/rest/v1/baristas?select=*&order=activo.desc,nombre.asc') || []; turnos = await api('/rest/v1/turnos?select=*') || []; } catch(e) { baristas = []; turnos = []; }
+      render(); renderFunnel(); renderPendientes(); renderEquipo();
       var b = await api('/rest/v1/bloqueos?select=*&order=fecha.asc') || [];
       $('#blocks').innerHTML = b.length ? b.map(function(x){
         return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--rule);padding:6px 0"><span>'
@@ -378,6 +468,17 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
       if (!confirm('¿Borrar la cotización ' + r.codigo + ' de ' + (r.nombre || 'sin nombre') + '? No se puede deshacer.')) return;
       btn.disabled = true;
       try { await api(url, { method:'DELETE', headers:{ Prefer:'return=minimal' } }); delete abiertos[id]; msg('Borrada.'); await load(); } catch(e) { msg(e.message); btn.disabled = false; }
+      return;
+    }
+    if (act === 'asignar') {
+      var bid = card.querySelector('[data-nb]').value, b = baristas.filter(function(x){ return x.id === bid; })[0];
+      btn.disabled = true;
+      try { await api('/rest/v1/turnos', { method:'POST', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ reserva_id: id, barista_id: bid, horas: Number(r.horas) + 1, tarifa_hora: b.tarifa_hora }) }); await load(); } catch(e) { msg(e.message); btn.disabled = false; }
+      return;
+    }
+    if (act === 'quitarb') {
+      btn.disabled = true;
+      try { await api('/rest/v1/turnos?id=eq.' + encodeURIComponent(btn.getAttribute('data-tid')), { method:'DELETE', headers:{ Prefer:'return=minimal' } }); await load(); } catch(e) { msg(e.message); btn.disabled = false; }
       return;
     }
     if (act === 'com') {
@@ -407,7 +508,7 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     var cb = ev.target.closest('input[data-pk]'); if (!cb) return;
     var id = cb.closest('article').getAttribute('data-id'), r = datos.filter(function(x){ return x.id === id; })[0];
     var e = Object.assign({}, r.empaque || {}); if (cb.checked) e[cb.getAttribute('data-pk')] = true; else delete e[cb.getAttribute('data-pk')];
-    r.empaque = e; cb.closest('tr').classList.toggle('on', cb.checked);
+    r.empaque = e; cb.closest('tr').classList.toggle('on', cb.checked); renderPendientes();
     try { await api('/rest/v1/reservas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ empaque: e }) }); } catch(err) { msg(err.message); }
   });
   $('#list').addEventListener('toggle', function(ev){
@@ -415,6 +516,40 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     var id = d.closest('article').getAttribute('data-id'); if (d.open) abiertos[id] = 1; else delete abiertos[id];
   }, true);
   $('#orden').addEventListener('change', render);
+
+
+  $('#pend').addEventListener('change', async function(ev){
+    var cb = ev.target.closest('input[data-tk]'); if (!cb) return;
+    var r = datos.filter(function(x){ return x.id === cb.getAttribute('data-rid'); })[0];
+    var e = Object.assign({}, r.empaque || {}); e[cb.getAttribute('data-tk')] = true;
+    cb.disabled = true;
+    try { await api('/rest/v1/reservas?id=eq.' + encodeURIComponent(r.id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ empaque: e }) }); r.empaque = e; renderPendientes(); render(); } catch(err) { msg(err.message); cb.disabled = false; }
+  });
+  $('#equipo').addEventListener('submit', async function(ev){
+    if (ev.target.id !== 'f-bar') return; ev.preventDefault();
+    var body = { nombre: $('#nb-n').value.trim(), correo: $('#nb-c').value.trim().toLowerCase(), telefono: $('#nb-t').value.trim() || null, tarifa_hora: Number($('#nb-r').value) || 0 };
+    try { await api('/rest/v1/baristas', { method:'POST', headers:{ Prefer:'return=minimal' }, body: JSON.stringify(body) }); msg('Barista agregado.'); await load(); }
+    catch(e) { msg(/duplicate|unique/i.test(e.message) ? 'Ya hay un barista con ese correo.' : e.message); }
+  });
+  $('#equipo').addEventListener('change', async function(ev){
+    var inp = ev.target.closest('input[data-tarifa]'); if (!inp) return;
+    var id = inp.closest('tr').getAttribute('data-bid');
+    try { await api('/rest/v1/baristas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ tarifa_hora: Number(inp.value) || 0 }) }); msg('Tarifa guardada. Aplica a los turnos que asignés de aquí en adelante.'); await load(); } catch(e) { msg(e.message); }
+  });
+  $('#equipo').addEventListener('click', async function(ev){
+    var b = ev.target.closest('button[data-pagar],button[data-activo]'); if (!b) return;
+    var id = b.closest('tr').getAttribute('data-bid'), bar = baristas.filter(function(x){ return x.id === id; })[0];
+    if (b.hasAttribute('data-activo')) {
+      try { await api('/rest/v1/baristas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ activo: !bar.activo }) }); await load(); } catch(e) { msg(e.message); }
+    }
+    if (b.hasAttribute('data-pagar')) {
+      var hoy = hoyISO();
+      var ids = turnos.filter(function(t){ var r = datos.filter(function(x){ return x.id === t.reserva_id; })[0]; return t.barista_id === id && !t.pagado && r && r.fecha < hoy && r.estado !== 'cancelada'; }).map(function(t){ return t.id; });
+      var ref = prompt('Pago a ' + bar.nombre + ' por ' + ids.length + ' evento' + (ids.length === 1 ? '' : 's') + '. Referencia de la transferencia (opcional):', '');
+      if (ref === null) return;
+      try { await api('/rest/v1/turnos?id=in.(' + ids.map(encodeURIComponent).join(',') + ')', { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ pagado: hoy, pago_ref: ref || null }) }); msg('Pago registrado.'); await load(); } catch(e) { msg(e.message); }
+    }
+  });
 
   $('#blocks').addEventListener('click', async function(ev){
     var b = ev.target.closest('button[data-del]'); if (!b) return;
