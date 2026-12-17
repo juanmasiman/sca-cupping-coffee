@@ -865,6 +865,33 @@ body.incot .bk-top{top:0}
   .tk{padding:5px 8px 4px}
   .tk b{font-size:20px}
 }
+
+/* Ronda 7: menú sin precios, portada con sábados, datos obligatorios */
+.pk .pkinc{margin:14px 0 0;font:700 14px/1.3 var(--doc);letter-spacing:.02em}
+.pk .icons{gap:12px 12px;margin-top:14px;flex-wrap:nowrap}
+.pk .icons li{max-width:84px;font-size:12.5px}
+.pk .icons img,.pk .icons svg{width:64px;height:64px}
+.pk .pkx{margin-top:14px}
+.pk .pkx{font-size:15px;color:var(--ink)}
+.pk article .btn{margin-top:auto}
+@media (max-width:900px){.pk .icons img,.pk .icons svg{width:56px;height:56px}.pk .icons li{max-width:84px;font-size:12px}.pk .pkx{font-size:14px}.pk .pkinc{grid-column:1/-1}}
+.qd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qd button{display:grid;justify-items:center;gap:2px;padding:8px 4px 10px;min-height:64px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:2px;box-shadow:0 3px 0 0 var(--ink);cursor:pointer;transition:transform 80ms,box-shadow 80ms}
+.qd button:hover{background:var(--ink);color:var(--paper)}
+.qd button:active{transform:translateY(3px);box-shadow:none}
+.qd small{font:700 11px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase}
+.qd b{font:800 28px/1 var(--disp);font-stretch:75%}
+.qd-o{margin-top:6px}
+.gate{margin:18px 0 22px;padding:18px;border:2px solid var(--ink);background:var(--paper);border-radius:2px;display:grid;gap:12px}
+.gate-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gate input{display:block;width:100%;min-height:50px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink);font:400 17px/1 var(--doc)}
+.gate .btn{justify-self:start}
+.gate .btn[hidden]{display:none}
+.gate-err{margin:0;font:700 14px/1.3 var(--doc)}
+.gate-err:empty{display:none}
+.gate-n{margin:0;font:400 13px/1.4 var(--doc);color:var(--string)}
+@media (max-width:700px){.gate-f{grid-template-columns:minmax(0,1fr)}.gate .btn{justify-self:stretch}}
+.rc[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -885,9 +912,9 @@ body.incot .bk-top{top:0}
   <div class="pt-copy">
     <p class="lbl">LENTO! · Carrito de café para eventos</p>
     <h1 id="h-hero" class="wide">Café de especialidad, en tu evento.</h1>
-    <p class="lede">Llevamos el carrito, una La Marzocco Linea Mini R y los baristas. Tus invitados piden lo que quieran del menú, cuantas veces quieran, mientras dure el servicio.</p>
+    <p class="lede">Llevamos el carrito, una La Marzocco Linea Mini R y baristas de café de especialidad. Tus invitados piden lo que quieran del menú, cuantas veces quieran, mientras dure el servicio.</p>
     <form class="hq boleto" id="hq" novalidate>
-      <div class="stub"><label class="lbl" for="hqd">¿Cuándo es tu evento?</label><input type="date" id="hqd" aria-describedby="hqe"><span class="hq-err" id="hqe" role="alert"></span></div>
+      <div class="stub"><span class="lbl" id="hqL">¿Cuándo es tu evento?</span><div class="qd" id="hqC" role="group" aria-labelledby="hqL"></div><label class="lbl qd-o" for="hqd">O elegí otra fecha</label><input type="date" id="hqd" aria-describedby="hqe"><span class="hq-err" id="hqe" role="alert"></span></div>
       <div class="go"><button class="btn solid" type="submit">Ver precio</button></div>
     </form>
     <a class="more" href="#bebidas">O mirá primero el menú</a>
@@ -902,7 +929,7 @@ body.incot .bk-top{top:0}
         <dt>Molino</dt><dd>Anfim Luna</dd>
         <dt>Café</dt><dd>calibrado en cada evento</dd>
         <dt>Baristas</dt><dd>1 o 2, según tus invitados</dd>
-        <dt>Leches</dt><dd>entera y deslactosada; vegetal (almendra o avena) aparte</dd>
+        <dt>Leches</dt><dd>entera y deslactosada</dd><dt>Leche vegetal</dt><dd>almendra, avena u otra, con costo extra</dd>
         <dt>Zona</dt><dd>San Salvador y La Libertad; otros departamentos, con transporte aparte</dd>
       </dl>
     </div>
@@ -1052,7 +1079,7 @@ body.incot .bk-top{top:0}
       </article>
     </div>
     <div class="milks">
-      <b>Leches:</b><span>entera y deslactosada, incluidas</span><span>vegetal (almendra, avena o las dos), con costo adicional</span>
+      <b>Leches:</b><span>entera y deslactosada, incluidas</span><span>vegetal: almendra, avena u otra que elijás, con costo adicional</span>
       <a class="btn solid" style="margin-left:auto" href="#cotizar">Cotizá en 1 minuto</a>
     </div>
   </div>
@@ -1062,39 +1089,32 @@ body.incot .bk-top{top:0}
 <section id="paquetes" class="band" aria-labelledby="h-pk">
   <div class="wrap">
     <div class="pkhead">
-      <div><p class="lbl">Paquetes</p><h2 id="h-pk" style="margin-top:10px">Tres menús para elegir.</h2></div>
-      <p class="pkintro">Todos traen carrito, baristas, café, leche entera y deslactosada y vasos. En San Salvador y La Libertad el traslado va incluido. Para otros departamentos cobramos $1 por km.</p>
-    </div>
-    <div class="pkg" role="group" aria-labelledby="pkgL">
-      <span class="pkgl" id="pkgL">¿Para cuántas personas?</span>
-      <div class="pkgs" id="pkG"><button type="button" data-g="25" data-h="2" aria-pressed="false">25</button><button type="button" data-g="50" data-h="2" class="on" aria-pressed="true">50</button><button type="button" data-g="75" data-h="2" aria-pressed="false">75</button><button type="button" data-g="100" data-h="3" aria-pressed="false">100</button></div>
-      <span class="pkgsel" id="pkSel">50 personas · 2 h</span>
+      <div><p class="lbl">Paquetes</p><h2 id="h-pk" style="margin-top:10px">Elegí el menú.</h2></div>
+      <p class="pkintro">Todos traen carrito, baristas, café, leche entera y deslactosada, hielo y vasos.</p>
     </div>
     <div class="pk">
       <article>
         <h3>LENTO!</h3>
-        <p class="price" data-pkp="clasico">—<small>con IVA</small></p>
-        <ul class="icons" aria-label="Bebidas incluidas"><li><img src="/img/bebidas/espresso.webp" alt="" width="48" height="48" loading="lazy"><span>Espresso</span></li><li><img src="/img/bebidas/americano.webp" alt="" width="48" height="48" loading="lazy"><span>Americano</span></li><li><img src="/img/bebidas/latte.webp" alt="" width="48" height="48" loading="lazy"><span>Latte</span></li><li><img src="/img/bebidas/cappuccino.webp" alt="" width="48" height="48" loading="lazy"><span>Cappuccino</span></li></ul>
-        <p class="pkx">Calientes o con hielo</p>
+        <ul class="icons" aria-label="Bebidas"><li><img src="/img/bebidas/espresso.webp" alt="" width="72" height="72" loading="lazy"><span>Espresso</span></li><li><img src="/img/bebidas/americano.webp" alt="" width="72" height="72" loading="lazy"><span>Americano</span></li><li><img src="/img/bebidas/latte.webp" alt="" width="72" height="72" loading="lazy"><span>Latte</span></li><li><img src="/img/bebidas/cappuccino.webp" alt="" width="72" height="72" loading="lazy"><span>Cappuccino</span></li></ul>
+        <p class="pkx">Espresso, americano, latte y cappuccino. Calientes o con hielo.</p>
         <a class="btn" href="#cotizar" data-pk="clasico">Cotizar LENTO!</a>
       </article>
       <article class="mid">
         <span class="badge">Recomendado</span>
         <h3>MÁS LENTO!</h3>
-        <p class="price" data-pkp="especial">—<small>con IVA</small></p>
-        <ul class="icons" aria-label="Bebidas incluidas"><li class="all"><b>Todo LENTO!</b></li><li><img src="/img/bebidas/matcha.webp" alt="" width="48" height="48" loading="lazy"><span>Matcha</span></li><li><img src="/img/bebidas/personalizada.webp" alt="" width="48" height="48" loading="lazy"><span>Personalizada</span></li></ul>
-        <p class="pkx">Más matcha y una bebida personalizada</p>
+        <p class="pkinc">Todo lo del LENTO!, más:</p>
+        <ul class="icons" aria-label="Se suma"><li><img src="/img/bebidas/matcha.webp" alt="" width="72" height="72" loading="lazy"><span>Matcha</span></li><li><img src="/img/bebidas/personalizada.webp" alt="" width="72" height="72" loading="lazy"><span>Bebida personalizada</span></li></ul>
+        <p class="pkx">Matcha frío con cold foam, y una bebida personalizada: tiramisú, pistacho o caramelo salado, por ejemplo.</p>
         <a class="btn" href="#cotizar" data-pk="especial">Cotizar MÁS LENTO!</a>
       </article>
       <article>
         <h3>LENTÍSIMO!</h3>
-        <p class="price" data-pkp="firma">—<small>con IVA</small></p>
-        <ul class="icons" aria-label="Incluye"><li class="all"><b>Todo MÁS LENTO!</b></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8h14l-2 6c6 3 9 9 9 16 0 6-3 10-6 12H16c-3-2-6-6-6-12 0-7 3-13 9-16z" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><path d="M12 30h24c0 5-2 9-5 11H17c-3-2-5-6-5-11z" fill="#7A6A58"/><path d="M17 8h14" stroke="#1C1A16" stroke-width="2"/></svg><span>Filtrado</span></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10h24l-3 32H15z" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><rect x="17" y="20" width="14" height="10" fill="none" stroke="#1C1A16" stroke-width="2" transform="rotate(-6 24 25)"/></svg><span>Vasos con tu logo</span></li></ul>
-        <p class="pkx">Café filtrado ilimitado y vasos impresos</p>
+        <p class="pkinc">Todo lo del MÁS LENTO!, más:</p>
+        <ul class="icons" aria-label="Se suma"><li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="12" width="22" height="31" rx="3" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><path d="M16 12V8h16v4" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><rect x="20" y="4" width="8" height="4" fill="#1C1A16"/><path d="M35 18h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" fill="none" stroke="#1C1A16" stroke-width="2"/><rect x="16" y="26" width="16" height="14" fill="#7A6A58"/></svg><span>Filtrado en termo</span></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 8h26l-3 35H14z" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><path d="M24 17.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#1C1A16"/></svg><span>Vaso con tu logo</span></li></ul>
+        <p class="pkx">Café filtrado en termos, para los que no quieren hacer fila. Y vasos impresos con tu logo o monograma.</p>
         <a class="btn" href="#cotizar" data-pk="firma">Cotizar LENTÍSIMO!</a>
       </article>
     </div>
-    <p class="pknote" id="pkNote"></p>
   </div>
 </section>
 
@@ -1104,7 +1124,7 @@ body.incot .bk-top{top:0}
     <p class="lbl">Cómo funciona</p>
     <h2 id="h-como" style="margin-top:12px">De la cotización al evento.</h2>
     <ol id="steps">
-      <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí la fecha, las horas y cuántas personas van. Después contanos qué querés que sirvamos y ves el total con IVA.</p><span class="lbl">Al instante</span></li>
+      <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí la fecha, las horas y cuántas personas van. Después contanos qué querés que sirvamos y ves el total.</p><span class="lbl">Al instante</span></li>
       <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Mandanos la cotización por WhatsApp, o escribinos si tenés preguntas. Te confirmamos la fecha y te pasamos los datos para el anticipo.</p><div class="paths"><a href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20tengo%20unas%20preguntas%20sobre%20el%20carrito." target="_blank" rel="noopener">Preguntar por WhatsApp</a><a href="#cotizar">Cotizar</a></div></li>
       <li class="rv"><span class="num">3</span><h3>Llegamos</h3><p>Llegamos una hora antes para montar y servimos las horas que reservaste.</p></li>
       <li class="rv"><span class="num">4</span><h3>Disfrutá el café</h3><p>Vos y tus invitados piden lo que quieran del menú.</p><span class="lbl">Café, sin prisa</span></li>
@@ -1119,7 +1139,7 @@ body.incot .bk-top{top:0}
   <div class="wrap">
     <div class="intro">
       <div><p class="lbl" style="color:var(--sd)">Reservá tu fecha</p><h2 id="h-cot" style="margin-top:12px">Mirá tu fecha y tu precio.</h2></div>
-      <p>Elegí el día, la hora y cuántas personas van. El total con IVA aparece al final. Tu WhatsApp lo pedimos solo para apartar la fecha.</p>
+      <p>Elegí el día, la hora y cuántas personas van. Al final te pedimos tu nombre, WhatsApp y correo para mandarte la cotización.</p>
     </div>
 
     <p class="vh" id="sr" aria-live="polite"></p>
@@ -1141,7 +1161,7 @@ body.incot .bk-top{top:0}
           <div class="legend"><span><i style="background:var(--ink)"></i>Tu fecha</span><span><i class="lg-fer"></i>Feriado</span><span id="lgOc" hidden><i class="lg-oc"></i>Ocupado</span></div>
         </div>
         <div class="picked" id="picked"><b>Ninguna todavía</b><span>Tocá un día en el calendario.</span></div>
-        <p class="calnote">Confirmamos la fecha por WhatsApp.</p>
+        
       </div>
 
       <!-- 2. HORARIO -->
@@ -1206,8 +1226,9 @@ body.incot .bk-top{top:0}
           <p class="fl" style="margin-top:26px" id="exL">Extras</p>
           <div class="ex-list" id="exl" role="group" aria-labelledby="exL"></div>
           <p class="fl" style="margin-top:30px" id="vegL">Leche vegetal <span class="opt">(opcional, costo adicional)</span></p>
-          <p class="sub" style="margin-top:4px">La entera y la deslactosada van incluidas. Podés sumar una vegetal o las dos.</p>
+          <p class="sub" style="margin-top:4px">La entera y la deslactosada van incluidas. Podés sumar una o varias vegetales.</p>
           <div class="chips" id="vegC" role="group" aria-labelledby="vegL"></div>
+          <div class="loc" id="otvW" hidden><label class="fl" for="otvN">¿Cuál leche vegetal?</label><input type="text" id="otvN" maxlength="40" placeholder="coco, soya, macadamia…" autocomplete="off"></div>
         </div>
       </div>
 
@@ -1215,7 +1236,18 @@ body.incot .bk-top{top:0}
       <div class="bk-pane" data-step="resumen" hidden>
         <h3>Revisá y mandá</h3>
         <p class="sub" id="rSub">Revisá tu cotización y mandala por WhatsApp. Te confirmamos la fecha y, con el anticipo, queda apartada.</p>
-        <div class="rc">
+        <form class="gate" id="gate" novalidate>
+          <p class="fl">Tus datos</p>
+          <div class="gate-f">
+            <div><label class="fl" for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="name" maxlength="120" required></div>
+            <div><label class="fl" for="tel">WhatsApp</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" required></div>
+            <div><label class="fl" for="correo">Correo</label><input type="email" id="correo" autocomplete="email" maxlength="160" required></div>
+          </div>
+          <p class="gate-err" id="gateE" role="alert"></p>
+          <button class="btn solid" type="submit" id="gateB">Ver mi cotización</button>
+          <p class="gate-n">Usamos tus datos solo para darle seguimiento a esta cotización.</p>
+        </form>
+        <div class="rc" id="rcW" hidden>
           <div class="paper">
             <div class="qn"><span id="qnum"></span><span id="qval"></span></div>
             <div class="std" id="std">
@@ -1237,11 +1269,6 @@ body.incot .bk-top{top:0}
             </div>
             <p class="inc" id="req"></p>
             <div class="pay" id="pay"></div>
-            <label class="fl" for="nombre" style="margin-top:18px">Tu nombre (opcional)</label>
-            <input type="text" id="nombre" autocomplete="name" placeholder="Para saludarte" maxlength="120">
-            <label class="fl" for="tel">Tu WhatsApp</label>
-            <input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" aria-describedby="telH">
-            <p class="inc" id="telH">Con este número te confirmamos la fecha.</p>
             <div class="acts">
               <a class="btn solid" id="waBtn" href="https://wa.me/50372107773" target="_blank" rel="noopener">Mandar cotización por WhatsApp</a>
               <a class="btn" id="mailBtn" href="mailto:hola@lento.cafe">Enviar por correo</a>
@@ -1337,7 +1364,7 @@ body.incot .bk-top{top:0}
       <details><summary>¿Y si tengo que cambiar la fecha o cancelar?</summary><div class="a"><p>Cambiar la fecha no tiene costo si nos avisás con más de 2 semanas y la nueva fecha está libre. Si cancelás con ese mismo aviso, te devolvemos el anticipo.</p></div></details>
       <details><summary>¿Cuántas bebidas toma cada invitado?</summary><div class="a"><p>Las que quiera del menú, durante las horas que reservaste. Cada barista sirve unos 50 cafés por hora.</p><p>Hasta 75 personas: 1 barista, 2 horas. Más de 75: 2 baristas, 3 horas o más. Para más de 200 personas armamos una cotización especial por WhatsApp.</p></div></details>
       <details><summary>¿Qué es un evento de venta?</summary><div class="a"><p>Tus invitados pagan sus bebidas en el carrito. Vos garantizás un mínimo de ventas y apartás la fecha con un anticipo; los dos montos salen en tu cotización. Si las ventas no llegan al mínimo, pagás la diferencia al final del evento. El menú con precios te lo mandamos al confirmar.</p></div></details>
-      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: la leche deslactosada va incluida. Leche vegetal (almendra, avena o las dos) con costo adicional. Para veganos, cualquier bebida con leche vegetal.</p></div></details>
+      <details><summary>¿Hay opciones sin lactosa o veganas?</summary><div class="a"><p>Sin lactosa, sí: la leche deslactosada va incluida. Leche vegetal (almendra, avena u otra que elijás) con costo adicional. Para veganos, cualquier bebida con leche vegetal.</p></div></details>
     </div>
   </div>
 </section>
@@ -1513,10 +1540,11 @@ const fits=(v,s,h)=>!!v&&dayState(v)==='abierto'&&s>=FIRST&&s+h<=LAST&&slotFree(
 const fitStart=(h,pref)=>Math.min(LAST-h,Math.max(FIRST,Math.round(pref*2)/2));
 
 /* ---------- ESTADO ---------- */
-const S0={date:null,h:2,hAuto:false,start:16,g:50,gSet:false,tipo:null,muni:null,otro:'',dir:'',alm:false,ave:false,pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false,cb:0};
+const S0={date:null,h:2,hAuto:false,start:16,g:50,gSet:false,tipo:null,muni:null,otro:'',dir:'',alm:false,ave:false,otv:false,otvN:'',pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false,cb:0};
 const S={...S0};
-const VEGS=[['alm','Almendra'],['ave','Avena']];
-const vegN=()=>{const v=VEGS.filter(x=>S[x[0]]).map(x=>x[1].toLowerCase());return v.length?v.join(' y '):'ninguna';};
+const VEGS=[['alm','Almendra'],['ave','Avena'],['otv','Otra']];
+const otvName=()=>(S.otvN||'').trim()||'otra vegetal';
+const vegN=()=>{const v=VEGS.filter(x=>S[x[0]]).map(x=>x[0]==='otv'?otvName():x[1].toLowerCase());return v.length?v.join(' y '):'ninguna';};
 const hasPk=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(P.pk,k);
 const far=()=>S.muni==='otro';
 const farN=()=>S.otro.trim()||'tu departamento';
@@ -1529,7 +1557,7 @@ const tipoName=()=>(TIPOS.find(t=>t[0]===S.tipo)||[0,'por definir'])[1];
 let auto3=null;
 let step=0,savedStep=0;
 let cur=new Date(firstM);
-try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,GMAX,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=fitStart(S.h,num(sv.start,FIRST,LAST-2,S.start));S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','gSet','hAuto'].forEach(k=>{S[k]=sv[k]===true;});S.cb=Math.round(num(sv.cb,0,CBMAX,0));['otro','dir'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40).replace(/[<>]/g,''):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date)&&ymd(parseD(sv.date))===sv.date)?sv.date:null;if(S.date&&dayState(S.date)!=='abierto')S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}
+try{const sv=JSON.parse(localStorage.getItem('lento-cot2')||'null');if(sv&&typeof sv==='object'){const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;};S.g=Math.round(num(sv.g,10,GMAX,S.g));S.h=DURS.includes(+sv.h)?+sv.h:S.h;S.start=fitStart(S.h,num(sv.start,FIRST,LAST-2,S.start));S.temp=Math.round(num(sv.temp,0,3,0));['matcha','filtrado','vasos','alm','ave','otv','gSet','hAuto'].forEach(k=>{S[k]=sv[k]===true;});S.cb=Math.round(num(sv.cb,0,CBMAX,0));['otro','dir','otvN'].forEach(k=>{S[k]=typeof sv[k]==='string'?sv[k].slice(0,k==='dir'?200:40).replace(/[<>]/g,''):'';});if(TIPOS.some(t=>t[0]===sv.tipo))S.tipo=sv.tipo;if(['ss','ll','otro'].includes(sv.muni))S.muni=sv.muni;if(hasPk(sv.pk))S.pk=sv.pk;S.date=(typeof sv.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sv.date)&&ymd(parseD(sv.date))===sv.date)?sv.date:null;if(S.date&&dayState(S.date)!=='abierto')S.date=null;if(S.date){const d=parseD(S.date);cur=new Date(d.getFullYear(),d.getMonth(),1);}}
   savedStep=Math.round(Number(localStorage.getItem('lento-step'))||0);}catch(e){}
 const save=()=>{try{localStorage.setItem('lento-cot2',JSON.stringify(S));localStorage.setItem('lento-step',String(step));}catch(e){}};
 const stepList=()=>STEPS;
@@ -1548,10 +1576,11 @@ function calc(s){
   const hasM=pk.inc.includes('matcha'),hasF=pk.inc.includes('filtrado'),hasV=pk.inc.includes('vasos');
   if(s.matcha&&!hasM) lines.push(['Matcha',P.matcha*g]);
   if(s.temp>0) lines.push([`${s.temp} bebida${s.temp>1?'s personalizadas':' personalizada'} extra`,P.temp*g*s.temp]);
-  if(s.filtrado&&!hasF) lines.push(['Café filtrado ilimitado',P.filtrado*g]);
+  if(s.filtrado&&!hasF) lines.push(['Café filtrado en termos',P.filtrado*g]);
   if(s.vasos&&!hasV) lines.push([`Vasos impresos con tu logo o monograma (${g})`,P.vasos*g]);
   if(s.alm) lines.push([`Leche de almendra (${g} personas)`,P.veg*g]);
   if(s.ave) lines.push([`Leche de avena (${g} personas)`,P.veg*g]);
+  if(s.otv) lines.push([`Leche de ${(s.otvN||'').trim()||'otra vegetal'} (${g} personas)`,P.veg*g]);
   if(s.cb>0) lines.push([`Cold brew en botella (${s.cb} botella${s.cb>1?'s':''})`,P.cb*s.cb]);
   if(!farS) lines.push([`Traslado y montaje en ${s.muni==='ll'?'La Libertad':'San Salvador'}`,P.ssFee]);
   const sub=lines.reduce((a,l)=>a+l[1],0);
@@ -1561,9 +1590,6 @@ if(location.protocol==='file:')[[75,2,'clasico',83620],[50,2,'clasico',72320],[1
   const r=calc({g,h,pk,matcha:false,temp:0,filtrado:false,vasos:false,cb:0});
   console[r.tot===exp?'log':'error']('LENTO! check',g,'inv',h,'h',pk,money(r.tot),r.tot===exp?'OK':'esperado '+money(exp));
 });
-function pkPrices(g,h){document.querySelectorAll('[data-pkp]').forEach(el=>{const r=calc({g,h,pk:el.dataset.pkp,matcha:false,temp:0,filtrado:false,vasos:false,cb:0});el.innerHTML=`${money(r.tot)}<small>con IVA</small>`;});$('pkSel').textContent=`${g} personas · ${h} h`;$('pkNote').textContent=`Precios con IVA para ${g} personas y ${h} horas de servicio en San Salvador o La Libertad. Hasta 75 personas: 1 barista, 2 horas. Más de 75: 2 baristas, 3 horas o más. ¿Otro número de personas u horas? Usá el cotizador.`;}
-pkPrices(50,2);
-$('pkG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pkG').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});pkPrices(+b.dataset.g,+b.dataset.h);});
 const special=()=>S.g>MAXQ?`Para más de ${MAXQ} personas cotizamos por WhatsApp, porque cambian los baristas y las horas que necesitás. Mandanos lo que llenaste y te respondemos.`:'';
 
 /* ---------- 1. CALENDARIO ---------- */
@@ -1651,7 +1677,7 @@ function renderGuests(){
   document.querySelectorAll('input[name=tipo]').forEach(i=>i.checked=i.value===S.tipo);
   $('muniS').value=S.muni||'';$('otroW').hidden=S.muni!=='otro';if(document.activeElement!==$('otroN'))$('otroN').value=S.otro;if(document.activeElement!==$('dir'))$('dir').value=S.dir;
   $('locN').textContent=!S.muni?'':S.muni==='otro'?'Fuera de San Salvador y La Libertad el transporte va aparte, a $1 por km. Te confirmamos el monto con la ubicación.':`El traslado y montaje en ${muniN()} ya va incluido en tu total.`;
-  document.querySelectorAll('input[name=veg]').forEach(i=>{i.checked=!!S[i.value];$('vp-'+i.value).textContent=' +'+money(Math.round(P.veg*S.g*(1+P.iva)));});
+  $('otvW').hidden=!S.otv;if(document.activeElement!==$('otvN'))$('otvN').value=S.otvN||'';document.querySelectorAll('input[name=veg]').forEach(i=>{i.checked=!!S[i.value];$('vp-'+i.value).textContent=' +'+money(Math.round(P.veg*S.g*(1+P.iva)));});
   const size=sp?null:(SIZES.find(z=>S.g<=z[1])||SIZES[SIZES.length-1]);
   $('sizes').querySelectorAll('button').forEach(b=>{const on=!!size&&+b.dataset.g===size[1];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   const bar=S.g>=P.second?2:1;
@@ -1679,7 +1705,8 @@ $('tipoC').addEventListener('change',e=>{S.tipo=e.target.value;if(S.tipo!=='vent
 $('muniS').addEventListener('change',e=>{S.muni=e.target.value||null;update();});
 $('otroN').addEventListener('input',e=>{S.otro=e.target.value.slice(0,40);update();});
 $('dir').addEventListener('input',e=>{S.dir=e.target.value.slice(0,200);update();});
-$('vegC').addEventListener('change',e=>{S[e.target.value]=e.target.checked;update();});
+$('vegC').addEventListener('change',e=>{S[e.target.value]=e.target.checked;update();if(e.target.value==='otv'&&e.target.checked)$('otvN').focus();});
+$('otvN').addEventListener('input',e=>{S.otvN=e.target.value.slice(0,40).replace(/[<>]/g,'');save();renderSummary(quote());});
 $('to3').addEventListener('click',()=>{if(!auto3)return;const p=auto3.prev;auto3=null;S.hAuto=false;S.g=Math.min(p.g,P.cap2);S.h=p.h;S.start=p.start;update();$('gOut').focus();});
 
 /* ---------- 4. MENÚ ---------- */
@@ -1688,7 +1715,7 @@ $('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio"
 $('exl').innerHTML=`
 <label class="exr" id="x-matcha"><input type="checkbox" id="c-matcha"><span class="nm">Matcha<small>frío, con leche y cold foam</small></span><span class="pr"></span></label>
 <div class="exr" id="x-temp"><span class="stp"><button type="button" id="t-minus" aria-label="Quitar una bebida personalizada">−</button><output id="t-n">0</output><button type="button" id="t-plus" aria-label="Agregar una bebida personalizada">+</button></span><span class="nm">Bebida personalizada<small id="t-note">un tipo de bebida más en el menú, para todos tus invitados: tiramisú, pistacho, caramelo salado</small></span><span class="pr"></span></div>
-<label class="exr" id="x-filtrado"><input type="checkbox" id="c-filtrado"><span class="nm">Café filtrado ilimitado<small>en termos, sin hacer fila</small></span><span class="pr"></span></label>
+<label class="exr" id="x-filtrado"><input type="checkbox" id="c-filtrado"><span class="nm">Café filtrado<small>en termos, para los que no quieren hacer fila</small></span><span class="pr"></span></label>
 <div class="exr" id="x-cb"><span class="stp"><button type="button" id="cb-minus" aria-label="Cinco botellas menos">−</button><output id="cb-n">0</output><button type="button" id="cb-plus" aria-label="Cinco botellas más">+</button></span><span class="nm">Cold brew en botella<small>café infusionado en frío · 250 ml · elegí cuántas botellas, o <button type="button" class="lnk" id="cb-all">una por invitado</button></small></span><span class="pr"></span></div>
 <label class="exr" id="x-vasos"><input type="checkbox" id="c-vasos"><span class="nm">Vasos impresos con tu logo o monograma<small>uno por persona · disponibles si tu evento es en más de 5 días</small></span><span class="pr"></span></label>`;
 function renderMenu(){
@@ -1741,7 +1768,7 @@ function quote(){
   const q={sum,why,tot:0,ticket:''};
   const req=`Requisitos del lugar: ${POWER}`;
   const trans=far()?`No incluye: transporte a ${farN()}, a $1 por km (me confirman el monto con la ubicación)`:`Traslado y montaje en ${muniN()}: incluido en el total`;
-  const ext=[];if(E.matcha&&!pk.inc.includes('matcha'))ext.push('matcha');if(E.temp)ext.push(`${E.temp} bebida${E.temp>1?'s personalizadas':' personalizada'} extra`);if(E.filtrado&&!pk.inc.includes('filtrado'))ext.push('café filtrado');if(E.vasos&&!pk.inc.includes('vasos'))ext.push('vasos impresos');if(E.alm)ext.push('leche de almendra');if(E.ave)ext.push('leche de avena');if(E.cb)ext.push(`${E.cb} cold brew en botella`);
+  const ext=[];if(E.matcha&&!pk.inc.includes('matcha'))ext.push('matcha');if(E.temp)ext.push(`${E.temp} bebida${E.temp>1?'s personalizadas':' personalizada'} extra`);if(E.filtrado&&!pk.inc.includes('filtrado'))ext.push('café filtrado');if(E.vasos&&!pk.inc.includes('vasos'))ext.push('vasos impresos');if(E.alm)ext.push('leche de almendra');if(E.ave)ext.push('leche de avena');if(E.otv)ext.push('leche de '+otvName());if(E.cb)ext.push(`${E.cb} cold brew en botella`);
   if(why){
     if(venta)sum.push('Modalidad: evento de venta');
     else sum.push(`Paquete que me interesa: ${pk.n}`,`Extras: ${ext.length?ext.join(', '):'ninguno'}`);
@@ -1787,16 +1814,16 @@ function renderSummary(q){
     if(inc.includes('matcha'))base.push('matcha');else if(E.matcha)add.push('matcha');
     if(inc.includes('temp1'))base.push('1 bebida personalizada');
     if(E.temp)add.push(`${E.temp} bebida${E.temp>1?'s personalizadas':' personalizada'} más`);
-    if(inc.includes('filtrado'))base.push('café filtrado ilimitado');else if(E.filtrado)add.push('café filtrado ilimitado');
+    if(inc.includes('filtrado'))base.push('café filtrado en termos');else if(E.filtrado)add.push('café filtrado en termos');
     if(inc.includes('vasos'))base.push(`${S.g} vasos impresos con tu logo o monograma`);else if(E.vasos)add.push(`${S.g} vasos impresos con tu logo o monograma`);
-    if(E.alm||E.ave)add.push(`leche de ${vegN()}`);
+    if(E.alm||E.ave||E.otv)add.push(`leche de ${vegN()}`);
     if(E.cb)add.push(`${E.cb} cold brew en botella`);
     $('inc').textContent=`Incluye: ${base.join(', ')}${add.length?'; además: '+add.join(', '):''}.`;
     $('pay').innerHTML=`<b>Anticipo para apartar: ${money(q.dep)}</b>${q.half?' (50% del total por ser más de 100 personas)':''}. ${depNote()}<br><b>Pago final: ${money(r.tot-q.dep)}${far()?' + transporte':''}</b>, 48 horas antes del evento.${swap}`;
   }
-  const nm=$('nombre').value.trim();
-  const tl=$('tel').value.trim();
-  const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[])].join('\n');
+  const nm=CT.n.trim();
+  const tl=CT.t.trim(),ml=CT.e.trim();
+  const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[]),...(ml?[`Correo: ${ml}`]:[])].join('\n');
   $('waBtn').href=WA+encodeURIComponent(text);$('spWa').href=$('waBtn').href;
   $('waBtn').textContent=q.why?'Pedir cotización por WhatsApp':'Mandar cotización por WhatsApp';$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
   $('holdS').textContent=q.why?'Mandanos lo que llenaste por WhatsApp. Te respondemos con la cotización y te confirmamos la fecha.':'Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
@@ -1807,24 +1834,49 @@ function renderSummary(q){
   if(key!==lastKey&&!reduce&&!$('bk').querySelector('[data-step=resumen]').hidden){const s=$('seal');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');}
   lastKey=key;
 }
-$('nombre').addEventListener('input',()=>renderSummary(quote()));
-$('tel').addEventListener('input',()=>{if(telOk())$('telH').textContent='Con este número te confirmamos la fecha.';renderSummary(quote());});
 const bankTxt=()=>`Banco: ${BANCO.banco}\nCuenta ${BANCO.tipo}: ${BANCO.numero}\nA nombre de: ${BANCO.titular}\nReferencia: ${qn}`;
 $('bankD').innerHTML=[['Banco',BANCO.banco],['Cuenta',BANCO.tipo],['Número',BANCO.numero],['A nombre de',BANCO.titular],['Referencia',qn]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
 $('bankCopy').addEventListener('click',async()=>{const b=$('bankCopy');try{await navigator.clipboard.writeText(bankTxt());b.textContent='Datos copiados'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar datos de la cuenta',2200)});
 // Solicitud de reserva: llega al panel de LENTO! con el número de cotización. El calendario no se
 // bloquea hasta que LENTO! recibe el anticipo y la aparta desde el panel.
+const CK='lento-contacto';
+const newLead=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+let CT={n:'',t:'',e:'',lead:'',open:false};
+try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&typeof c==='object')['n','t','e','lead'].forEach(k=>{if(typeof c[k]==='string')CT[k]=c[k].slice(0,160);});CT.open=c&&c.open===true;}catch(e){}
+if(!/^[0-9a-f-]{36}$/i.test(CT.lead))CT.lead=newLead();
+const saveCT=()=>{try{localStorage.setItem(CK,JSON.stringify(CT));}catch(e){}};
+const telOk=()=>CT.t.replace(/\D/g,'').length>=8;
+const mailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(CT.e.trim());
+const ctOk=()=>CT.n.trim().length>=2&&telOk()&&mailOk();
 const sentReq=new Set();
-function telOk(){return $('tel').value.replace(/\D/g,'').length>=8;}
-function requestHold(){
-  const q=quote();if(q.why||!S.date||!telOk()||sentReq.has(qn))return;
-  sentReq.add(qn);
-  const hh=Math.floor(S.start),mm=Math.round((S.start-hh)*60);
-  const body={p:{codigo:qn,fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:tipoName(),departamento:muniN(),lugar:(S.dir||'').slice(0,200),nombre:$('nombre').value.trim().slice(0,120),telefono:$('tel').value.trim().slice(0,20),total:q.tot/100,anticipo:q.dep/100,notas:q.sum.join('\n').slice(0,1000)}};
-  sbRpc('solicitar_reserva',body,{keepalive:true}).catch(()=>{sentReq.delete(qn);});
+function payload(){
+  const q=quote(),hh=Math.floor(S.start),mm=Math.round((S.start-hh)*60);
+  return {q,p:{lead:CT.lead,codigo:qn,fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.why?'Cotización especial':q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:tipoName(),departamento:muniN(),lugar:(S.dir||'').slice(0,200),nombre:CT.n.trim().slice(0,120),telefono:CT.t.trim().slice(0,20),correo:CT.e.trim().slice(0,160),total:q.why?null:q.tot/100,anticipo:q.why?null:q.dep/100,notas:q.sum.join('\n').slice(0,1500)}};
 }
+// Guarda la cotización (sin enviar) para darle seguimiento; se actualiza si la persona cambia algo.
+let leadT=null,leadKey='';
+function saveLead(now){
+  if(!CT.open||!ctOk()||!S.date)return;
+  clearTimeout(leadT);
+  leadT=setTimeout(()=>{const {p}=payload();const k=JSON.stringify(p);if(k===leadKey)return;leadKey=k;sbRpc('guardar_cotizacion',{p},{keepalive:true}).catch(()=>{leadKey='';});},now?0:1200);
+}
+function requestHold(){
+  const {q,p}=payload();if(q.why||!S.date||!ctOk()||sentReq.has(qn))return;
+  sentReq.add(qn);clearTimeout(leadT);
+  sbRpc('solicitar_reserva',{p},{keepalive:true}).then(()=>{CT.lead=newLead();leadKey='';saveCT();}).catch(()=>{sentReq.delete(qn);});
+}
+function gateRender(){$('gate').querySelector('#gateB').hidden=CT.open&&ctOk();$('rcW').hidden=!(CT.open&&ctOk());}
+['nombre','tel','correo'].forEach((id,i)=>{const k=['n','t','e'][i];$(id).value=CT[k];$(id).addEventListener('input',e=>{CT[k]=e.target.value.slice(0,160);saveCT();$('gateE').textContent='';gateRender();if(CT.open&&ctOk()){renderSummary(quote());saveLead();}});});
+$('gate').addEventListener('submit',e=>{
+  e.preventDefault();
+  const miss=CT.n.trim().length<2?['nombre','Escribí tu nombre.']:!telOk()?['tel','Escribí tu número de WhatsApp.']:!mailOk()?['correo','Escribí un correo válido.']:null;
+  if(miss){$('gateE').textContent=miss[1];$(miss[0]).focus();return;}
+  CT.open=true;saveCT();gateRender();renderSummary(quote());saveLead(true);
+  $('rcW').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+gateRender();
 ['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',e=>{
-  if(!quote().why&&!telOk()){e.preventDefault();$('telH').textContent='Escribí tu número de WhatsApp para apartar la fecha.';$('tel').focus();return;}
+  if(!ctOk()){e.preventDefault();$('nombre').focus();return;}
   requestHold();
   $('sent').hidden=false;$('rsp').hidden=true;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
 $('facts').addEventListener('click',e=>{const b=e.target.closest('.chg');if(!b)return;const i=stepList().findIndex(s=>s[0]===b.dataset.go);if(i>=0)go(i);});
@@ -1855,6 +1907,7 @@ function focusMissing(){
 function update(){
   const ss=stepList();if(step>=ss.length)step=ss.length-1;
   const id=ss[step][0];
+  if(id==='resumen')saveLead();
   document.querySelectorAll('.bk-pane').forEach(p=>p.hidden=p.dataset.step!==id);
   $('stName').textContent=ss[step][1];$('stNum').textContent=`Paso ${step+1} de ${ss.length}`;
   $('bar').innerHTML=ss.map((x,i)=>`<i class="${i<step?'done':i===step?'on':''}" ${i<step?`data-i="${i}" title="Volver a: ${x[1]}"`:''}></i>`).join('');
@@ -1888,6 +1941,12 @@ $('bar').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefine
 
 /* entrada desde el hero y los paquetes */
 $('hqd').min=ymd(minD);$('hqd').max=ymd(maxD);
+(()=>{const out=[];const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  for(let d=new Date(minD);out.length<4&&d<=maxD;d=addDays(d,1)){if(d.getDay()!==6)continue;const v=ymd(d);if(FERIADOS.has(v.slice(5))||FERIADOS.has(v))continue;out.push(d);}
+  $('hqC').innerHTML=out.map(d=>`<button type="button" data-d="${ymd(d)}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`).join('');
+  $('hqC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('hqd').value=b.dataset.d;$('hq').requestSubmit?$('hq').requestSubmit():$('hq').dispatchEvent(new Event('submit',{cancelable:true}));});
+  $('hqd').addEventListener('change',()=>{if($('hqd').value&&/^\d{4}-\d{2}-\d{2}$/.test($('hqd').value))($('hq').requestSubmit?$('hq').requestSubmit():$('hq').dispatchEvent(new Event('submit',{cancelable:true})));});
+})();
 $('hq').addEventListener('submit',e=>{
   e.preventDefault();const v=$('hqd').value;let msg=null,to=0;$('hqe').textContent='';
   if(v&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||ymd(parseD(v))!==v)){$('hqe').textContent='No reconocimos esa fecha. Elegila en el calendario.';return;}
@@ -1902,7 +1961,7 @@ $('hq').addEventListener('submit',e=>{
   $('bk').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});focusPane();
 });
 // Las tarjetas de paquetes eligen el paquete; las personas solo si todavía no las eligieron.
-document.querySelectorAll('[data-pk]').forEach(a=>a.addEventListener('click',()=>{S.pk=a.dataset.pk;if(S.tipo==='venta')S.tipo=null;if(!S.gSet){const on=$('pkG').querySelector('.on');if(on){S.g=+on.dataset.g;if(S.h<+on.dataset.h)S.h=+on.dataset.h;}}update();}));
+document.querySelectorAll('[data-pk]').forEach(a=>a.addEventListener('click',()=>{S.pk=a.dataset.pk;if(S.tipo==='venta')S.tipo=null;update();}));
 // Paso guardado: se retoma hasta donde lo permitan los datos.
 function restoreStep(target){step=0;while(step<target&&step<stepList().length-1&&!blocker())step++;}
 try{restoreStep(savedStep);update();if(step>0)try{history.replaceState({...(history.state||{}),lentoStep:step},'');}catch(e){}}catch(err){try{localStorage.removeItem('lento-cot2');localStorage.removeItem('lento-step')}catch(e){}Object.assign(S,S0);step=0;update();}

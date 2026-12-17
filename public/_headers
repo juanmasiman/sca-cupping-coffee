@@ -15,4 +15,4 @@
 # cotizador stops working. The /* rule above also applies here; Cloudflare
 # joins the two CSP values, and the browser enforces both policies.
 /
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-gYhrMXNTbKzdzNWkd8r94Bo+v8Ppw2ci0A7NIwIoTPA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://albzajlwlotjnexymazb.supabase.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-f9PgFMx5r8anGifFz3pEiVhrVsPIsKt5j/4Set6dF8g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://albzajlwlotjnexymazb.supabase.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
