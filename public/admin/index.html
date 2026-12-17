@@ -67,6 +67,22 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
 @media print{header,#msg,h1,h2,#funnel,.tabs,#f-block,#blocks,.noprint,summary{display:none!important}
  body.imprimir article:not(.imp){display:none} body.imprimir article.imp details{display:block} .card{border:0;padding:0} main{padding:0}}
+
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:10px 0 14px}
+.sum{background:var(--paper);padding:10px 12px;font:14px/1.45 var(--doc)}
+.sum>.lb{display:block;font:700 11px/1.4 var(--doc);text-transform:uppercase;letter-spacing:.07em;color:var(--string);margin-bottom:2px}
+.sum a{color:var(--ink)}
+.subtabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin:0 0 4px}
+.subtabs button{box-shadow:none;border:1px solid var(--ink);border-bottom:0;margin-right:-1px;min-height:40px;font-size:14px;background:var(--paper)}
+.subtabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.panel{padding:4px 0 8px}
+.panel h3{font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px;color:var(--string)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:900px){.sumgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.sumgrid{grid-template-columns:1fr}}@media(max-width:760px){.two{grid-template-columns:1fr}.subtabs button{flex:1 1 auto;padding:0 8px}}
+details.sub summary{font:700 13px/2 var(--doc)}
+details.sub pre{white-space:pre-wrap;font:13px/1.5 var(--doc);background:var(--paper);padding:10px;margin:4px 0 0;border:1px solid var(--rule)}
+.acts{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+@media print{.panel[hidden]{display:block!important}.panel.noprint{display:none!important}.sumgrid{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -354,31 +370,90 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
       + '<p class="muted" style="font-size:13px;margin:10px 0 0">Cada barista entra a <b>lento.cafe/equipo/</b> con su correo y ve sus eventos, horas, personas atendidas y pagos.</p>';
   }
 
+  function menuTxt(r){
+    var m = menuDe(r), x = [];
+    if (m.matcha) x.push('matcha');
+    if (m.personalizadas) x.push(m.personalizadas + ' bebida' + (m.personalizadas > 1 ? 's personalizadas' : ' personalizada'));
+    if (m.filtrado) x.push('filtrado en termo');
+    if (m.vasos) x.push('vasos impresos');
+    var v = [m.almendra && 'almendra', m.avena && 'avena', m.otra].filter(Boolean);
+    if (v.length) x.push('leche de ' + v.join(' y '));
+    if (m.cold_brew) x.push(m.cold_brew + ' cold brew');
+    return x.length ? x.join(' · ') : 'solo lo del paquete';
+  }
+  var tabSel = {};
   function hoja(r){
     var p = empaque(r), ini = (function(t){ t = (t || '00:00').split(':'); return +t[0]*60 + +t[1]; })(r.hora_inicio), fin = ini + Number(r.horas) * 60;
-    var viaje = cercano(r) ? 60 : 120;
-    var q = encodeURIComponent(lugarQ(r));
-    var maps = r.mapa || ('https://www.google.com/maps/search/?api=1&query=' + q);
-    var waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
-    var coms = (r.comentarios || []).slice().reverse();
-    return '<div class="hoja">'
-      + ('empaque' in r && r.estado !== 'cotizacion' ? '<h3>Preparación</h3>' + tablaTareas(r) : '')
-      + ('propinas' in r && r.estado !== 'cotizacion' ? seccionBaristas(r) : '')
-      + '<h3>Cómo llegar</h3><p style="margin:0 0 8px;font:14px/1.5 var(--doc)">' + esc(r.lugar || 'Sin dirección') + ' · ' + esc(r.departamento || '') + '</p>'
-      + '<div class="row noprint"><a class="btnlink" href="' + esc(maps) + '" target="_blank" rel="noopener">Abrir en Google Maps</a><a class="btnlink" href="' + esc(waze) + '" target="_blank" rel="noopener">Abrir en Waze</a></div>'
-      + '<h3>Horario del día</h3><div class="sched">'
-      + '<span>' + hm(ini - 60 - viaje) + '</span><span>Salir de bodega (' + (cercano(r) ? 'aprox. 1 h de camino' : 'aprox. 2 h de camino, confirmá') + ')</span>'
+    var viaje = cercano(r) ? 60 : 120, q = encodeURIComponent(lugarQ(r));
+    var maps = r.mapa || ('https://www.google.com/maps/search/?api=1&query=' + q), waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
+    var coms = (r.comentarios || []).slice().reverse(), link = wa(r), pg = pago(r), cot = r.estado === 'cotizacion', tienePagos = 'pago_final_recibido' in r;
+    var cell = function(l, v){ return '<div class="sum"><span class="lb">' + esc(l) + '</span>' + v + '</div>'; };
+    var resumen = '<div class="sumgrid">'
+      + cell('Cuándo', '<b>' + esc(new Date(r.fecha + 'T12:00:00').toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short'})) + ' · ' + hm(ini) + ' a ' + hm(fin) + '</b><br>Llegar ' + hm(ini - 60) + ' · ' + esc(faltan(r.fecha)))
+      + cell('Dónde', '<b>' + esc(r.lugar || 'Sin dirección') + '</b><br>' + esc(r.departamento || '') + ' · <a href="' + esc(maps) + '" target="_blank" rel="noopener">Maps</a> · <a href="' + esc(waze) + '" target="_blank" rel="noopener">Waze</a>')
+      + cell('Cliente', '<b>' + esc(r.nombre || 'Sin nombre') + '</b><br>' + esc(r.telefono || '—') + (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''))
+      + cell('Contacto del día', r.contacto_dia ? '<b>' + esc(r.contacto_dia) + '</b>' : '<span class="muted">Falta. Pedíselo al cliente.</span>')
+      + cell('Menú', '<b>' + esc(r.paquete || '') + ' · ' + esc(r.invitados) + ' personas</b><br>' + esc(menuTxt(r)))
+      + cell('Pago', '<b>' + esc(cot ? 'Sin enviar' : pg[0]) + '</b><br>Total ' + esc(money(r.total)) + ' · Anticipo ' + esc(money(r.anticipo)))
+      + '</div>';
+    var tabs = [
+      ['dia','El día', true],
+      ['prep','Preparación', !cot && 'empaque' in r],
+      ['emp','Empaque', true],
+      ['bar','Baristas', !cot && 'propinas' in r],
+      ['cli','Cliente y pagos', true]
+    ].filter(function(t){ return t[2]; });
+    var sel = tabSel[r.id] || (['cotizacion','solicitud'].indexOf(r.estado) >= 0 ? 'cli' : 'dia');
+    if (!tabs.some(function(t){ return t[0] === sel; })) sel = 'dia';
+    var panel = function(k, html, cls){ return '<div class="panel' + (cls ? ' ' + cls : '') + '" data-panel="' + k + '"' + (k === sel ? '' : ' hidden') + '>' + html + '</div>'; };
+    var dia = '<div class="two"><div><h3>Horario</h3><div class="sched">'
+      + '<span>' + hm(ini - 60 - viaje) + '</span><span>Salir de bodega (' + (cercano(r) ? 'aprox. 1 h de camino' : 'aprox. 2 h, confirmá') + ')</span>'
       + '<span>' + hm(ini - 60) + '</span><span>Llegar y montar</span>'
       + '<span>' + hm(ini) + '</span><span>Empieza el servicio</span>'
       + '<span>' + hm(fin) + '</span><span>Termina el servicio</span>'
-      + '<span>' + hm(fin + 45) + '</span><span>Desmontado y saliendo</span></div>'
-      + '<h3>Lista de empaque</h3><p class="muted" style="margin:0 0 6px;font-size:13px">' + p.D + ' bebidas (' + esc(r.invitados) + ' personas × ' + p.rate + ', mínimo 35 por barista-hora) · ' + p.b + ' barista' + (p.b > 1 ? 's' : '') + (p.supuesto ? ' · menú supuesto por el paquete, la cotización no traía detalle' : '') + '</p>'
-      + tablaPack(r, p.it)
-      + '<h3>Equipo</h3>' + tablaPack(r, p.eq)
-      + '<h3>Comentarios</h3>'
-      + (coms.length ? coms.map(function(c){ return '<div class="com">' + esc(c.x) + '<small>' + esc(corta(c.t)) + (c.a ? ' · ' + esc(c.a) : '') + '</small></div>'; }).join('') : '<p class="muted" style="margin:0">Sin comentarios.</p>')
-      + ('comentarios' in r ? '<div class="noprint"><label>Agregar comentario</label><textarea data-com rows="2" placeholder="Ej.: el contacto llega a las 2, entrada por el portón de atrás"></textarea><div class="row" style="margin-top:8px"><button data-act="com">Agregar</button></div></div>' : '')
+      + '<span>' + hm(fin + 45) + '</span><span>Desmontado y saliendo</span></div></div>'
+      + '<div><h3>Notas para el equipo</h3>'
+      + (coms.length ? coms.map(function(c){ return '<div class="com">' + esc(c.x) + '<small>' + esc(corta(c.t)) + (c.a ? ' · ' + esc(c.a) : '') + '</small></div>'; }).join('') : '<p class="muted" style="margin:0">Sin notas.</p>')
+      + ('comentarios' in r ? '<div class="noprint"><textarea data-com rows="2" aria-label="Nueva nota para el equipo" placeholder="Ej.: entrada por el portón de atrás"></textarea><div class="row" style="margin-top:8px"><button data-act="com">Agregar nota</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">Los baristas del evento ven estas notas.</p></div>' : '')
+      + '</div></div>';
+    var emp = '<p class="muted" style="margin:0 0 6px;font-size:13px">' + p.D + ' bebidas (' + esc(r.invitados) + ' personas × ' + p.rate + ', mínimo 35 por barista-hora) · ' + p.b + ' barista' + (p.b > 1 ? 's' : '') + (p.supuesto ? ' · menú supuesto por el paquete' : '') + '</p>'
+      + '<div class="two"><div><h3>Insumos</h3>' + tablaPack(r, p.it) + '</div><div><h3>Equipo</h3>' + tablaPack(r, p.eq) + '</div></div>';
+    var fld = function(l, inner){ return '<div><label>' + l + '</label>' + inner + '</div>'; };
+    var cli = '<div class="two"><div><h3>Datos del cliente</h3><dl>'
+      + '<dt>Teléfono</dt><dd>' + esc(r.telefono || '—') + '</dd><dt>Correo</dt><dd>' + esc(r.correo || '—') + '</dd>'
+      + '<dt>Evento</dt><dd>' + esc(r.tipo_evento || '—') + '</dd><dt>Llegó hasta</dt><dd>' + esc(ETAPAS[r.etapa] || r.etapa || '—') + '</dd>'
+      + '<dt>Origen</dt><dd>' + esc(origenTxt(r.origen)) + '</dd><dt>Cotizó</dt><dd>' + esc(corta(r.creada)) + '</dd>'
+      + (r.enviada ? '<dt>Envió</dt><dd>' + esc(corta(r.enviada)) + '</dd>' : '') + '</dl>'
+      + (r.notas_cliente ? '<details class="sub"><summary>Cotización completa</summary><pre>' + esc(r.notas_cliente) + '</pre></details>' : '')
+      + '</div><div><h3>Reserva</h3><div class="grid2">'
+      + fld('Estado', '<select data-k="estado">' + ESTADOS.map(function(e){ return '<option value="' + e + '"' + (e === r.estado ? ' selected' : '') + '>' + NOMBRE_ESTADO[e] + '</option>'; }).join('') + '</select>')
+      + fld('Fecha', '<input type="date" data-k="fecha" value="' + esc(r.fecha) + '">')
+      + fld('Hora de inicio', '<input type="time" data-k="hora_inicio" value="' + esc((r.hora_inicio || '').slice(0,5)) + '">')
+      + fld('Horas', '<input type="number" step="0.5" min="1" max="12" data-k="horas" value="' + esc(r.horas) + '">')
+      + (tienePagos ? fld('Contacto del día', '<input data-k="contacto_dia" maxlength="160" value="' + esc(r.contacto_dia || '') + '" placeholder="Nombre y teléfono">')
+        + fld('Link de ubicación', '<input data-k="mapa" type="url" maxlength="500" value="' + esc(r.mapa || '') + '" placeholder="Pin de Maps o Waze">') : '')
+      + '</div></div></div>'
+      + '<h3>Pagos</h3><div class="grid2">'
+      + fld('Anticipo recibido', '<input type="date" data-k="anticipo_recibido" value="' + esc(r.anticipo_recibido || '') + '">')
+      + (tienePagos ? fld('Pago final recibido', '<input type="date" data-k="pago_final_recibido" value="' + esc(r.pago_final_recibido || '') + '">')
+        + fld('Reembolso', '<input type="date" data-k="reembolso" value="' + esc(r.reembolso || '') + '">')
+        + fld('Referencia de pago', '<input data-k="pago_ref" maxlength="120" value="' + esc(r.pago_ref || '') + '" placeholder="N.º de transferencia">') : '')
+      + '</div>'
+      + '<label>Notas internas (solo vos)</label><textarea data-k="notas_internas" rows="3">' + esc(r.notas_internas || '') + '</textarea>';
+    var acciones = '<div class="row acts noprint"><button class="solid" data-act="save">Guardar cambios</button>'
+      + (r.estado === 'solicitud' ? '<button data-act="hold">Anticipo recibido: apartar</button>' : '')
+      + (cot ? (waRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(waRec(r)) + '" target="_blank" rel="noopener">Recordatorio por WhatsApp</a>' : '') + (mailRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(mailRec(r)) + '">Recordatorio por correo</a>' : '') : '')
+      + '<button data-act="print">Imprimir hoja</button>'
+      + (['cotizacion','solicitud','cancelada'].indexOf(r.estado) >= 0 ? '<button class="danger" data-act="del">Borrar</button>' : '')
       + '</div>';
+    return resumen
+      + '<div class="subtabs noprint" role="tablist">' + tabs.map(function(t){ return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === sel) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>'
+      + panel('dia', dia)
+      + (tabs.some(function(t){ return t[0] === 'prep'; }) ? panel('prep', tablaTareas(r), 'noprint') : '')
+      + panel('emp', emp)
+      + (tabs.some(function(t){ return t[0] === 'bar'; }) ? panel('bar', seccionBaristas(r)) : '')
+      + panel('cli', cli, 'noprint')
+      + acciones;
   }
 
   function render(){
@@ -406,35 +481,8 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
         + '<div class="chips"><span class="chip' + (dd >= 0 && dd <= 7 ? ' pronto' : '') + '">Evento ' + esc(faltan(r.fecha)) + '</span><span class="chip">' + esc(env) + '</span>' + (r.estado !== 'cotizacion' ? '<span class="chip ' + pg[1] + '">' + esc(pg[0]) + '</span>' : '') + '</div></div>'
         + '<div><span class="tag ' + esc(r.estado) + '">' + esc(NOMBRE_ESTADO[r.estado] || r.estado) + '</span>' + (r.recordatorio ? '<br><span class="muted" style="font-size:12px">recordatorio ' + esc(r.recordatorio) + '</span>' : '') + '</div></div>'
         + '<details' + abierto + '><summary>Hoja del evento</summary>'
-        + '<dl><dt>Teléfono</dt><dd>' + esc(r.telefono || '—') + (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</dd>'
-        + '<dt>Correo</dt><dd>' + esc(r.correo || '—') + '</dd>'
-        + (r.contacto_dia ? '<dt>Contacto del día</dt><dd>' + esc(r.contacto_dia) + '</dd>' : '')
-        + '<dt>Notas del cliente</dt><dd style="white-space:pre-line">' + esc(r.notas_cliente || '—') + '</dd>'
-        + '<dt>Llegó hasta</dt><dd>' + esc(ETAPAS[r.etapa] || r.etapa || '—') + '</dd>'
-        + '<dt>Origen</dt><dd>' + esc(origenTxt(r.origen)) + '</dd>'
-        + '<dt>Primera vez</dt><dd>' + esc(new Date(r.creada).toLocaleString('es-SV')) + '</dd>'
-        + (r.enviada ? '<dt>Enviada</dt><dd>' + esc(new Date(r.enviada).toLocaleString('es-SV')) + '</dd>' : '') + '</dl>'
         + hoja(r)
-        + '<h3 class="noprint" style="font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 4px;color:var(--string)">Cambios y pagos</h3>'
-        + '<div class="grid2 noprint">'
-        + '<div><label>Estado</label><select data-k="estado">' + ESTADOS.map(function(e){ return '<option value="' + e + '"' + (e === r.estado ? ' selected' : '') + '>' + NOMBRE_ESTADO[e] + '</option>'; }).join('') + '</select></div>'
-        + '<div><label>Fecha</label><input type="date" data-k="fecha" value="' + esc(r.fecha) + '"></div>'
-        + '<div><label>Hora de inicio</label><input type="time" data-k="hora_inicio" value="' + esc((r.hora_inicio || '').slice(0,5)) + '"></div>'
-        + '<div><label>Horas</label><input type="number" step="0.5" min="1" max="12" data-k="horas" value="' + esc(r.horas) + '"></div>'
-        + '<div><label>Anticipo recibido</label><input type="date" data-k="anticipo_recibido" value="' + esc(r.anticipo_recibido || '') + '"></div>'
-        + (tienePagos ? '<div><label>Pago final recibido</label><input type="date" data-k="pago_final_recibido" value="' + esc(r.pago_final_recibido || '') + '"></div>'
-          + '<div><label>Reembolso</label><input type="date" data-k="reembolso" value="' + esc(r.reembolso || '') + '"></div>'
-          + '<div><label>Referencia de pago</label><input data-k="pago_ref" maxlength="120" value="' + esc(r.pago_ref || '') + '" placeholder="N.º de transferencia"></div>'
-          + '<div><label>Contacto del día</label><input data-k="contacto_dia" maxlength="160" value="' + esc(r.contacto_dia || '') + '" placeholder="Nombre y teléfono"></div>'
-          + '<div><label>Link de ubicación</label><input data-k="mapa" type="url" maxlength="500" value="' + esc(r.mapa || '') + '" placeholder="Pin de Google Maps o Waze"></div>' : '')
-        + '</div>'
-        + '<label class="noprint">Notas internas</label><textarea class="noprint" data-k="notas_internas" rows="3">' + esc(r.notas_internas || '') + '</textarea>'
-        + '<div class="row noprint" style="margin-top:12px"><button class="solid" data-act="save">Guardar</button>'
-        + (r.estado === 'solicitud' ? '<button data-act="hold">Anticipo recibido: apartar</button>' : '')
-        + (r.estado === 'cotizacion' ? (waRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(waRec(r)) + '" target="_blank" rel="noopener">Recordatorio por WhatsApp</a>' : '') + (mailRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(mailRec(r)) + '">Recordatorio por correo</a>' : '') : '')
-        + '<button data-act="print">Imprimir hoja</button>'
-        + (['cotizacion','solicitud','cancelada'].indexOf(r.estado) >= 0 ? '<button class="danger" data-act="del">Borrar</button>' : '')
-        + '</div></details></article>';
+        + '</details></article>';
     }).join('');
   }
 
@@ -551,6 +599,14 @@ button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
     }
   });
 
+
+  $('#list').addEventListener('click', function(ev){
+    var t = ev.target.closest('button[data-tab]'); if (!t) return;
+    var card = t.closest('article'), k = t.getAttribute('data-tab');
+    tabSel[card.getAttribute('data-id')] = k;
+    card.querySelectorAll('[data-tab]').forEach(function(b){ b.setAttribute('aria-selected', String(b === t)); });
+    card.querySelectorAll('[data-panel]').forEach(function(pn){ pn.hidden = pn.getAttribute('data-panel') !== k; });
+  });
   $('#blocks').addEventListener('click', async function(ev){
     var b = ev.target.closest('button[data-del]'); if (!b) return;
     try { await api('/rest/v1/bloqueos?id=eq.' + encodeURIComponent(b.getAttribute('data-del')), { method:'DELETE' }); await load(); } catch(e) { msg(e.message); }
