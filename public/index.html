@@ -514,6 +514,21 @@ footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;fon
 #hero figure canvas{height:100%;width:auto;aspect-ratio:3/4;display:block}
 #hero figure svg[hidden]{display:none}
 @media(max-width:820px){#hero figure{height:auto!important;width:100%}#hero figure canvas{width:min(100%,440px);height:auto;margin:0 auto}}
+.hx{margin-top:10px;font:400 14px/1.4 var(--doc);color:var(--string)}
+.dirw{position:relative}
+.dirl{position:absolute;left:0;right:0;z-index:20;margin:2px 0 0;padding:0;list-style:none;background:var(--paper);border:1.5px solid var(--ink);border-radius:2px;max-height:260px;overflow:auto}
+.dirl li{padding:10px 12px;font:400 15px/1.35 var(--doc);cursor:pointer;border-top:1px solid var(--rule)}
+.dirl li:first-child{border-top:0}.dirl li small{display:block;color:var(--string);font-size:12px}
+.dirl li[aria-selected=true],.dirl li:hover{background:var(--ink);color:var(--manila)}.dirl li[aria-selected=true] small,.dirl li:hover small{color:inherit}
+.geo{margin-top:8px;font:700 14px/1.4 var(--doc);min-height:32px}
+.geom{display:block;font:400 13px/1.4 var(--doc);color:var(--string)}
+.pki{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px 4px}
+.pkr .pki{grid-column:1/-1}
+.pki li{text-align:center;min-width:0}
+.pki img,.pki svg{display:block;width:44px;height:44px;margin:0 auto;border-radius:50%;background:var(--manila)}
+.pki i{display:block;margin-top:3px;font:400 11px/1.2 var(--doc);font-style:normal;hyphens:auto;-webkit-hyphens:auto}
+.pkr .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pkr input:checked+span .pki img,.pkr input:checked+span .pki svg{background:var(--paper)}
 </style>
 <style id="brand-v2">
 /* ===== LENTO! web brand v2 (Importador) =====
@@ -1244,12 +1259,13 @@ body.incot .bk-top{top:0}
         <p class="sub">Primero elegí cuánto dura el servicio. Después mové el bloque a la hora de tu evento.</p>
         <p class="fl" style="margin-top:22px" id="durL">1. Cuánto dura</p>
         <div class="chips" id="dur" role="radiogroup" aria-labelledby="durL"></div>
+        <p class="hx" id="hx"></p>
         <p class="fl" style="margin-top:26px">2. A qué hora</p>
         <div class="tday">
           <div class="tday-h"><b id="tDay"></b><span class="trng" id="tRange"></span></div>
           <div class="strip" id="strip"><div class="blk" id="blk" tabindex="0" role="slider" aria-label="Hora del servicio"><span class="grip" aria-hidden="true"></span><div class="sv"><b id="blkT"></b></div><span class="grip" aria-hidden="true"></span></div></div>
           <div class="hrs" id="hrs"></div>
-          <div class="tctl"><div class="mv"><button type="button" id="tMinus">←&nbsp;30 min antes</button><button type="button" id="tPlus">30 min después&nbsp;→</button></div><p>Atendemos de 7&nbsp;a.&nbsp;m. a 10&nbsp;p.&nbsp;m.</p></div>
+          <div class="tctl"><p>Arrastrá el bloque o tocá una hora. Atendemos de 7&nbsp;a.&nbsp;m. a 10&nbsp;p.&nbsp;m.</p></div>
           <div class="conf" id="conf" hidden><p id="confT"></p></div>
         </div>
       </div>
@@ -1264,7 +1280,7 @@ body.incot .bk-top{top:0}
           <label class="fl" for="muniS" id="muniL" style="margin-top:22px">¿En qué departamento es?</label>
           <select id="muniS"><option value="">Elegí el departamento</option><option value="ss">San Salvador</option><option value="ll">La Libertad</option><option value="otro">Otro departamento</option></select>
           <div class="locx" id="otroW" hidden><label class="fl" for="otroN">¿Cuál?</label><input type="text" id="otroN" maxlength="40" placeholder="Por ejemplo: Sonsonate" autocomplete="off"></div>
-          <div class="locx"><label class="fl" for="dir">Dirección o link de Google Maps <span class="opt">(opcional)</span></label><input type="text" id="dir" maxlength="200" placeholder="Pegá el link o escribí la dirección" autocomplete="off"></div>
+          <div class="locx dirw"><label class="fl" for="dir">Dirección <span class="opt">(opcional)</span></label><input type="text" id="dir" maxlength="200" placeholder="Escribí el lugar o pegá un link de Google Maps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dirL"><ul class="dirl" id="dirL" role="listbox" hidden></ul><button type="button" class="lnk geo" id="geoB">Usar mi ubicación actual</button><span class="geom" id="geoM" role="status"></span></div>
           <p class="locn" id="locN"></p>
           <p class="locn locreq">En el lugar necesitamos un espacio plano de 3 × 2.5 m y 2 tomacorrientes de 120 V, cerca del carrito.</p>
         </div>
@@ -1607,7 +1623,7 @@ const fits=(v,s,h)=>!!v&&dayState(v)==='abierto'&&s>=FIRST&&s+h<=LAST&&slotFree(
 const fitStart=(h,pref)=>Math.min(LAST-h,Math.max(FIRST,Math.round(pref*2)/2));
 
 /* ---------- ESTADO ---------- */
-const S0={date:null,h:2,hAuto:false,start:16,g:50,gSet:false,tipo:null,muni:null,otro:'',dir:'',alm:false,ave:false,otv:false,otvN:'',pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false,cb:0};
+const S0={geo:null,date:null,h:2,hAuto:false,start:16,g:50,gSet:false,tipo:null,muni:null,otro:'',dir:'',alm:false,ave:false,otv:false,otvN:'',pk:'especial',matcha:false,temp:0,filtrado:false,vasos:false,cb:0};
 const S={...S0};
 const VEGS=[['alm','Almendra'],['ave','Avena'],['otv','Otra']];
 const otvName=()=>(S.otvN||'').trim()||'otra vegetal';
@@ -1694,10 +1710,15 @@ $('mPrev').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getM
 $('mNext').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal();});
 
 /* ---------- 2. HORARIO ---------- */
-$('dur').innerHTML=DURS.map(h=>`<label><input type="radio" name="dur" value="${h}"><span>${h} h<small>${h===2?'incluidas':'+'+(h-2)+' h extra'}</small></span></label>`).join('');
+$('dur').innerHTML=DURS.map(h=>`<label><input type="radio" name="dur" value="${h}"><span>${h} h<small id="dx-${h}">${h===2?'incluidas':'+'+(h-2)+' h extra'}</small></span></label>`).join('');
+// precio de la hora extra, con IVA: exacto si ya sabemos cuántas personas, si no "desde"
+const xHour=()=>Math.round(Math.max(P.extraHourPerGuest*S.g,P.extraHourMin)*(1+P.iva));
 $('hrs').innerHTML=[7,9,11,13,15,17,19,21].map(h=>`<span style="left:${(h-H0)/SPAN*100}%">${h===7?'7<i class="w"> a. m.</i>':h===13?'1 p. m.':h===15?'3<i class="n"> p. m.</i>':h===21?'9 p. m.':((h+11)%12)+1}</span>`).join('');
 function renderTime(){
   document.querySelectorAll('input[name=dur]').forEach(i=>{i.checked=+i.value===S.h;});
+  const xk=S.gSet&&S.g<=MAXQ;
+  DURS.forEach(h=>{if(h>2)$('dx-'+h).textContent=xk?`+${money(xHour()*(h-2))}`:`+${h-2} h extra`;});
+  $('hx').textContent=xk?`Cada hora extra: ${money(xHour())} para ${S.g} personas, IVA incluido.`:`Cada hora extra: desde ${money(Math.round(P.extraHourMin*(1+P.iva)))}, IVA incluido. El precio exacto depende de cuántas personas van.`;
   if(!S.date)return;
   $('tDay').textContent=fmtLong(S.date);
   const ok=fits(S.date,S.start,S.h);
@@ -1714,8 +1735,6 @@ function renderTime(){
 }
 $('dur').addEventListener('change',e=>{S.h=+e.target.value;S.hAuto=false;auto3=null;S.start=fitStart(S.h,S.start);update();});
 const clampS=s=>fitStart(S.h,s);
-$('tMinus').addEventListener('click',()=>{S.start=clampS(S.start-0.5);update();});
-$('tPlus').addEventListener('click',()=>{S.start=clampS(S.start+0.5);update();});
 $('blk').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){S.start=clampS(S.start-0.5);update();e.preventDefault();}if(e.key==='ArrowRight'||e.key==='ArrowUp'){S.start=clampS(S.start+0.5);update();e.preventDefault();}if(e.key==='Home'){S.start=clampS(FIRST);update();e.preventDefault();}if(e.key==='End'){S.start=clampS(LAST);update();e.preventDefault();}});
 let drag=null;
 const hourAt=x=>{const r=$('strip').getBoundingClientRect();return H0+(x-r.left)/r.width*SPAN;};
@@ -1771,14 +1790,49 @@ $('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('tipoC').addEventListener('change',e=>{S.tipo=e.target.value;if(S.tipo!=='venta'&&S.g>P.cap2&&S.h<3)setG(S.g);else update();});
 $('muniS').addEventListener('change',e=>{S.muni=e.target.value||null;update();});
 $('otroN').addEventListener('input',e=>{S.otro=e.target.value.slice(0,40);update();});
-$('dir').addEventListener('input',e=>{S.dir=e.target.value.slice(0,200);update();});
+$('dir').addEventListener('input',e=>{S.dir=e.target.value.slice(0,200);S.geo=null;update();});
+/* Dirección: sugerencias de lugares (OpenStreetMap, vía Photon) y "usar mi ubicación". */
+const PH='https://photon.komoot.io',SVB='-90.2,13.1,-87.6,14.5';
+const phTxt=f=>{const p=f.properties||{};const a=[p.name,[p.street,p.housenumber].filter(Boolean).join(' '),p.district||p.locality,p.city||p.county].filter((x,i,arr)=>x&&arr.indexOf(x)===i);if(p.state&&!a.includes(p.state))a.push(p.state);return {t:a.slice(0,2).join(', ')||p.city||'',s:a.slice(2).join(', '),st:p.state||''};};
+const phMuni=st=>/san salvador/i.test(st)?'ss':/la libertad/i.test(st)?'ll':st?'otro':null;
+let dirT=0,dirR=[],dirI=-1;
+const dirClose=()=>{$('dirL').hidden=true;$('dir').setAttribute('aria-expanded','false');dirI=-1;};
+const dirPick=f=>{const x=phTxt(f),c=f.geometry&&f.geometry.coordinates;S.dir=[x.t,x.s].filter(Boolean).join(', ').slice(0,200);S.geo=c?{lat:+c[1].toFixed(6),lng:+c[0].toFixed(6)}:null;
+  if(!S.muni){const m=phMuni(x.st);if(m){S.muni=m;if(m==='otro')S.otro=x.st.replace(/^Departamento de /i,'').slice(0,40);}}
+  $('dir').value=S.dir;dirClose();update();};
+const dirDraw=()=>{const L=$('dirL');if(!dirR.length){dirClose();return;}
+  L.innerHTML=dirR.map((f,i)=>{const x=phTxt(f);return `<li role="option" id="dirO${i}" aria-selected="${i===dirI}">${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</li>`;}).join('');
+  L.hidden=false;$('dir').setAttribute('aria-expanded','true');};
+$('dir').addEventListener('input',e=>{clearTimeout(dirT);const q=e.target.value.trim();if(q.length<3||/^https?:/i.test(q)){dirR=[];dirClose();return;}
+  dirT=setTimeout(async()=>{try{const r=await fetch(`${PH}/api/?q=${encodeURIComponent(q)}&limit=5&bbox=${SVB}`);const j=await r.json();if($('dir').value.trim()!==q)return;dirR=(j.features||[]).filter(f=>phTxt(f).t);dirI=-1;dirDraw();}catch(_){}},300);});
+$('dir').addEventListener('keydown',e=>{if($('dirL').hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();dirI=(dirI+(e.key==='ArrowDown'?1:-1)+dirR.length)%dirR.length;dirDraw();$('dir').setAttribute('aria-activedescendant','dirO'+dirI);}
+  else if(e.key==='Enter'&&dirI>=0){e.preventDefault();dirPick(dirR[dirI]);}else if(e.key==='Escape')dirClose();});
+$('dirL').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();dirPick(dirR[+li.id.slice(4)]);});
+$('dir').addEventListener('blur',()=>setTimeout(dirClose,150));
+$('geoB').addEventListener('click',()=>{const m=$('geoM');
+  if(!navigator.geolocation){m.textContent='Tu navegador no comparte la ubicación. Escribí la dirección.';return;}
+  m.textContent='Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(async pos=>{const lat=+pos.coords.latitude.toFixed(6),lng=+pos.coords.longitude.toFixed(6);S.geo={lat,lng};
+    let label=`Ubicación ${lat}, ${lng}`,st='';
+    try{const r=await fetch(`${PH}/reverse?lat=${lat}&lon=${lng}`);const j=await r.json();const f=(j.features||[])[0];if(f){const x=phTxt(f);label=[x.t,x.s].filter(Boolean).join(', ')||label;st=x.st;}}catch(_){}
+    S.dir=label.slice(0,200);$('dir').value=S.dir;
+    if(!S.muni){const mm=phMuni(st);if(mm){S.muni=mm;if(mm==='otro')S.otro=st.replace(/^Departamento de /i,'').slice(0,40);}}
+    m.textContent='Listo. Revisá que la dirección esté bien; guardamos también el punto exacto.';update();
+  },err=>{m.textContent=err.code===1?'No nos diste permiso para ver tu ubicación. Escribí la dirección.':'No pudimos encontrar tu ubicación. Escribí la dirección.';},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
+
 $('vegC').addEventListener('change',e=>{S[e.target.value]=e.target.checked;update();if(e.target.value==='otv'&&e.target.checked)$('otvN').focus();});
 $('otvN').addEventListener('input',e=>{S.otvN=e.target.value.slice(0,40).replace(/[<>]/g,'');save();renderSummary(quote());});
 $('to3').addEventListener('click',()=>{if(!auto3)return;const p=auto3.prev;auto3=null;S.hAuto=false;S.g=Math.min(p.g,P.cap2);S.h=p.h;S.start=p.start;update();$('gOut').focus();});
 
 /* ---------- 4. MENÚ ---------- */
 const PKD={clasico:'Espresso, americano, latte y cappuccino, calientes o con hielo.',especial:'Todo lo de LENTO!, más matcha y una bebida personalizada.',firma:'Todo lo de MÁS LENTO!, más café filtrado y vasos impresos con tu logo o monograma.'};
-$('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio" name="pk" value="${k}"><span><b>${v.n}</b><small>${PKD[k]}</small><strong class="pt" id="pt-${k}"></strong><small class="pts" id="pts-${k}"></small>${k==='especial'?'<em>Recomendado</em>':''}</span></label>`).join('');
+const DI={espresso:['espresso','Espresso'],americano:['americano','Americano'],latte:['latte','Latte'],cappuccino:['cappuccino','Cappuccino'],matcha:['matcha','Matcha'],personalizada:['personalizada','Persona&shy;lizada']};
+const SVGT='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="12" width="22" height="31" rx="3" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><path d="M16 12V8h16v4" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><rect x="20" y="4" width="8" height="4" fill="#1C1A16"/><path d="M35 18h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" fill="none" stroke="#1C1A16" stroke-width="2"/><rect x="16" y="26" width="16" height="14" fill="#7A6A58"/></svg>';
+const SVGV='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 8h26l-3 35H14z" fill="#F6F3EC" stroke="#1C1A16" stroke-width="2"/><g transform="rotate(-7 24 25)"><rect x="15.5" y="21" width="17" height="8" fill="#F6F3EC" stroke="#1C1A16" stroke-width="1.4"/><text x="24" y="27" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-stretch="condensed" font-size="5.4" letter-spacing="-.1" fill="#1C1A16">LENTO!</text></g></svg>';
+const PKI={clasico:['espresso','americano','latte','cappuccino'],especial:['espresso','americano','latte','cappuccino','matcha','personalizada'],firma:['espresso','americano','latte','cappuccino','matcha','personalizada','termo','vaso']};
+const pkIcons=k=>'<ul class="pki">'+PKI[k].map(d=>d==='termo'?`<li>${SVGT}<i>Filtrado</i></li>`:d==='vaso'?`<li>${SVGV}<i>Vaso con logo</i></li>`:`<li><img src="/img/bebidas/${DI[d][0]}.webp" alt="" width="44" height="44" loading="lazy"><i>${DI[d][1]}</i></li>`).join('')+'</ul>';
+$('pkr').innerHTML=Object.entries(P.pk).map(([k,v])=>`<label><input type="radio" name="pk" value="${k}"><span><b>${v.n}</b>${pkIcons(k)}<small class="sr">${PKD[k]}</small><strong class="pt" id="pt-${k}"></strong><small class="pts" id="pts-${k}"></small>${k==='especial'?'<em>Recomendado</em>':''}</span></label>`).join('');
 $('exl').innerHTML=`
 <label class="exr" id="x-matcha"><input type="checkbox" id="c-matcha"><span class="nm">Matcha<small>con leche, caliente o con hielo</small></span><span class="pr"></span></label>
 <div class="exr" id="x-temp"><span class="stp"><button type="button" id="t-minus" aria-label="Quitar una bebida personalizada">−</button><output id="t-n">0</output><button type="button" id="t-plus" aria-label="Agregar una bebida personalizada">+</button></span><span class="nm">Bebida personalizada<small id="t-note">un tipo de bebida más en el menú, para todos tus invitados: tiramisú, pistacho, caramelo salado</small></span><span class="pr"></span></div>
@@ -1833,7 +1887,7 @@ const depNoteMsg=()=>refundable()?'se devuelve si cancelo con más de 2 semanas 
 const cupsSwap=()=>S.tipo==='venta'||cupsOK()?'':S.pk==='firma'?'firma':S.vasos?'vasos':'';
 function quote(){
   setQn();const venta=S.tipo==='venta',why=special(),E=eff(),pk=P.pk[E.pk];
-  const sum=[`Cotización ${qn}${why?'':` (precio válido hasta ${validTxt})`}`,`Evento: ${tipoName()}`,`Fecha: ${S.date?fmtLongY(S.date):'por definir'}`,`Servicio: ${fmtRange(S.start,S.h)} (${S.h} h)`,`Lugar: ${muniN()}${S.dir.trim()?' · '+S.dir.trim():''}`,`Personas: ${S.g}`];
+  const sum=[`Cotización ${qn}${why?'':` (precio válido hasta ${validTxt})`}`,`Evento: ${tipoName()}`,`Fecha: ${S.date?fmtLongY(S.date):'por definir'}`,`Servicio: ${fmtRange(S.start,S.h)} (${S.h} h)`,`Lugar: ${muniN()}${S.dir.trim()?' · '+S.dir.trim():''}${S.geo?` · https://www.google.com/maps/search/?api=1&query=${S.geo.lat},${S.geo.lng}`:''}`,`Personas: ${S.g}`];
   const q={sum,why,tot:0,ticket:''};
   const req=`Requisitos del lugar: ${POWER}`;
   const trans=far()?`No incluye: transporte a ${farN()}, a $1 por km (me confirman el monto con la ubicación)`:`Traslado y montaje en ${muniN()}: incluido en el total`;
@@ -1923,7 +1977,7 @@ const sentReq=new Set();
 const origen=()=>{try{const o=JSON.parse(localStorage.getItem('lento-origen')||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 function payload(){
   const q=quote(),hh=Math.floor(S.start),mm=Math.round((S.start-hh)*60);
-  return {q,p:{lead:CT.lead,codigo:qn,etapa:stepList()[step][0],origen:origen(),fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.why?'Cotización especial':q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:S.tipo?tipoName():'',departamento:S.muni?muniN():'',lugar:(S.dir||'').slice(0,200),nombre:CT.n.trim().slice(0,120),telefono:CT.t.trim().slice(0,20),correo:CT.e.trim().slice(0,160),total:q.why?null:q.tot/100,anticipo:q.why?null:q.dep/100,notas:q.sum.join('\n').slice(0,1500),menu:(()=>{const E=eff(),pk=P.pk[E.pk];return {pk:E.pk,matcha:!!(E.matcha||pk.inc.includes('matcha')),personalizadas:(pk.inc.includes('temp1')?1:0)+(E.temp||0),filtrado:!!(E.filtrado||pk.inc.includes('filtrado')),vasos:!!(E.vasos||pk.inc.includes('vasos')),cold_brew:S.cb||0,almendra:!!S.alm,avena:!!S.ave,otra:S.otv?(S.otvN||'otra').slice(0,40):''};})()}};
+  return {q,p:{lead:CT.lead,codigo:qn,etapa:stepList()[step][0],origen:origen(),fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.why?'Cotización especial':q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:S.tipo?tipoName():'',departamento:S.muni?muniN():'',lugar:(S.dir||'').slice(0,200),mapa:S.geo?`https://www.google.com/maps/search/?api=1&query=${S.geo.lat},${S.geo.lng}`:'',nombre:CT.n.trim().slice(0,120),telefono:CT.t.trim().slice(0,20),correo:CT.e.trim().slice(0,160),total:q.why?null:q.tot/100,anticipo:q.why?null:q.dep/100,notas:q.sum.join('\n').slice(0,1500),menu:(()=>{const E=eff(),pk=P.pk[E.pk];return {pk:E.pk,matcha:!!(E.matcha||pk.inc.includes('matcha')),personalizadas:(pk.inc.includes('temp1')?1:0)+(E.temp||0),filtrado:!!(E.filtrado||pk.inc.includes('filtrado')),vasos:!!(E.vasos||pk.inc.includes('vasos')),cold_brew:S.cb||0,almendra:!!S.alm,avena:!!S.ave,otra:S.otv?(S.otvN||'otra').slice(0,40):''};})()}};
 }
 // Guarda la cotización desde que la persona deja sus datos, y anota hasta qué paso llegó.
 let leadT=null,leadKey='',sentKey='';

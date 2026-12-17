@@ -7,7 +7,7 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
   Strict-Transport-Security: max-age=31536000
 
 # The cart page only. Its one inline <script> is allowed by hash: after ANY
@@ -15,4 +15,4 @@
 # cotizador stops working. The /* rule above also applies here; Cloudflare
 # joins the two CSP values, and the browser enforces both policies.
 /
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms 'sha256-ZjXt9MhTjTbZoqvNnEdBWUL/+tevwYtF8/4EA8ctUjs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; font-src 'self'; connect-src 'self' https://albzajlwlotjnexymazb.supabase.co https://cloudflareinsights.com https://*.clarity.ms https://c.bing.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms 'sha256-C3YqlstbiRVmtn64jYY4PDKt3Yj3mLT4J/iXInqzIoM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; font-src 'self'; connect-src https://photon.komoot.io 'self' https://albzajlwlotjnexymazb.supabase.co https://cloudflareinsights.com https://*.clarity.ms https://c.bing.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

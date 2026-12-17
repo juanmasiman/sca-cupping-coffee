@@ -385,7 +385,7 @@ details.sub pre{white-space:pre-wrap;font:13px/1.5 var(--doc);background:var(--p
   function hoja(r){
     var p = empaque(r), ini = (function(t){ t = (t || '00:00').split(':'); return +t[0]*60 + +t[1]; })(r.hora_inicio), fin = ini + Number(r.horas) * 60;
     var viaje = cercano(r) ? 60 : 120, q = encodeURIComponent(lugarQ(r));
-    var maps = r.mapa || ('https://www.google.com/maps/search/?api=1&query=' + q), waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
+    var maps = r.mapa || (r.cotizacion && r.cotizacion.mapa) || ('https://www.google.com/maps/search/?api=1&query=' + q), waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
     var coms = (r.comentarios || []).slice().reverse(), link = wa(r), pg = pago(r), cot = r.estado === 'cotizacion', tienePagos = 'pago_final_recibido' in r;
     var cell = function(l, v){ return '<div class="sum"><span class="lb">' + esc(l) + '</span>' + v + '</div>'; };
     var resumen = '<div class="sumgrid">'
