@@ -3,7 +3,7 @@
    Vacío = no carga nada. Los campos de nombre, WhatsApp y correo van enmascarados
    (data-clarity-mask), así que en las grabaciones no se leen. */
 (function () {
-  var CLARITY_ID = '';
+  var CLARITY_ID = 'zubqpw843h';
   if (!CLARITY_ID) return;
   window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
   var s = document.createElement('script');
