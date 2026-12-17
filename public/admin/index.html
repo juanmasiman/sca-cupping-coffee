@@ -46,6 +46,10 @@ summary{cursor:pointer;font:700 13px/2 var(--doc)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0;font:14px/1.5 var(--doc)}
 dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
 @media (max-width:640px){.res{grid-template-columns:1fr}}
+/* iPhone: 16 px para que Safari no haga zoom al tocar un campo, y fecha/hora nativas que no se salgan de su caja ni se encojan vacías */
+input,select,textarea{font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 </style>
 </head>
 <body>
