@@ -1139,7 +1139,7 @@ body.incot .bk-top{top:0}
   <div class="wrap">
     <div class="intro">
       <div><p class="lbl" style="color:var(--sd)">Reservá tu fecha</p><h2 id="h-cot" style="margin-top:12px">Mirá tu fecha y tu precio.</h2></div>
-      <p>Elegí el día, la hora y cuántas personas van. Al final te pedimos tu nombre, WhatsApp y correo para mandarte la cotización.</p>
+      <p>Elegí el día, la hora y cuántas personas van. Después de la fecha te pedimos tu nombre, WhatsApp y correo para guardar tu cotización.</p>
     </div>
 
     <p class="vh" id="sr" aria-live="polite"></p>
@@ -1165,6 +1165,16 @@ body.incot .bk-top{top:0}
       </div>
 
       <!-- 2. HORARIO -->
+      <div class="bk-pane" data-step="datos" hidden>
+        <h3>¿A quién le mandamos la cotización?</h3>
+        <p class="sub">Con estos datos guardamos tu cotización y te confirmamos la fecha.</p>
+        <div class="gate gate-f">
+          <div><label class="fl" for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="name" maxlength="120" required></div>
+          <div><label class="fl" for="tel">WhatsApp</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" required></div>
+          <div><label class="fl" for="correo">Correo</label><input type="email" id="correo" autocomplete="email" maxlength="160" required></div>
+        </div>
+        <p class="gate-n">Usamos tus datos solo para darle seguimiento a tu cotización.</p>
+      </div>
       <div class="bk-pane" data-step="horario" hidden>
         <h3>¿Cuántas horas y a qué hora?</h3>
         <p class="sub">Primero elegí cuánto dura el servicio. Después mové el bloque a la hora de tu evento.</p>
@@ -1236,18 +1246,7 @@ body.incot .bk-top{top:0}
       <div class="bk-pane" data-step="resumen" hidden>
         <h3>Revisá y mandá</h3>
         <p class="sub" id="rSub">Revisá tu cotización y mandala por WhatsApp. Te confirmamos la fecha y, con el anticipo, queda apartada.</p>
-        <form class="gate" id="gate" novalidate>
-          <p class="fl">Tus datos</p>
-          <div class="gate-f">
-            <div><label class="fl" for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="name" maxlength="120" required></div>
-            <div><label class="fl" for="tel">WhatsApp</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" required></div>
-            <div><label class="fl" for="correo">Correo</label><input type="email" id="correo" autocomplete="email" maxlength="160" required></div>
-          </div>
-          <p class="gate-err" id="gateE" role="alert"></p>
-          <button class="btn solid" type="submit" id="gateB">Ver mi cotización</button>
-          <p class="gate-n">Usamos tus datos solo para darle seguimiento a esta cotización.</p>
-        </form>
-        <div class="rc" id="rcW" hidden>
+        <div class="rc" id="rcW">
           <div class="paper">
             <div class="qn"><span id="qnum"></span><span id="qval"></span></div>
             <div class="std" id="std">
@@ -1270,15 +1269,17 @@ body.incot .bk-top{top:0}
             <p class="inc" id="req"></p>
             <div class="pay" id="pay"></div>
             <div class="acts">
-              <a class="btn solid" id="waBtn" href="https://wa.me/50372107773" target="_blank" rel="noopener">Mandar cotización por WhatsApp</a>
+              <button class="btn solid" type="button" id="sendBtn">Enviar cotización</button>
+              <p class="gate-err" id="sendE" role="alert"></p>
+              <a class="btn" id="waBtn" href="https://wa.me/50372107773" target="_blank" rel="noopener">Mandar por WhatsApp</a>
               <a class="btn" id="mailBtn" href="mailto:hola@lento.cafe">Enviar por correo</a>
               <button class="btn" type="button" id="copyBtn">Copiar cotización</button>
             </div>
             <div class="sent" id="sent" hidden role="status">
               <b>¿Se abrió WhatsApp?</b>
-              <p>Tu cotización es la <b id="sentQ"></b>. Te respondemos en menos de 24 horas.</p>
+              <p>Tu cotización es la <b id="sentQ"></b>. <span id="sentM">Te respondemos en menos de 24 horas.</span></p>
               <ol id="sentL"><li>Te confirmamos la fecha.</li><li>Pagás el anticipo de <b id="sentD"></b> y la fecha queda apartada.</li><li>El pago final va 48 horas antes del evento.</li></ol>
-              <p>Si no se abrió, tocá “Copiar cotización” y mandala al +503 7210 7773.</p>
+              <p id="sentNo">Si no se abrió, tocá “Copiar cotización” y mandala al +503 7210 7773.</p>
             </div>
           </div>
           <div>
@@ -1482,7 +1483,7 @@ const LEAD=3;                          // días mínimos de anticipación
 const MONTHS_AHEAD=12;                 // meses que se pueden ver en el calendario
 const TIPOS=[['boda','Boda'],['cumple','Cumpleaños'],['empresa','Evento de empresa'],['baby','Baby shower'],['venta','Evento de venta'],['otro','Otro']];
 const DURS=[2,3,4,5,6];
-const STEPS=[['fecha','La fecha'],['horario','El horario'],['invitados','El evento'],['menu','El menú'],['resumen','El resumen']];
+const STEPS=[['fecha','La fecha'],['datos','Tus datos'],['horario','El horario'],['invitados','El evento'],['menu','El menú'],['resumen','El resumen']];
 const POWER='un espacio plano de 3 × 2.5 m y 2 tomacorrientes de 120 V, cerca del carrito';
 const WA='https://wa.me/50372107773?text=';
 
@@ -1825,7 +1826,7 @@ function renderSummary(q){
   const tl=CT.t.trim(),ml=CT.e.trim();
   const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[]),...(ml?[`Correo: ${ml}`]:[])].join('\n');
   $('waBtn').href=WA+encodeURIComponent(text);$('spWa').href=$('waBtn').href;
-  $('waBtn').textContent=q.why?'Pedir cotización por WhatsApp':'Mandar cotización por WhatsApp';$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
+  $('waBtn').textContent='Mandar por WhatsApp';$('sendBtn').textContent=q.why?'Pedir cotización especial':'Enviar cotización';$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
   $('holdS').textContent=q.why?'Mandanos lo que llenaste por WhatsApp. Te respondemos con la cotización y te confirmamos la fecha.':'Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
   $('mailBtn').href='mailto:hola@lento.cafe?subject='+encodeURIComponent(`Cotización ${qn} · ${tipoName()}`)+'&body='+encodeURIComponent(text);
   $('copyBtn').dataset.text=text+(q.why||BANCO.numero.startsWith('[')?'':'\n\nDatos para el anticipo:\n'+bankTxt());
@@ -1849,35 +1850,46 @@ const telOk=()=>CT.t.replace(/\D/g,'').length>=8;
 const mailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(CT.e.trim());
 const ctOk=()=>CT.n.trim().length>=2&&telOk()&&mailOk();
 const sentReq=new Set();
+// De dónde llegó la persona (primer contacto): referrer, utm_* y la página de entrada.
+(()=>{try{if(localStorage.getItem('lento-origen'))return;const q=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k=>{const v=q.get(k);if(v)o[k]=v.slice(0,80);});if(q.get('fbclid'))o.fbclid=1;if(q.get('gclid'))o.gclid=1;if(document.referrer){try{const h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)o.ref=h.slice(0,80);}catch(e){}}o.entrada=(location.pathname+location.hash).slice(0,80);o.dia=new Date().toISOString().slice(0,10);localStorage.setItem('lento-origen',JSON.stringify(o));}catch(e){}})();
+const origen=()=>{try{const o=JSON.parse(localStorage.getItem('lento-origen')||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 function payload(){
   const q=quote(),hh=Math.floor(S.start),mm=Math.round((S.start-hh)*60);
-  return {q,p:{lead:CT.lead,codigo:qn,fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.why?'Cotización especial':q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:tipoName(),departamento:muniN(),lugar:(S.dir||'').slice(0,200),nombre:CT.n.trim().slice(0,120),telefono:CT.t.trim().slice(0,20),correo:CT.e.trim().slice(0,160),total:q.why?null:q.tot/100,anticipo:q.why?null:q.dep/100,notas:q.sum.join('\n').slice(0,1500)}};
+  return {q,p:{lead:CT.lead,codigo:qn,etapa:stepList()[step][0],origen:origen(),fecha:S.date,hora_inicio:`${pad(hh)}:${pad(mm)}`,horas:S.h,invitados:S.g,paquete:q.why?'Cotización especial':q.venta?'Evento de venta':P.pk[eff().pk].n,tipo_evento:S.tipo?tipoName():'',departamento:S.muni?muniN():'',lugar:(S.dir||'').slice(0,200),nombre:CT.n.trim().slice(0,120),telefono:CT.t.trim().slice(0,20),correo:CT.e.trim().slice(0,160),total:q.why?null:q.tot/100,anticipo:q.why?null:q.dep/100,notas:q.sum.join('\n').slice(0,1500)}};
 }
-// Guarda la cotización (sin enviar) para darle seguimiento; se actualiza si la persona cambia algo.
-let leadT=null,leadKey='';
-function saveLead(now){
-  if(!CT.open||!ctOk()||!S.date)return;
+// Guarda la cotización desde que la persona deja sus datos, y anota hasta qué paso llegó.
+let leadT=null,leadKey='',sentKey='';
+const keyOf=p=>JSON.stringify({...p,lead:0,codigo:0,etapa:0});
+let lastStage='';
+function saveLead(){
+  if(!ctOk()||!S.date)return;
   clearTimeout(leadT);
-  leadT=setTimeout(()=>{const {p}=payload();const k=JSON.stringify(p);if(k===leadKey)return;leadKey=k;sbRpc('guardar_cotizacion',{p},{keepalive:true}).catch(()=>{leadKey='';});},now?0:1200);
+  const st=stepList()[step][0],now=st!==lastStage;lastStage=st;
+  leadT=setTimeout(()=>{const {p}=payload();if(sentKey&&keyOf(p)===sentKey)return;const k=JSON.stringify(p);if(k===leadKey)return;leadKey=k;sbRpc('guardar_cotizacion',{p},{keepalive:true}).catch(()=>{leadKey='';});},now?0:900);
 }
-function requestHold(){
-  const {q,p}=payload();if(q.why||!S.date||!ctOk()||sentReq.has(qn))return;
-  sentReq.add(qn);clearTimeout(leadT);
-  sbRpc('solicitar_reserva',{p},{keepalive:true}).then(()=>{CT.lead=newLead();leadKey='';saveCT();}).catch(()=>{sentReq.delete(qn);});
+async function requestHold(){
+  const {p}=payload();if(!S.date||!ctOk())throw new Error('datos');
+  if(sentReq.has(qn))return;
+  clearTimeout(leadT);
+  await sbRpc('solicitar_reserva',{p},{keepalive:true});
+  sentReq.add(qn);sentKey=keyOf(p);CT.lead=newLead();leadKey='';saveCT();
 }
-function gateRender(){$('gate').querySelector('#gateB').hidden=CT.open&&ctOk();$('rcW').hidden=!(CT.open&&ctOk());}
-['nombre','tel','correo'].forEach((id,i)=>{const k=['n','t','e'][i];$(id).value=CT[k];$(id).addEventListener('input',e=>{CT[k]=e.target.value.slice(0,160);saveCT();$('gateE').textContent='';gateRender();if(CT.open&&ctOk()){renderSummary(quote());saveLead();}});});
-$('gate').addEventListener('submit',e=>{
-  e.preventDefault();
-  const miss=CT.n.trim().length<2?['nombre','Escribí tu nombre.']:!telOk()?['tel','Escribí tu número de WhatsApp.']:!mailOk()?['correo','Escribí un correo válido.']:null;
-  if(miss){$('gateE').textContent=miss[1];$(miss[0]).focus();return;}
-  CT.open=true;saveCT();gateRender();renderSummary(quote());saveLead(true);
-  $('rcW').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+['nombre','tel','correo'].forEach((id,i)=>{const k=['n','t','e'][i];$(id).value=CT[k];$(id).addEventListener('input',e=>{CT[k]=e.target.value.slice(0,160);saveCT();$('why').textContent='';update();});});
+$('sendBtn').addEventListener('click',async()=>{
+  const b=$('sendBtn'),lbl=b.textContent;$('sendE').textContent='';
+  if(!ctOk()){go(1);return;}
+  b.disabled=true;b.textContent='Enviando…';
+  try{await requestHold();
+    $('sent').hidden=false;$('rsp').hidden=true;$('sentNo').hidden=true;
+    $('sent').querySelector('b').textContent='Recibimos tu cotización';
+    $('sentQ').textContent=qn;$('sentM').textContent='Te escribimos por WhatsApp en menos de 24 horas para confirmar la fecha.';
+    $('sent').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+  }catch(e){$('sendE').textContent='No se pudo enviar. Mandala por WhatsApp o por correo.';}
+  b.disabled=false;b.textContent=lbl;
 });
-gateRender();
 ['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',e=>{
-  if(!ctOk()){e.preventDefault();$('nombre').focus();return;}
-  requestHold();
+  if(!ctOk()){e.preventDefault();go(1);return;}
+  requestHold().catch(()=>{});
   $('sent').hidden=false;$('rsp').hidden=true;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
 $('facts').addEventListener('click',e=>{const b=e.target.closest('.chg');if(!b)return;const i=stepList().findIndex(s=>s[0]===b.dataset.go);if(i>=0)go(i);});
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='Cotización copiada'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar cotización',2200)});
@@ -1887,6 +1899,7 @@ $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await n
 function blockInfo(){
   const id=stepList()[step][0];
   if(id==='fecha'&&!S.date)return ['Elegí un día para seguir.','days'];
+  if(id==='datos'){if(CT.n.trim().length<2)return ['Escribí tu nombre.','nombre'];if(!telOk())return ['Escribí tu número de WhatsApp.','tel'];if(!mailOk())return ['Escribí un correo válido.','correo'];}
   if(id==='horario'&&!fits(S.date,S.start,S.h))return [slotFree(S.date,S.start,S.h)?'Elegí un horario entre 7 a. m. y 10 p. m.':'Ese horario ya está ocupado. Elegí otro.','blk'];
   if(id==='invitados'){
     if(!S.tipo)return ['Elegí qué tipo de evento es.','tipoC'];
@@ -1907,7 +1920,7 @@ function focusMissing(){
 function update(){
   const ss=stepList();if(step>=ss.length)step=ss.length-1;
   const id=ss[step][0];
-  if(id==='resumen')saveLead();
+  saveLead();
   document.querySelectorAll('.bk-pane').forEach(p=>p.hidden=p.dataset.step!==id);
   $('stName').textContent=ss[step][1];$('stNum').textContent=`Paso ${step+1} de ${ss.length}`;
   $('bar').innerHTML=ss.map((x,i)=>`<i class="${i<step?'done':i===step?'on':''}" ${i<step?`data-i="${i}" title="Volver a: ${x[1]}"`:''}></i>`).join('');
@@ -1929,7 +1942,7 @@ function focusPane(){const p=[...document.querySelectorAll('.bk-pane')].find(x=>
 // Cada paso es una entrada del historial: el botón Atrás del teléfono vuelve al paso anterior.
 function go(i,opt={}){
   const prev=step;
-  step=Math.max(0,Math.min(stepList().length-1,i));if(step>2)S.gSet=true;if(stepList()[step][0]!=='invitados')auto3=null;
+  step=Math.max(0,Math.min(stepList().length-1,i));if(step>stepList().findIndex(x=>x[0]==='invitados'))S.gSet=true;if(stepList()[step][0]!=='invitados')auto3=null;
   if(!opt.fromPop&&step!==prev){try{const hs=history.state;if(!hs||typeof hs.lentoStep!=='number')history.replaceState({...(hs&&typeof hs==='object'?hs:{}),lentoStep:prev},'');history.pushState({lentoStep:step},'');}catch(e){}}
   update();const t=$('bk').getBoundingClientRect().top;if(t<0||t>innerHeight*0.6)$('bk').scrollIntoView({behavior:reduce||opt.fromPop?'auto':'smooth',block:'start'});focusPane();
 }

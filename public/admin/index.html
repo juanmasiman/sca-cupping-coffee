@@ -71,6 +71,8 @@ dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
 
   <section id="app" hidden>
     <h1>Reservas</h1>
+    <h2>Embudo, últimos 30 días</h2>
+    <div class="card" id="funnel"></div>
     <div class="tabs" role="group" aria-label="Filtrar por estado">
       <button data-f="activas" aria-pressed="true">Activas</button>
       <button data-f="cotizacion" aria-pressed="false">Sin enviar</button>
@@ -108,6 +110,24 @@ dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
   var ESTADOS = ['cotizacion','solicitud','apartada','confirmada','realizada','cancelada'];
   var NOMBRE_ESTADO = {cotizacion:'sin enviar',solicitud:'solicitud',apartada:'apartada',confirmada:'confirmada',realizada:'realizada',cancelada:'cancelada'};
   var filtro = 'activas', datos = [];
+  var ETAPAS = {datos:'Dejó sus datos', horario:'Eligió horario', invitados:'Datos del evento', menu:'Eligió menú', resumen:'Vio el total', enviada:'Envió la cotización'};
+  var ORDEN = ['datos','horario','invitados','menu','resumen','enviada'];
+  function origenTxt(o){
+    if (!o) return '—';
+    var src = o.utm_source || (o.fbclid ? 'facebook/instagram (anuncio o link)' : '') || o.ref || 'directo';
+    return src + (o.utm_campaign ? ' · ' + o.utm_campaign : '') + (o.entrada && o.entrada !== '/' ? ' · entró a ' + o.entrada : '');
+  }
+  function renderFunnel(){
+    var desde = Date.now() - 30*864e5;
+    var rows = datos.filter(function(r){ return r.etapa && new Date(r.creada).getTime() >= desde; });
+    if (!rows.length) { $('#funnel').innerHTML = '<p class="muted">Todavía no hay cotizaciones con datos.</p>'; return; }
+    var n = ORDEN.map(function(e, i){ return rows.filter(function(r){ return ORDEN.indexOf(r.etapa) >= i; }).length; });
+    var src = {}; rows.forEach(function(r){ var k = origenTxt(r.origen).split(' · ')[0]; src[k] = (src[k] || 0) + 1; });
+    $('#funnel').innerHTML = '<table style="width:100%;border-collapse:collapse;font:14px/1.6 var(--doc)">' + ORDEN.map(function(e, i){
+      var pct = Math.round(n[i] / n[0] * 100);
+      return '<tr><td style="padding:4px 8px 4px 0">' + esc(ETAPAS[e]) + '</td><td style="width:55%"><div style="height:14px;background:var(--ink);width:' + pct + '%"></div></td><td style="text-align:right;padding-left:8px;white-space:nowrap">' + n[i] + ' · ' + pct + '%</td></tr>';
+    }).join('') + '</table><p class="muted" style="margin:10px 0 0;font-size:13px">De dónde vienen: ' + esc(Object.keys(src).map(function(k){ return k + ' ' + src[k]; }).join(' · ')) + '</p>';
+  }
 
   async function api(path, opts){
     opts = opts || {};
@@ -163,6 +183,8 @@ dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
         + '<dt>Correo</dt><dd>' + esc(r.correo || '—') + '</dd>'
         + '<dt>Lugar</dt><dd>' + esc(r.lugar || '—') + '</dd>'
         + '<dt>Notas del cliente</dt><dd>' + esc(r.notas_cliente || '—') + '</dd>'
+        + '<dt>Llegó hasta</dt><dd>' + esc(ETAPAS[r.etapa] || r.etapa || '—') + '</dd>'
+        + '<dt>Origen</dt><dd>' + esc(origenTxt(r.origen)) + '</dd>'
         + '<dt>Recibida</dt><dd>' + esc(new Date(r.creada).toLocaleString('es-SV')) + '</dd></dl>'
         + '<div class="grid2">'
         + '<div><label>Estado</label><select data-k="estado">' + ESTADOS.map(function(e){ return '<option value="' + e + '"' + (e === r.estado ? ' selected' : '') + '>' + NOMBRE_ESTADO[e] + '</option>'; }).join('') + '</select></div>'
@@ -183,7 +205,7 @@ dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
     msg('');
     try {
       datos = await api('/rest/v1/reservas?select=*&order=fecha.asc,hora_inicio.asc') || [];
-      render();
+      render(); renderFunnel();
       var b = await api('/rest/v1/bloqueos?select=*&order=fecha.asc') || [];
       $('#blocks').innerHTML = b.length ? b.map(function(x){
         return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--rule);padding:6px 0"><span>'
