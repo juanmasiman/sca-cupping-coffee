@@ -50,6 +50,23 @@ dt{color:var(--string)}dd{margin:0;overflow-wrap:anywhere}
 input,select,textarea{font-size:16px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font:700 12px/1.6 var(--doc);padding:1px 8px;border:1px solid var(--rule);border-radius:2px;background:var(--paper)}
+.chip.pago-no{border-color:var(--ink);background:#fff}.chip.pago-ant{background:var(--nota)}.chip.pago-ok{background:var(--matcha)}.chip.pronto{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hoja{border-top:1px solid var(--rule);margin-top:14px;padding-top:6px}
+.hoja h3{font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px;color:var(--string)}
+.pack{width:100%;border-collapse:collapse;font:14px/1.5 var(--doc)}
+.pack td{border-top:1px solid var(--rule);padding:6px 6px 6px 0;vertical-align:top}
+.pack td.q{text-align:right;white-space:nowrap;font-weight:700}
+.pack input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--ink)}
+.pack tr.on td:not(:first-child){text-decoration:line-through;color:var(--string)}
+.sched{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font:14px/1.6 var(--doc)}
+.com{border-left:3px solid var(--rule);padding:4px 0 4px 10px;margin:6px 0;font:14px/1.5 var(--doc)}
+.com small{color:var(--string);display:block}
+button.danger{box-shadow:none;border-color:var(--string);color:var(--string)}
+@media print{header,#msg,h1,h2,#funnel,.tabs,#f-block,#blocks,.noprint,summary{display:none!important}
+ body.imprimir article:not(.imp){display:none} body.imprimir article.imp details{display:block} .card{border:0;padding:0} main{padding:0}}
 </style>
 </head>
 <body>
@@ -83,9 +100,11 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
       <button data-f="solicitud" aria-pressed="false">Solicitudes</button>
       <button data-f="apartada" aria-pressed="false">Apartadas</button>
       <button data-f="confirmada" aria-pressed="false">Confirmadas</button>
+      <button data-f="cobrar" aria-pressed="false">Por cobrar</button>
       <button data-f="pasadas" aria-pressed="false">Pasadas y canceladas</button>
       <button id="reload" type="button">Actualizar</button>
     </div>
+    <div class="row noprint" style="margin:0 0 12px"><label for="orden" style="margin:0">Ordenar por</label><select id="orden" style="width:auto"><option value="evento">Fecha del evento</option><option value="enviada">Más recientes primero</option></select></div>
     <div id="list"></div>
 
     <h2>Bloquear horario</h2>
@@ -113,7 +132,7 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
   var money = function(n){ return n == null ? '—' : '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var ESTADOS = ['cotizacion','solicitud','apartada','confirmada','realizada','cancelada'];
   var NOMBRE_ESTADO = {cotizacion:'sin enviar',solicitud:'solicitud',apartada:'apartada',confirmada:'confirmada',realizada:'realizada',cancelada:'cancelada'};
-  var filtro = 'activas', datos = [];
+  var filtro = 'activas', datos = [], abiertos = {};
   var ETAPAS = {datos:'Dejó sus datos', horario:'Eligió horario', invitados:'Datos del evento', menu:'Eligió menú', resumen:'Vio el total', enviada:'Envió la cotización'};
   var ORDEN = ['datos','horario','invitados','menu','resumen','enviada'];
   function origenTxt(o){
@@ -166,41 +185,166 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
     return r.correo ? 'mailto:' + encodeURIComponent(r.correo) + '?subject=' + encodeURIComponent('Tu cotización LENTO! ' + r.codigo) + '&body=' + encodeURIComponent(recordatorioTxt(r) + '\n\nLENTO!\nWhatsApp +503 7210 7773 · lento.cafe') : '';
   }
 
+  /* ---------- Cuentas del evento ---------- */
+  var DIA = 864e5;
+  function hoyISO(){ var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
+  function diasA(f){ return Math.round((new Date(f + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / DIA); }
+  function faltan(f){
+    var n = diasA(f);
+    return n === 0 ? 'hoy' : n === 1 ? 'mañana' : n > 1 ? 'en ' + n + ' días' : n === -1 ? 'ayer' : 'hace ' + (-n) + ' días';
+  }
+  function hace(ts){
+    var m = Math.round((Date.now() - new Date(ts)) / 6e4);
+    if (m < 60) return 'hace ' + Math.max(1, m) + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h';
+    var d = Math.round(h / 24); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+  }
+  function corta(ts){ return new Date(ts).toLocaleString('es-SV',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }
+  function pago(r){
+    if (r.reembolso) return ['Reembolsado','pago-ant'];
+    if (r.pago_final_recibido) return ['Pagado completo','pago-ok'];
+    if (r.anticipo_recibido) return ['Anticipo pagado · falta ' + money(Math.max(0,(r.total||0)-(r.anticipo||0))),'pago-ant'];
+    return ['Sin pago','pago-no'];
+  }
+  function menuDe(r){
+    var m = (r.cotizacion && r.cotizacion.menu) || null;
+    if (m) return m;
+    var pk = /LENTÍSIMO/.test(r.paquete||'') ? 'firma' : /MÁS LENTO/.test(r.paquete||'') ? 'especial' : 'clasico';
+    return { pk: pk, matcha: pk !== 'clasico', personalizadas: pk !== 'clasico' ? 1 : 0, filtrado: pk === 'firma', vasos: pk === 'firma', cold_brew: 0, almendra: false, avena: false, otra: '', supuesto: true };
+  }
+  function hm(min){ min = ((min % 1440) + 1440) % 1440; var h = Math.floor(min/60), m = min % 60; return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' a. m.' : ' p. m.'); }
+  function cercano(r){ return /San Salvador|La Libertad/i.test(r.departamento || ''); }
+
+  /* Lista de empaque. Supuestos de la industria (Flashquotes, Grindkit):
+     1 bebida por invitado hasta 2 h, 1.4 hasta 4 h, 1.7 más; nunca menos de
+     35 bebidas por barista-hora. Dosis 18 g; latte 180 ml, cappuccino 140 ml;
+     matcha 3 g; 40 % de las bebidas con hielo. */
+  var SUP = { porHora:[[2,1.0],[4,1.4],[99,1.7]], minBH:35, dosis:18, latte:180, capp:140, matchaG:3, hielo:0.4, hieloKg:0.2, merma:1.1 };
+  function empaque(r){
+    var m = menuDe(r), g = Number(r.invitados)||0, h = Number(r.horas)||2, b = g > 75 ? 2 : 1;
+    var rate = SUP.porHora.filter(function(x){ return h <= x[0]; })[0][1];
+    var D = Math.ceil(Math.max(g * rate, SUP.minBH * b * h));
+    var sh = { esp:.10, ame:.20, lat:.45, cap:.25, mat:0, per:0 };
+    if (m.matcha) { sh.mat = .15; sh.lat -= .15; }
+    if (m.personalizadas) { sh.per = .10; sh.lat -= .05; sh.cap -= .05; }
+    var n = {}; Object.keys(sh).forEach(function(k){ n[k] = Math.round(D * sh[k]); });
+    var espDrinks = n.esp + n.ame + n.lat + n.cap + n.per;
+    var cafeG = Math.ceil((espDrinks * SUP.dosis * 1.08 + 250) / 50) * 50;
+    var lecheMl = (n.lat * SUP.latte + n.cap * SUP.capp + n.mat * SUP.latte + n.per * SUP.latte) * SUP.merma;
+    var veg = [m.almendra && 'almendra', m.avena && 'avena', m.otra].filter(Boolean);
+    var vegL = veg.length ? lecheMl * 0.2 / 1000 : 0, vacaL = lecheMl / 1000 - vegL;
+    var fil = m.filtrado ? Math.ceil(g * 0.3 * 0.24 * 10) / 10 : 0;
+    var heladas = Math.round((n.ame + n.lat + n.mat + n.per) * SUP.hielo);
+    var calientes = D - heladas;
+    var L = function(x){ return Math.ceil(x * 2) / 2 + ' L'; };
+    var it = [
+      ['cafe','Café en grano para espresso', (cafeG/1000).toFixed(2).replace(/0$/,'') + ' kg', espDrinks + ' bebidas × 18 g, más 250 g para calibrar'],
+      fil ? ['cafef','Café para filtrado', Math.ceil(fil * 60 / 50) * 50 + ' g', fil + ' L en termo, a 60 g por litro'] : null,
+      fil ? ['termos','Termos para filtrado', Math.ceil(fil / 2.2) + '', 'de 2.2 L'] : null,
+      ['entera','Leche entera', L(vacaL * 0.7), ''],
+      ['deslac','Leche deslactosada', L(vacaL * 0.3), ''],
+      veg.length ? ['veg','Leche vegetal: ' + veg.join(', '), L(vegL), veg.length > 1 ? 'repartida entre ' + veg.length : ''] : null,
+      m.matcha ? ['matcha','Matcha', Math.ceil(n.mat * SUP.matchaG * 1.1) + ' g', n.mat + ' bebidas × 3 g'] : null,
+      m.cold_brew ? ['cb','Cold brew en botella', m.cold_brew + '', 'botellas'] : null,
+      ['hielo','Hielo', Math.ceil(heladas * SUP.hieloKg * 1.2) + ' kg', heladas + ' bebidas con hielo'],
+      ['vcal','Vasos calientes con tapa', Math.ceil(calientes * 1.1 + (fil ? g * 0.3 : 0)) + '', m.vasos ? 'impresos con logo' : ''],
+      ['vfri','Vasos fríos con tapa', Math.ceil(heladas * 1.1) + '', m.vasos ? 'impresos con logo' : ''],
+      ['pajillas','Pajillas', Math.ceil(heladas * 1.1) + '', ''],
+      ['serv','Servilletas y paletas', Math.ceil(D * 1.2) + '', ''],
+      ['agua','Agua para la máquina', L(n.ame * 0.2 + 10), 'americanos más 10 L de base'],
+      m.personalizadas ? ['jarabes','Jarabes y cold foam de la bebida personalizada', 'revisar', ''] : null
+    ].filter(Boolean);
+    var eq = ['Linea Mini R','Anfim Luna','PUQpress Pro','Portafiltros y canastas','Jarras de leche','Báscula y termómetro','Extensiones y regletas (2 tomacorrientes de 120 V)','Tanque de agua y bomba','Hielera','Trapos, toallas y basurero','Menú del carrito','Delantales']
+      .map(function(x, i){ return ['eq' + i, x, '', '']; });
+    if (r.tipo_evento && /venta/i.test(r.tipo_evento)) eq.push(['eqpos','Terminal de pago y cambio','','']);
+    return { D: D, b: b, rate: rate, n: n, it: it, eq: eq, supuesto: m.supuesto };
+  }
+  function tablaPack(r, rows){
+    var e = r.empaque || {};
+    return '<table class="pack">' + rows.map(function(x){
+      var on = !!e[x[0]];
+      return '<tr class="' + (on ? 'on' : '') + '"><td style="width:30px"><input type="checkbox" data-pk="' + esc(x[0]) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(x[1]) + '"' + ('empaque' in r ? '' : ' disabled') + '></td><td>' + esc(x[1]) + (x[3] ? '<br><span class="muted" style="font-size:12px">' + esc(x[3]) + '</span>' : '') + '</td><td class="q">' + esc(x[2]) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  function lugarQ(r){ return [r.lugar, r.departamento, 'El Salvador'].filter(Boolean).join(', '); }
+  function hoja(r){
+    var p = empaque(r), ini = (function(t){ t = (t || '00:00').split(':'); return +t[0]*60 + +t[1]; })(r.hora_inicio), fin = ini + Number(r.horas) * 60;
+    var viaje = cercano(r) ? 60 : 120;
+    var q = encodeURIComponent(lugarQ(r));
+    var maps = r.mapa || ('https://www.google.com/maps/search/?api=1&query=' + q);
+    var waze = 'https://waze.com/ul?q=' + q + '&navigate=yes';
+    var coms = (r.comentarios || []).slice().reverse();
+    return '<div class="hoja">'
+      + '<h3>Cómo llegar</h3><p style="margin:0 0 8px;font:14px/1.5 var(--doc)">' + esc(r.lugar || 'Sin dirección') + ' · ' + esc(r.departamento || '') + '</p>'
+      + '<div class="row noprint"><a class="btnlink" href="' + esc(maps) + '" target="_blank" rel="noopener">Abrir en Google Maps</a><a class="btnlink" href="' + esc(waze) + '" target="_blank" rel="noopener">Abrir en Waze</a></div>'
+      + '<h3>Horario del día</h3><div class="sched">'
+      + '<span>' + hm(ini - 60 - viaje) + '</span><span>Salir de bodega (' + (cercano(r) ? 'aprox. 1 h de camino' : 'aprox. 2 h de camino, confirmá') + ')</span>'
+      + '<span>' + hm(ini - 60) + '</span><span>Llegar y montar</span>'
+      + '<span>' + hm(ini) + '</span><span>Empieza el servicio</span>'
+      + '<span>' + hm(fin) + '</span><span>Termina el servicio</span>'
+      + '<span>' + hm(fin + 45) + '</span><span>Desmontado y saliendo</span></div>'
+      + '<h3>Lista de empaque</h3><p class="muted" style="margin:0 0 6px;font-size:13px">' + p.D + ' bebidas (' + esc(r.invitados) + ' personas × ' + p.rate + ', mínimo 35 por barista-hora) · ' + p.b + ' barista' + (p.b > 1 ? 's' : '') + (p.supuesto ? ' · menú supuesto por el paquete, la cotización no traía detalle' : '') + '</p>'
+      + tablaPack(r, p.it)
+      + '<h3>Equipo</h3>' + tablaPack(r, p.eq)
+      + '<h3>Comentarios</h3>'
+      + (coms.length ? coms.map(function(c){ return '<div class="com">' + esc(c.x) + '<small>' + esc(corta(c.t)) + (c.a ? ' · ' + esc(c.a) : '') + '</small></div>'; }).join('') : '<p class="muted" style="margin:0">Sin comentarios.</p>')
+      + ('comentarios' in r ? '<div class="noprint"><label>Agregar comentario</label><textarea data-com rows="2" placeholder="Ej.: el contacto llega a las 2, entrada por el portón de atrás"></textarea><div class="row" style="margin-top:8px"><button data-act="com">Agregar</button></div></div>' : '')
+      + '</div>';
+  }
+
   function render(){
-    var hoy = new Date().toISOString().slice(0,10);
+    var hoy = hoyISO();
     var rows = datos.filter(function(r){
       if (filtro === 'activas') return ['solicitud','apartada','confirmada'].indexOf(r.estado) >= 0 && r.fecha >= hoy;
       if (filtro === 'pasadas') return r.estado === 'cancelada' || r.estado === 'realizada' || r.fecha < hoy;
+      if (filtro === 'cobrar') return ['solicitud','apartada','confirmada','realizada'].indexOf(r.estado) >= 0 && !r.pago_final_recibido && !r.reembolso;
       return r.estado === filtro;
     });
+    var orden = $('#orden').value;
+    rows.sort(orden === 'enviada'
+      ? function(a, b){ return new Date(b.enviada || b.creada) - new Date(a.enviada || a.creada); }
+      : function(a, b){ return (a.fecha + a.hora_inicio).localeCompare(b.fecha + b.hora_inicio); });
     if (!rows.length) { $('#list').innerHTML = '<p class="muted">No hay reservas en esta vista.</p>'; return; }
     $('#list').innerHTML = rows.map(function(r){
-      var link = wa(r);
+      var link = wa(r), pg = pago(r), dd = diasA(r.fecha), tienePagos = 'pago_final_recibido' in r;
+      var env = r.estado === 'cotizacion' ? 'Sin enviar · cotizó ' + hace(r.actualizada || r.creada) : 'Enviada ' + hace(r.enviada || r.creada) + ' · ' + corta(r.enviada || r.creada);
+      var abierto = abiertos[r.id] ? ' open' : '';
       return '<article class="card" data-id="' + esc(r.id) + '"><div class="res">'
         + '<div class="when">' + esc(fechaLarga(r.fecha, r.hora_inicio)) + '<br><span class="muted">' + esc(r.horas) + ' h · ' + esc(r.invitados) + ' personas</span></div>'
         + '<div><span class="who">' + esc(r.nombre || 'Sin nombre') + '</span> · ' + esc(r.tipo_evento || '') + '<br>'
         + '<span class="muted">' + esc(r.codigo) + ' · ' + esc(r.paquete || '') + ' · ' + esc(r.departamento || '') + '</span><br>'
-        + 'Total ' + esc(money(r.total)) + ' · Anticipo ' + esc(money(r.anticipo)) + (r.anticipo_recibido ? ' · recibido ' + esc(r.anticipo_recibido) : '') + '</div>'
+        + 'Total ' + esc(money(r.total)) + ' · Anticipo ' + esc(money(r.anticipo))
+        + '<div class="chips"><span class="chip' + (dd >= 0 && dd <= 7 ? ' pronto' : '') + '">Evento ' + esc(faltan(r.fecha)) + '</span><span class="chip">' + esc(env) + '</span>' + (r.estado !== 'cotizacion' ? '<span class="chip ' + pg[1] + '">' + esc(pg[0]) + '</span>' : '') + '</div></div>'
         + '<div><span class="tag ' + esc(r.estado) + '">' + esc(NOMBRE_ESTADO[r.estado] || r.estado) + '</span>' + (r.recordatorio ? '<br><span class="muted" style="font-size:12px">recordatorio ' + esc(r.recordatorio) + '</span>' : '') + '</div></div>'
-        + '<details><summary>Detalle y cambios</summary>'
+        + '<details' + abierto + '><summary>Hoja del evento</summary>'
         + '<dl><dt>Teléfono</dt><dd>' + esc(r.telefono || '—') + (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</dd>'
         + '<dt>Correo</dt><dd>' + esc(r.correo || '—') + '</dd>'
-        + '<dt>Lugar</dt><dd>' + esc(r.lugar || '—') + '</dd>'
-        + '<dt>Notas del cliente</dt><dd>' + esc(r.notas_cliente || '—') + '</dd>'
+        + (r.contacto_dia ? '<dt>Contacto del día</dt><dd>' + esc(r.contacto_dia) + '</dd>' : '')
+        + '<dt>Notas del cliente</dt><dd style="white-space:pre-line">' + esc(r.notas_cliente || '—') + '</dd>'
         + '<dt>Llegó hasta</dt><dd>' + esc(ETAPAS[r.etapa] || r.etapa || '—') + '</dd>'
         + '<dt>Origen</dt><dd>' + esc(origenTxt(r.origen)) + '</dd>'
-        + '<dt>Recibida</dt><dd>' + esc(new Date(r.creada).toLocaleString('es-SV')) + '</dd></dl>'
-        + '<div class="grid2">'
+        + '<dt>Primera vez</dt><dd>' + esc(new Date(r.creada).toLocaleString('es-SV')) + '</dd>'
+        + (r.enviada ? '<dt>Enviada</dt><dd>' + esc(new Date(r.enviada).toLocaleString('es-SV')) + '</dd>' : '') + '</dl>'
+        + hoja(r)
+        + '<h3 class="noprint" style="font:700 13px/1 var(--doc);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 4px;color:var(--string)">Cambios y pagos</h3>'
+        + '<div class="grid2 noprint">'
         + '<div><label>Estado</label><select data-k="estado">' + ESTADOS.map(function(e){ return '<option value="' + e + '"' + (e === r.estado ? ' selected' : '') + '>' + NOMBRE_ESTADO[e] + '</option>'; }).join('') + '</select></div>'
         + '<div><label>Fecha</label><input type="date" data-k="fecha" value="' + esc(r.fecha) + '"></div>'
         + '<div><label>Hora de inicio</label><input type="time" data-k="hora_inicio" value="' + esc((r.hora_inicio || '').slice(0,5)) + '"></div>'
         + '<div><label>Horas</label><input type="number" step="0.5" min="1" max="12" data-k="horas" value="' + esc(r.horas) + '"></div>'
         + '<div><label>Anticipo recibido</label><input type="date" data-k="anticipo_recibido" value="' + esc(r.anticipo_recibido || '') + '"></div>'
+        + (tienePagos ? '<div><label>Pago final recibido</label><input type="date" data-k="pago_final_recibido" value="' + esc(r.pago_final_recibido || '') + '"></div>'
+          + '<div><label>Reembolso</label><input type="date" data-k="reembolso" value="' + esc(r.reembolso || '') + '"></div>'
+          + '<div><label>Referencia de pago</label><input data-k="pago_ref" maxlength="120" value="' + esc(r.pago_ref || '') + '" placeholder="N.º de transferencia"></div>'
+          + '<div><label>Contacto del día</label><input data-k="contacto_dia" maxlength="160" value="' + esc(r.contacto_dia || '') + '" placeholder="Nombre y teléfono"></div>'
+          + '<div><label>Link de ubicación</label><input data-k="mapa" type="url" maxlength="500" value="' + esc(r.mapa || '') + '" placeholder="Pin de Google Maps o Waze"></div>' : '')
         + '</div>'
-        + '<label>Notas internas</label><textarea data-k="notas_internas" rows="3">' + esc(r.notas_internas || '') + '</textarea>'
-        + '<div class="row" style="margin-top:12px"><button class="solid" data-act="save">Guardar</button>'
+        + '<label class="noprint">Notas internas</label><textarea class="noprint" data-k="notas_internas" rows="3">' + esc(r.notas_internas || '') + '</textarea>'
+        + '<div class="row noprint" style="margin-top:12px"><button class="solid" data-act="save">Guardar</button>'
         + (r.estado === 'solicitud' ? '<button data-act="hold">Anticipo recibido: apartar</button>' : '')
         + (r.estado === 'cotizacion' ? (waRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(waRec(r)) + '" target="_blank" rel="noopener">Recordatorio por WhatsApp</a>' : '') + (mailRec(r) ? '<a class="btnlink" data-rec="1" href="' + esc(mailRec(r)) + '">Recordatorio por correo</a>' : '') : '')
+        + '<button data-act="print">Imprimir hoja</button>'
+        + (['cotizacion','solicitud','cancelada'].indexOf(r.estado) >= 0 ? '<button class="danger" data-act="del">Borrar</button>' : '')
         + '</div></details></article>';
     }).join('');
   }
@@ -223,9 +367,28 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 
   $('#list').addEventListener('click', async function(ev){
     var btn = ev.target.closest('button[data-act]'); if (!btn) return;
-    var card = btn.closest('article'), id = card.getAttribute('data-id'), patch = {};
+    var card = btn.closest('article'), id = card.getAttribute('data-id'), patch = {}, act = btn.getAttribute('data-act');
+    var r = datos.filter(function(x){ return x.id === id; })[0];
+    var url = '/rest/v1/reservas?id=eq.' + encodeURIComponent(id);
+    if (act === 'print') {
+      card.querySelector('details').open = true; card.classList.add('imp'); document.body.classList.add('imprimir');
+      window.print(); setTimeout(function(){ card.classList.remove('imp'); document.body.classList.remove('imprimir'); }, 500); return;
+    }
+    if (act === 'del') {
+      if (!confirm('¿Borrar la cotización ' + r.codigo + ' de ' + (r.nombre || 'sin nombre') + '? No se puede deshacer.')) return;
+      btn.disabled = true;
+      try { await api(url, { method:'DELETE', headers:{ Prefer:'return=minimal' } }); delete abiertos[id]; msg('Borrada.'); await load(); } catch(e) { msg(e.message); btn.disabled = false; }
+      return;
+    }
+    if (act === 'com') {
+      var t = card.querySelector('[data-com]').value.trim(); if (!t) return;
+      var u = A.user && A.user();
+      btn.disabled = true;
+      try { await api(url, { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ comentarios: (r.comentarios || []).concat([{ t: new Date().toISOString(), a: u && u.email || '', x: t.slice(0, 1000) }]) }) }); await load(); } catch(e) { msg(e.message); btn.disabled = false; }
+      return;
+    }
     card.querySelectorAll('[data-k]').forEach(function(el){ patch[el.getAttribute('data-k')] = el.value === '' ? null : el.value; });
-    if (btn.getAttribute('data-act') === 'hold') { patch.estado = 'apartada'; if (!patch.anticipo_recibido) patch.anticipo_recibido = new Date().toISOString().slice(0,10); }
+    if (act === 'hold') { patch.estado = 'apartada'; if (!patch.anticipo_recibido) patch.anticipo_recibido = new Date().toISOString().slice(0,10); }
     btn.disabled = true;
     try {
       await api('/rest/v1/reservas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify(patch) });
@@ -238,6 +401,20 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
     var id = a.closest('article').getAttribute('data-id');
     api('/rest/v1/reservas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ recordatorio: new Date().toISOString().slice(0,10) }) }).then(load).catch(function(){});
   });
+
+
+  $('#list').addEventListener('change', async function(ev){
+    var cb = ev.target.closest('input[data-pk]'); if (!cb) return;
+    var id = cb.closest('article').getAttribute('data-id'), r = datos.filter(function(x){ return x.id === id; })[0];
+    var e = Object.assign({}, r.empaque || {}); if (cb.checked) e[cb.getAttribute('data-pk')] = true; else delete e[cb.getAttribute('data-pk')];
+    r.empaque = e; cb.closest('tr').classList.toggle('on', cb.checked);
+    try { await api('/rest/v1/reservas?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{ Prefer:'return=minimal' }, body: JSON.stringify({ empaque: e }) }); } catch(err) { msg(err.message); }
+  });
+  $('#list').addEventListener('toggle', function(ev){
+    var d = ev.target; if (d.tagName !== 'DETAILS') return;
+    var id = d.closest('article').getAttribute('data-id'); if (d.open) abiertos[id] = 1; else delete abiertos[id];
+  }, true);
+  $('#orden').addEventListener('change', render);
 
   $('#blocks').addEventListener('click', async function(ev){
     var b = ev.target.closest('button[data-del]'); if (!b) return;
