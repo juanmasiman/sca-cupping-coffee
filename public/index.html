@@ -1565,7 +1565,7 @@ const LEAD=3;                          // días mínimos de anticipación
 const MONTHS_AHEAD=12;                 // meses que se pueden ver en el calendario
 const TIPOS=[['boda','Boda'],['cumple','Cumpleaños'],['empresa','Evento de empresa'],['baby','Baby shower'],['venta','Evento de venta'],['otro','Otro']];
 const DURS=[2,3,4,5,6];
-const STEPS=[['fecha','La fecha'],['datos','Tus datos'],['horario','El horario'],['invitados','El evento'],['menu','El menú'],['resumen','El resumen']];
+const STEPS=[['fecha','La fecha'],['datos','Tus datos'],['invitados','El evento'],['horario','El horario'],['menu','El menú'],['resumen','El resumen']];
 const POWER='un espacio plano de 3 × 2.5 m y 2 tomacorrientes de 120 V, cerca del carrito';
 const WA='https://wa.me/50372107773?text=';
 
@@ -1718,7 +1718,7 @@ function renderTime(){
   document.querySelectorAll('input[name=dur]').forEach(i=>{i.checked=+i.value===S.h;});
   const xk=S.gSet&&S.g<=MAXQ;
   DURS.forEach(h=>{if(h>2)$('dx-'+h).textContent=xk?`+${money(xHour()*(h-2))}`:`+${h-2} h extra`;});
-  $('hx').textContent=xk?`Cada hora extra: ${money(xHour())} para ${S.g} personas, IVA incluido.`:`Cada hora extra: desde ${money(Math.round(P.extraHourMin*(1+P.iva)))}, IVA incluido. El precio exacto depende de cuántas personas van.`;
+  $('hx').textContent=S.g>MAXQ?'Las horas extra van en tu cotización especial.':xk?`Cada hora extra: ${money(xHour())} para ${S.g} personas, IVA incluido.`:`Cada hora extra: desde ${money(Math.round(P.extraHourMin*(1+P.iva)))}, IVA incluido. El precio exacto depende de cuántas personas van.`;
   if(!S.date)return;
   $('tDay').textContent=fmtLong(S.date);
   const ok=fits(S.date,S.start,S.h);

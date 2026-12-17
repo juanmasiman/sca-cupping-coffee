@@ -155,7 +155,7 @@ details.sub pre{white-space:pre-wrap;font:13px/1.5 var(--doc);background:var(--p
   var NOMBRE_ESTADO = {cotizacion:'sin enviar',solicitud:'solicitud',apartada:'apartada',confirmada:'confirmada',realizada:'realizada',cancelada:'cancelada'};
   var filtro = 'activas', datos = [], abiertos = {};
   var ETAPAS = {datos:'Dejó sus datos', horario:'Eligió horario', invitados:'Datos del evento', menu:'Eligió menú', resumen:'Vio el total', enviada:'Envió la cotización'};
-  var ORDEN = ['datos','horario','invitados','menu','resumen','enviada'];
+  var ORDEN = ['datos','invitados','horario','menu','resumen','enviada'];
   function origenTxt(o){
     if (!o) return '—';
     var src = o.utm_source || (o.fbclid ? 'facebook/instagram (anuncio o link)' : '') || o.ref || 'directo';
