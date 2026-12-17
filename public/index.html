@@ -881,7 +881,10 @@ body.incot .bk-top{top:0}
 .qd button:active{transform:translateY(3px);box-shadow:none}
 .qd small{font:700 11px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase}
 .qd b{font:800 28px/1 var(--disp);font-stretch:75%}
-.qd-o{margin-top:6px}
+.qd-o{justify-self:stretch;min-height:48px;padding:0 14px;background:transparent;color:var(--ink);border:2px dashed var(--ink);border-radius:2px;font:700 14px/1 var(--doc);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.qd-o:hover{background:var(--paper)}
+.boleto .stub{border-bottom:0}
+.boleto .stub::before,.boleto .stub::after{display:none}
 .gate{margin:18px 0 22px;padding:18px;border:2px solid var(--ink);background:var(--paper);border-radius:2px;display:grid;gap:12px}
 .gate-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gate input{display:block;width:100%;min-height:50px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink);font:400 17px/1 var(--doc)}
@@ -914,8 +917,7 @@ body.incot .bk-top{top:0}
     <h1 id="h-hero" class="wide">Café de especialidad, en tu evento.</h1>
     <p class="lede">Llevamos el carrito, una La Marzocco Linea Mini R y baristas de café de especialidad. Tus invitados piden lo que quieran del menú, cuantas veces quieran, mientras dure el servicio.</p>
     <form class="hq boleto" id="hq" novalidate>
-      <div class="stub"><span class="lbl" id="hqL">¿Cuándo es tu evento?</span><div class="qd" id="hqC" role="group" aria-labelledby="hqL"></div><label class="lbl qd-o" for="hqd">O elegí otra fecha</label><input type="date" id="hqd" aria-describedby="hqe"><span class="hq-err" id="hqe" role="alert"></span></div>
-      <div class="go"><button class="btn solid" type="submit">Ver precio</button></div>
+      <div class="stub"><span class="lbl" id="hqL">¿Cuándo es tu evento?</span><div class="qd" id="hqC" role="group" aria-labelledby="hqL"></div><button type="button" class="qd-o" id="hqO">Otra fecha →</button><input type="hidden" id="hqd"><span class="hq-err" id="hqe" role="alert"></span></div>
     </form>
     <a class="more" href="#bebidas">O mirá primero el menú</a>
   </div>
@@ -1960,7 +1962,7 @@ $('hqd').min=ymd(minD);$('hqd').max=ymd(maxD);
   for(let d=new Date(minD);out.length<4&&d<=maxD;d=addDays(d,1)){if(d.getDay()!==6)continue;const v=ymd(d);if(FERIADOS.has(v.slice(5))||FERIADOS.has(v))continue;out.push(d);}
   $('hqC').innerHTML=out.map(d=>`<button type="button" data-d="${ymd(d)}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`).join('');
   $('hqC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('hqd').value=b.dataset.d;$('hq').requestSubmit?$('hq').requestSubmit():$('hq').dispatchEvent(new Event('submit',{cancelable:true}));});
-  $('hqd').addEventListener('change',()=>{if($('hqd').value&&/^\d{4}-\d{2}-\d{2}$/.test($('hqd').value))($('hq').requestSubmit?$('hq').requestSubmit():$('hq').dispatchEvent(new Event('submit',{cancelable:true})));});
+  $('hqO').addEventListener('click',()=>{go(0);const c=$('cotizar');c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setTimeout(()=>{const d=$('days').querySelector('.day:not([disabled])');if(d)d.focus({preventScroll:true});},reduce?0:500);});
 })();
 $('hq').addEventListener('submit',e=>{
   e.preventDefault();const v=$('hqd').value;let msg=null,to=0;$('hqe').textContent='';
