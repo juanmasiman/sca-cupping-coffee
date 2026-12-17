@@ -1072,7 +1072,7 @@ body.incot .bk-top{top:0}
         <dl><dt>Qué es</dt><dd>otro tipo de bebida en tu menú</dd><dt>Ejemplos</dt><dd>tiramisú, pistacho, caramelo salado</dd><dt>Con</dt><dd>cold foam</dd></dl>
       </article>
       <article class="drink rv cbw">
-        <div class="cupbox"><span class="tape" style="background:var(--sd)">En botella</span><img src="/img/bebidas/cold-brew.webp" width="400" height="400" alt="Botella de cold brew con etiqueta de papel" loading="lazy" decoding="async"></div>
+        <div class="cupbox"><span class="tape" style="background:var(--sd)">En botella</span><img src="/img/bebidas/cold-brew.webp" width="400" height="400" alt="Botella de cold brew LENTO! con cinta negra en la tapa" loading="lazy" decoding="async"></div>
         <h3>Cold brew</h3>
         <ul class="layers" aria-label="Capas"><li><i style="background:#2E2924"></i>Café infusionado en frío</li></ul>
         <dl><dt>Botella</dt><dd>250 ml</dd><dt>Servido</dt><dd>frío</dd></dl>
@@ -1169,9 +1169,9 @@ body.incot .bk-top{top:0}
         <h3>¿A quién le mandamos la cotización?</h3>
         <p class="sub">Con estos datos guardamos tu cotización y te confirmamos la fecha.</p>
         <div class="gate gate-f">
-          <div><label class="fl" for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="name" maxlength="120" required></div>
-          <div><label class="fl" for="tel">WhatsApp</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" required></div>
-          <div><label class="fl" for="correo">Correo</label><input type="email" id="correo" autocomplete="email" maxlength="160" required></div>
+          <div><label class="fl" for="nombre">Nombre</label><input type="text" id="nombre" data-clarity-mask="true" autocomplete="name" maxlength="120" required></div>
+          <div><label class="fl" for="tel">WhatsApp</label><input type="tel" id="tel" data-clarity-mask="true" autocomplete="tel" inputmode="tel" placeholder="7000 0000" maxlength="20" required></div>
+          <div><label class="fl" for="correo">Correo</label><input type="email" id="correo" data-clarity-mask="true" autocomplete="email" maxlength="160" required></div>
         </div>
         <p class="gate-n">Usamos tus datos solo para darle seguimiento a tu cotización.</p>
       </div>
@@ -1400,6 +1400,7 @@ body.incot .bk-top{top:0}
 </a>
 </aside>
 
+<script src="/shared/clarity.js" defer></script>
 <script>
 {
 document.documentElement.classList.add('js');
@@ -1879,7 +1880,7 @@ $('sendBtn').addEventListener('click',async()=>{
   const b=$('sendBtn'),lbl=b.textContent;$('sendE').textContent='';
   if(!ctOk()){go(1);return;}
   b.disabled=true;b.textContent='Enviando…';
-  try{await requestHold();
+  try{await requestHold();try{if(window.clarity){clarity('event','cotizacion_enviada');clarity('set','etapa','enviada');}}catch(e){}
     $('sent').hidden=false;$('rsp').hidden=true;$('sentNo').hidden=true;
     $('sent').querySelector('b').textContent='Recibimos tu cotización';
     $('sentQ').textContent=qn;$('sentM').textContent='Te escribimos por WhatsApp en menos de 24 horas para confirmar la fecha.';
@@ -1889,7 +1890,7 @@ $('sendBtn').addEventListener('click',async()=>{
 });
 ['waBtn','mailBtn'].forEach(id=>$(id).addEventListener('click',e=>{
   if(!ctOk()){e.preventDefault();go(1);return;}
-  requestHold().catch(()=>{});
+  requestHold().catch(()=>{});try{if(window.clarity)clarity('event',id==='waBtn'?'whatsapp':'correo');}catch(e){}
   $('sent').hidden=false;$('rsp').hidden=true;$('sent').querySelector('b').textContent=id==='waBtn'?'¿Se abrió WhatsApp?':'¿Se abrió tu correo?';}));
 $('facts').addEventListener('click',e=>{const b=e.target.closest('.chg');if(!b)return;const i=stepList().findIndex(s=>s[0]===b.dataset.go);if(i>=0)go(i);});
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='Cotización copiada'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar cotización',2200)});
@@ -1921,6 +1922,7 @@ function update(){
   const ss=stepList();if(step>=ss.length)step=ss.length-1;
   const id=ss[step][0];
   saveLead();
+  try{if(window.clarity)clarity('set','etapa',id);}catch(e){}
   document.querySelectorAll('.bk-pane').forEach(p=>p.hidden=p.dataset.step!==id);
   $('stName').textContent=ss[step][1];$('stNum').textContent=`Paso ${step+1} de ${ss.length}`;
   $('bar').innerHTML=ss.map((x,i)=>`<i class="${i<step?'done':i===step?'on':''}" ${i<step?`data-i="${i}" title="Volver a: ${x[1]}"`:''}></i>`).join('');
