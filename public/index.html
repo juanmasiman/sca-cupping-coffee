@@ -896,6 +896,62 @@ body.incot .bk-top{top:0}
 @media (max-width:700px){.gate-f{grid-template-columns:minmax(0,1fr)}.gate .btn{justify-self:stretch}}
 .rc[hidden]{display:none}
 </style>
+<style id="r8">
+/* Ronda 8: revisión en teléfonos (iPhone SE/15, Pixel 7) */
+/* el calendario no queda debajo de la barra del cotizador al tocar "Otra fecha" */
+.cal{scroll-margin-top:40px}
+/* al saltar al cotizador la barra de arriba se esconde: el cotizador queda pegado arriba, sin franja */
+#bk{scroll-margin-top:-64px}
+/* nombre: mismo campo que WhatsApp y correo */
+.gate #nombre{min-height:50px;padding:0 12px;border:2px solid var(--ink);background:#fff}
+/* campo que falta: se marca además del aviso de abajo */
+.gate input[aria-invalid=true],.loc input[aria-invalid=true],.loc select[aria-invalid=true]{border-color:#9B2C1F;box-shadow:inset 0 0 0 2px #9B2C1F;background:#FBEDE8}
+/* escala de horas: en teléfono "7" sin a. m. y "3 p. m." para que no se encimen */
+.hrs i{font-style:normal}
+.hrs .n{display:none}
+@media(max-width:620px){
+  .hrs .w{display:none}.hrs .n{display:inline}
+  .tctl .mv button{height:auto;min-height:44px;padding:6px 8px;line-height:1.15}
+}
+/* extras con contador: el texto va arriba a todo lo ancho; el contador abajo, a la derecha */
+@media(max-width:460px){
+  #x-temp,#x-cb{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  #x-temp .nm,#x-cb .nm{grid-column:1/-1;grid-row:1}
+  #x-temp .pr,#x-cb .pr{grid-column:1;grid-row:2;align-self:center;text-align:left}
+  #x-temp .stp,#x-cb .stp{grid-column:2;grid-row:2;align-self:center}
+}
+.exr .lnk{text-align:left}
+#sentQ,#qnum{white-space:nowrap}
+/* resumen: la tabla no se sale del papel y el sello no parte "Total con IVA" */
+.rc td:first-child{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+@media(max-width:520px){
+  .rc #seal{float:none!important;display:table;margin:4px 0 2px auto!important}
+  .rc #bigL{margin-top:6px!important}
+}
+@media(max-width:400px){
+  .rc table,.rc .facts{font-size:14px}
+  .rc td:last-child{padding-left:8px}
+  .rc tr.tot td{font-size:15px}
+  /* cabecera del cotizador: "Paso 4 de 6" en una línea junto al total */
+  .bk-top .st b,.bk-top .st span{white-space:nowrap}
+  .bk-top .st b{font-size:12px;letter-spacing:.05em}
+  .bk-top .st span{font-size:12px}
+  .tback{width:40px;height:40px}
+  .tk small{font-size:10px;letter-spacing:.03em}
+  .tk b{font-size:19px}
+  /* "Seguir" bloqueado no se sale de su borde */
+  .bk-nav #next{flex:1 0 auto;padding:0 12px;font-size:15px}
+  .bk-nav .why{font-size:12px}
+  /* barra fija de abajo */
+  #mbar .btn:not(.wa-sq){font-size:15px;letter-spacing:.02em;padding:0 10px}
+}
+@media(max-width:380px){
+  #cierre .bigstamp{font-size:17vw}
+  .drink h3{font-size:23px;-webkit-hyphens:auto;hyphens:auto}
+  .pk .icons{gap:8px 6px}
+  .pk .icons li{flex:1 1 0;min-width:0;max-width:none;font-size:10px;letter-spacing:0}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#cotizar">Ir al cotizador</a>
@@ -1187,7 +1243,7 @@ body.incot .bk-top{top:0}
           <div class="tday-h"><b id="tDay"></b><span class="trng" id="tRange"></span></div>
           <div class="strip" id="strip"><div class="blk" id="blk" tabindex="0" role="slider" aria-label="Hora del servicio"><span class="grip" aria-hidden="true"></span><div class="sv"><b id="blkT"></b></div><span class="grip" aria-hidden="true"></span></div></div>
           <div class="hrs" id="hrs"></div>
-          <div class="tctl"><div class="mv"><button type="button" id="tMinus">← 30 min antes</button><button type="button" id="tPlus">30 min después →</button></div><p>Atendemos de 7&nbsp;a.&nbsp;m. a 10&nbsp;p.&nbsp;m.</p></div>
+          <div class="tctl"><div class="mv"><button type="button" id="tMinus">←&nbsp;30 min antes</button><button type="button" id="tPlus">30 min después&nbsp;→</button></div><p>Atendemos de 7&nbsp;a.&nbsp;m. a 10&nbsp;p.&nbsp;m.</p></div>
           <div class="conf" id="conf" hidden><p id="confT"></p></div>
         </div>
       </div>
@@ -1632,7 +1688,7 @@ $('mNext').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getM
 
 /* ---------- 2. HORARIO ---------- */
 $('dur').innerHTML=DURS.map(h=>`<label><input type="radio" name="dur" value="${h}"><span>${h} h<small>${h===2?'incluidas':'+'+(h-2)+' h extra'}</small></span></label>`).join('');
-$('hrs').innerHTML=[7,9,11,13,15,17,19,21].map(h=>`<span style="left:${(h-H0)/SPAN*100}%">${h===7?'7 a. m.':h===13?'1 p. m.':h===21?'9 p. m.':((h+11)%12)+1}</span>`).join('');
+$('hrs').innerHTML=[7,9,11,13,15,17,19,21].map(h=>`<span style="left:${(h-H0)/SPAN*100}%">${h===7?'7<i class="w"> a. m.</i>':h===13?'1 p. m.':h===15?'3<i class="n"> p. m.</i>':h===21?'9 p. m.':((h+11)%12)+1}</span>`).join('');
 function renderTime(){
   document.querySelectorAll('input[name=dur]').forEach(i=>{i.checked=+i.value===S.h;});
   if(!S.date)return;
@@ -1681,7 +1737,7 @@ function renderGuests(){
   document.querySelectorAll('input[name=tipo]').forEach(i=>i.checked=i.value===S.tipo);
   $('muniS').value=S.muni||'';$('otroW').hidden=S.muni!=='otro';if(document.activeElement!==$('otroN'))$('otroN').value=S.otro;if(document.activeElement!==$('dir'))$('dir').value=S.dir;
   $('locN').textContent=!S.muni?'':S.muni==='otro'?'Fuera de San Salvador y La Libertad el transporte va aparte, a $1 por km. Te confirmamos el monto con la ubicación.':`El traslado y montaje en ${muniN()} ya va incluido en tu total.`;
-  $('otvW').hidden=!S.otv;if(document.activeElement!==$('otvN'))$('otvN').value=S.otvN||'';document.querySelectorAll('input[name=veg]').forEach(i=>{i.checked=!!S[i.value];$('vp-'+i.value).textContent=' +'+money(Math.round(P.veg*S.g*(1+P.iva)));});
+  $('otvW').hidden=!S.otv;if(document.activeElement!==$('otvN'))$('otvN').value=S.otvN||'';document.querySelectorAll('input[name=veg]').forEach(i=>{i.checked=!!S[i.value];$('vp-'+i.value).textContent=S.g>MAXQ?'':' +'+money(Math.round(P.veg*S.g*(1+P.iva)));});
   const size=sp?null:(SIZES.find(z=>S.g<=z[1])||SIZES[SIZES.length-1]);
   $('sizes').querySelectorAll('button').forEach(b=>{const on=!!size&&+b.dataset.g===size[1];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   const bar=S.g>=P.second?2:1;
@@ -1730,15 +1786,17 @@ function renderMenu(){
   const cok=cupsOK();
   document.querySelectorAll('input[name=pk]').forEach(i=>{i.disabled=!cok&&i.value==='firma';i.checked=i.value===E.pk;i.closest('label').classList.toggle('off',i.disabled);});
   const pw=$('pkw');pw.hidden=!(S.pk==='firma'&&!cok);pw.textContent='LENTÍSIMO! necesita más de 5 días por los vasos impresos, así que para esta fecha te cotizamos MÁS LENTO! Si elegís una fecha con más de 5 días, podés volver a LENTÍSIMO!';
-  Object.keys(P.pk).forEach(k=>{$('pt-'+k).textContent=money(calc({...E,pk:k}).tot);$('pts-'+k).textContent=(!cok&&k==='firma')?'No disponible: los vasos impresos necesitan más de 5 días':`con IVA, para ${S.g} personas y ${S.h} h${far()?', sin transporte':''}`;});
+  // más de MAXQ personas es cotización especial: sin precios en línea (el boleto ya dice "A cotizar")
+  const sp=S.g>MAXQ;
+  Object.keys(P.pk).forEach(k=>{$('pt-'+k).textContent=sp?'':money(calc({...E,pk:k}).tot);$('pts-'+k).textContent=(!cok&&k==='firma')?'No disponible: los vasos impresos necesitan más de 5 días':sp?`Más de ${MAXQ} personas · cotización especial`:`con IVA, para ${S.g} personas y ${S.h} h${far()?', sin transporte':''}`;});
   [['matcha',delta({matcha:true})],['filtrado',delta({filtrado:true})],['vasos',delta({vasos:true})]].forEach(([k,pr])=>{
     const row=$('x-'+k),cb=$('c-'+k),i=inc.includes(k);
     const lock=k==='vasos'&&!cok;row.classList.toggle('inc',i);row.classList.toggle('off',lock);cb.disabled=i||lock;cb.checked=!lock&&(i||E[k]);
-    row.querySelector('.pr').textContent=lock?'No disponible':i?'Incluido en '+pk.n:pr;
+    row.querySelector('.pr').textContent=lock?'No disponible':i?'Incluido en '+pk.n:sp?'':pr;
     if(k==='vasos')row.querySelector('.nm small').textContent=lock?'faltan 5 días o menos para tu evento; no alcanzamos a imprimirlos':'uno por persona · disponibles si tu evento es en más de 5 días';
   });
-  $('cb-n').textContent=S.cb;$('x-cb').querySelector('.pr').textContent=S.cb?`+${money(calc({...E}).tot-calc({...E,cb:0}).tot)} (${money(Math.round(P.cb*(1+P.iva)))} por botella)`:`${money(Math.round(P.cb*(1+P.iva)))} por botella`;
-  $('t-n').textContent=S.temp;$('x-temp').querySelector('.pr').textContent=`${'+'+money(calc({...E,temp:S.temp+1}).tot-calc(E).tot)} cada una`;
+  $('cb-n').textContent=S.cb;$('x-cb').querySelector('.pr').textContent=sp?'':S.cb?`+${money(calc({...E}).tot-calc({...E,cb:0}).tot)} (${money(Math.round(P.cb*(1+P.iva)))} por botella)`:`${money(Math.round(P.cb*(1+P.iva)))} por botella`;
+  $('t-n').textContent=S.temp;$('x-temp').querySelector('.pr').textContent=sp?'':`${'+'+money(calc({...E,temp:S.temp+1}).tot-calc(E).tot)} cada una`;
   $('t-note').textContent=inc.includes('temp1')?`1 incluida en ${pk.n}; aquí sumás otro tipo de bebida al menú`:'un tipo de bebida más en el menú, para todos tus invitados: tiramisú, pistacho, caramelo salado';
 }
 $('pkr').addEventListener('change',e=>{S.pk=e.target.value;if(S.pk!=='firma'&&!cupsOK())S.vasos=false;update();});
@@ -1794,7 +1852,7 @@ function quote(){
 }
 function renderSummary(q){
   const E=eff(),pk=P.pk[E.pk];
-  const facts=[['Fecha',S.date?fmtLong(S.date):'—','fecha'],['Servicio',`${fmtRange(S.start,S.h)} · ${S.h} h`,'horario'],['Personas',S.g,'invitados'],['Evento',tipoName(),'invitados'],['Lugar',muniN(),'invitados']];
+  const facts=[['Fecha',S.date?fmtLong(S.date):'—','fecha'],['Servicio',`${fmtRange(S.start,S.h)} · ${S.h}\u00a0h`,'horario'],['Personas',S.g,'invitados'],['Evento',tipoName(),'invitados'],['Lugar',muniN(),'invitados']];
   if(!q.venta)facts.push(['Paquete',pk.n,'menu']);
   $('facts').innerHTML=facts.map(([a,b,g])=>`<dt>${esc(a)}</dt><dd><span>${esc(b)}</span><button type="button" class="chg" data-go="${g}" aria-label="Cambiar ${esc(a.toLowerCase())}">Cambiar</button></dd>`).join('');
   $('std').hidden=!!q.why;$('stdx').hidden=!!q.why;$('esp').hidden=!q.why;$('espWhy').textContent=q.why;
@@ -1812,7 +1870,7 @@ function renderSummary(q){
   }else{
     const r=q.r;
     $('bigL').textContent=far()?'Total con IVA, sin transporte':'Total con IVA';$('big').textContent=money(r.tot);$('pg').textContent=`Para ${S.g} personas, ${S.h} h de servicio${far()?'. Transporte aparte':''}`;
-    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`;
+    $('lines').innerHTML=r.lines.map(l=>`<tr><td>${esc(l[0]).replace(/(\d) h\b/g,'$1&nbsp;h')}</td><td>${money(l[1])}</td></tr>`).join('')+`<tr><td>Subtotal</td><td>${money(r.sub)}</td></tr><tr><td>IVA 13%</td><td>${money(r.iva)}</td></tr><tr class="tot"><td>Total con IVA</td><td>${money(r.tot)}</td></tr>`;
     const inc=pk.inc,base=['carrito, montaje y desmontaje',S.g>=P.second?'2 baristas':'1 barista',`${S.h} h de servicio`,'bebidas ilimitadas del menú','leche entera y deslactosada'],add=[];
     if(!far())base.push(`traslado y montaje en ${muniN()}`);
     if(inc.includes('matcha'))base.push('matcha');else if(E.matcha)add.push('matcha');
@@ -1829,7 +1887,7 @@ function renderSummary(q){
   const tl=CT.t.trim(),ml=CT.e.trim();
   const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[]),...(ml?[`Correo: ${ml}`]:[])].join('\n');
   $('waBtn').href=WA+encodeURIComponent(text);$('spWa').href=$('waBtn').href;
-  $('waBtn').textContent='Mandar por WhatsApp';$('sendBtn').textContent=q.why?'Pedir cotización especial':'Enviar cotización';$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
+  {const st=q.why?'Pedir cotización especial':'Enviar cotización',sb=$('sendBtn');if(!sb.disabled&&sb.textContent!==st)sb.textContent=st;}$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
   $('holdS').textContent=q.why?'Mandanos lo que llenaste por WhatsApp. Te respondemos con la cotización y te confirmamos la fecha.':'Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
   $('mailBtn').href='mailto:hola@lento.cafe?subject='+encodeURIComponent(`Cotización ${qn} · ${tipoName()}`)+'&body='+encodeURIComponent(text);
   $('copyBtn').dataset.text=text+(q.why||BANCO.numero.startsWith('[')?'':'\n\nDatos para el anticipo:\n'+bankTxt());
@@ -1886,7 +1944,7 @@ $('sendBtn').addEventListener('click',async()=>{
     $('sent').hidden=false;$('rsp').hidden=true;$('sentNo').hidden=true;
     $('sent').querySelector('b').textContent='Recibimos tu cotización';
     $('sentQ').textContent=qn;$('sentM').textContent='Te escribimos por WhatsApp en menos de 24 horas para confirmar la fecha.';
-    $('sent').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+    {const top=$('sent').getBoundingClientRect().top+scrollY-($('bk').querySelector('.bk-top').offsetHeight+16);scrollTo({top,behavior:reduce?'auto':'smooth'});}
   }catch(e){$('sendE').textContent='No se pudo enviar. Mandala por WhatsApp o por correo.';}
   b.disabled=false;b.textContent=lbl;
 });
@@ -1938,7 +1996,7 @@ function update(){
   $('back').style.visibility=step?'visible':'hidden';
   $('next').style.display=id==='resumen'?'none':'';
   $('next').setAttribute('aria-disabled',why?'true':'false');$('why').textContent=why;
-  $('next').textContent=step===ss.length-2?'Ver total →':'Seguir →';
+  {const nt=step===ss.length-2?'Ver total →':'Seguir →';if($('next').textContent!==nt)$('next').textContent=nt;} // reescribir el texto en cada update borra el nodo que tocó el dedo y Safari se traga el toque
   if(id!=='resumen'){$('sent').hidden=true;$('rsp').hidden=false;}
   save();
 }
@@ -1951,7 +2009,8 @@ function go(i,opt={}){
   update();const t=$('bk').getBoundingClientRect().top;if(t<0||t>innerHeight*0.6)$('bk').scrollIntoView({behavior:reduce||opt.fromPop?'auto':'smooth',block:'start'});focusPane();
 }
 addEventListener('popstate',e=>{const st=e.state&&e.state.lentoStep;if(typeof st!=='number'||st===step)return;let to=0;while(to<st){const k=step;step=to;const b=blocker();step=k;if(b)break;to++;}go(to,{fromPop:true});});
-$('next').addEventListener('click',()=>{const why=blocker();if(why){$('why').textContent=why;say(why);focusMissing();return;}go(step+1);});
+$('next').addEventListener('click',()=>{const why=blocker();if(why){$('why').textContent=why;say(why);const f=$(blockInfo()[1]||'');if(f&&f.matches('input,select'))f.setAttribute('aria-invalid','true');focusMissing();return;}go(step+1);});
+['nombre','tel','correo','muniS','otroN'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>$(id).removeAttribute('aria-invalid'))));
 $('back').addEventListener('click',()=>go(step-1));
 $('tBack').addEventListener('click',()=>go(step-1));
 $('bar').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined)go(+i);});
@@ -1962,7 +2021,7 @@ $('hqd').min=ymd(minD);$('hqd').max=ymd(maxD);
   for(let d=new Date(minD);out.length<4&&d<=maxD;d=addDays(d,1)){if(d.getDay()!==6)continue;const v=ymd(d);if(FERIADOS.has(v.slice(5))||FERIADOS.has(v))continue;out.push(d);}
   $('hqC').innerHTML=out.map(d=>`<button type="button" data-d="${ymd(d)}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`).join('');
   $('hqC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('hqd').value=b.dataset.d;$('hq').requestSubmit?$('hq').requestSubmit():$('hq').dispatchEvent(new Event('submit',{cancelable:true}));});
-  $('hqO').addEventListener('click',()=>{go(0);const c=$('cotizar');c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setTimeout(()=>{const d=$('days').querySelector('.day:not([disabled])');if(d)d.focus({preventScroll:true});},reduce?0:500);});
+  $('hqO').addEventListener('click',()=>{go(0);const c=$('bk').querySelector('.cal');c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setTimeout(()=>{const d=$('days').querySelector('.day:not([disabled])');if(d)d.focus({preventScroll:true});},reduce?0:500);});
 })();
 $('hq').addEventListener('submit',e=>{
   e.preventDefault();const v=$('hqd').value;let msg=null,to=0;$('hqe').textContent='';
@@ -1992,7 +2051,7 @@ getBlockedDates(minD,maxD).then(list=>{
 if('IntersectionObserver' in window){const mb=$('mbar'),seen=new Set();const io2=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id);});mb.style.visibility=seen.size?'hidden':'';$('wa').classList.toggle('incot',seen.has('cotizar'));},{threshold:0.05});io2.observe($('cotizar'));io2.observe($('hq'));
   new IntersectionObserver(es=>{document.body.classList.toggle('incot',es[0].isIntersecting);},{rootMargin:'-60px 0px -40% 0px'}).observe($('bk'));}
 /* en el teléfono, que las barras fijas de abajo no tapen el campo con el foco */
-addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof Element)||innerWidth>860||t===document.body)return;requestAnimationFrame(()=>{const r=t.getBoundingClientRect();if(!r.height)return;let lim=innerHeight;[$('mbar'),document.querySelector('.bk-nav')].forEach(el=>{if(!el||el.contains(t))return;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const b=el.getBoundingClientRect();if(b.bottom>=innerHeight-2&&b.top<lim&&b.top>r.top)lim=b.top;});if(r.bottom>lim-8)scrollBy(0,r.bottom-lim+16);});});
+addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof Element)||innerWidth>860||!t.matches('input,select,textarea'))return;requestAnimationFrame(()=>{const r=t.getBoundingClientRect();if(!r.height||r.top>=innerHeight||r.bottom<=0)return;let lim=innerHeight;[$('mbar'),document.querySelector('.bk-nav')].forEach(el=>{if(!el||el.contains(t))return;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const b=el.getBoundingClientRect();if(b.bottom>=innerHeight-2&&b.top<lim&&b.top>r.top)lim=b.top;});if(r.bottom>lim-8)scrollBy(0,r.bottom-lim+16);});});
 }
 </script>
 </body>
