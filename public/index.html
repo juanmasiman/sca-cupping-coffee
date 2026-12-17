@@ -473,7 +473,7 @@ footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;fon
 .pknote{margin-top:16px}
 @media(max-width:900px){
   .pkhead{grid-template-columns:minmax(0,1fr)}
-  .pkintro{order:5;margin-top:14px;font-size:14px;color:var(--string)}
+  .pkintro{order:0;margin-top:10px;font-size:14px;color:var(--string)}
   #paquetes .wrap>.pkhead{display:contents}
   #paquetes .wrap>.pkhead>div{order:0}
   .pkg{order:1;margin-top:14px;padding:10px;align-self:stretch;justify-content:space-between}
@@ -508,6 +508,12 @@ footer{background:var(--cb);color:var(--sd);padding:24px max(5vw,16px) 120px;fon
   .pkr em{position:absolute;top:-8px;right:10px;margin:0;background:var(--paper);color:var(--ink);font-size:10px}
   .pkr input:checked+span em{background:var(--ink);color:var(--paper);border-color:var(--paper)}
 }
+
+/* espresso: video por cuadros */
+#hero figure{position:relative}
+#hero figure canvas{height:100%;width:auto;aspect-ratio:3/4;display:block}
+#hero figure svg[hidden]{display:none}
+@media(max-width:820px){#hero figure{height:auto!important;width:100%}#hero figure canvas{width:min(100%,440px);height:auto;margin:0 auto}}
 </style>
 <style id="brand-v2">
 /* ===== LENTO! web brand v2 (Importador) =====
@@ -1031,7 +1037,7 @@ body.incot .bk-top{top:0}
       </div>
     </div>
     <figure aria-hidden="true">
-      <svg id="pour" viewBox="0 0 400 600">
+      <canvas id="espv" width="600" height="800" aria-hidden="true"></canvas><svg id="pour" hidden viewBox="0 0 400 600">
         <!-- group head -->
         <rect x="70" y="0" width="260" height="58" fill="#4A433B"/>
         <rect x="70" y="52" width="260" height="6" fill="#5E574A"/>
@@ -1183,7 +1189,7 @@ body.incot .bk-top{top:0}
     <h2 id="h-como" style="margin-top:12px">De la cotización al evento.</h2>
     <ol id="steps">
       <li class="rv"><span class="num">1</span><h3>Cotizá</h3><p>Elegí la fecha, las horas y cuántas personas van. Después contanos qué querés que sirvamos y ves el total.</p><span class="lbl">Al instante</span></li>
-      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Mandanos la cotización por WhatsApp, o escribinos si tenés preguntas. Te confirmamos la fecha y te pasamos los datos para el anticipo.</p><div class="paths"><a href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20tengo%20unas%20preguntas%20sobre%20el%20carrito." target="_blank" rel="noopener">Preguntar por WhatsApp</a><a href="#cotizar">Cotizar</a></div></li>
+      <li class="rv"><span class="num">2</span><h3>Reservá</h3><p>Enviá tu cotización desde aquí, o escribinos por WhatsApp si tenés preguntas. Te confirmamos la fecha y te pasamos los datos para el anticipo.</p><div class="paths"><a href="https://wa.me/50372107773?text=Hola%20LENTO!%2C%20tengo%20unas%20preguntas%20sobre%20el%20carrito." target="_blank" rel="noopener">Preguntar por WhatsApp</a><a href="#cotizar">Cotizar</a></div></li>
       <li class="rv"><span class="num">3</span><h3>Llegamos</h3><p>Llegamos una hora antes para montar y servimos las horas que reservaste.</p></li>
       <li class="rv"><span class="num">4</span><h3>Disfrutá el café</h3><p>Vos y tus invitados piden lo que quieran del menú.</p><span class="lbl">Café, sin prisa</span></li>
     </ol>
@@ -1303,7 +1309,7 @@ body.incot .bk-top{top:0}
       <!-- 5. RESUMEN -->
       <div class="bk-pane" data-step="resumen" hidden>
         <h3>Revisá y mandá</h3>
-        <p class="sub" id="rSub">Revisá tu cotización y mandala por WhatsApp. Te confirmamos la fecha y, con el anticipo, queda apartada.</p>
+        <p class="sub" id="rSub">Revisá tu cotización y enviala. Te confirmamos la fecha por WhatsApp y, con el anticipo, queda apartada.</p>
         <div class="rc" id="rcW">
           <div class="paper">
             <div class="qn"><span id="qnum"></span><span id="qval"></span></div>
@@ -1341,7 +1347,7 @@ body.incot .bk-top{top:0}
             </div>
           </div>
           <div>
-            <div class="hold"><b id="holdT">Siguiente paso</b><p style="margin-top:8px;font-size:15px" id="holdS">Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.</p></div>
+            <div class="hold"><b id="holdT">Siguiente paso</b><p style="margin-top:8px;font-size:15px" id="holdS">Enviá tu cotización. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.</p></div>
             <p class="small" id="rsp">WhatsApp +503 7210 7773 · hola@lento.cafe. Te respondemos en menos de 24 horas.</p>
             <div class="bank" id="bank">
               <p class="fl">Cómo pagar el anticipo</p>
@@ -1436,7 +1442,7 @@ body.incot .bk-top{top:0}
     <div class="grid">
       <div>
         <h2 id="h-cierre">¿Ya tenés fecha?</h2>
-        <p style="margin-top:16px;color:var(--sd);font-size:17px;max-width:32em">Cotizá en 1 minuto y mandanos la cotización por WhatsApp. Con el anticipo, la fecha queda tuya.</p>
+        <p style="margin-top:16px;color:var(--sd);font-size:17px;max-width:32em">Cotizá en 1 minuto y enviá tu cotización. Con el anticipo, la fecha queda tuya.</p>
         <a class="btn solid" style="margin-top:24px" href="#cotizar">Cotizá en 1 minuto</a>
       </div>
       <div class="ct">
@@ -1459,6 +1465,7 @@ body.incot .bk-top{top:0}
 </aside>
 
 <script src="/shared/clarity.js" defer></script>
+<script src="/shared/espresso.js" defer></script>
 <script>
 {
 document.documentElement.classList.add('js');
@@ -1888,7 +1895,7 @@ function renderSummary(q){
   const text=[`Hola LENTO!, ${nm?'soy '+nm+'. Q':'q'}uiero ${q.why?'pedir una cotización especial para el carrito':'apartar esta fecha para el carrito'}.`,'',...q.sum,...(tl?[`WhatsApp: ${tl}`]:[]),...(ml?[`Correo: ${ml}`]:[])].join('\n');
   $('waBtn').href=WA+encodeURIComponent(text);$('spWa').href=$('waBtn').href;
   {const st=q.why?'Pedir cotización especial':'Enviar cotización',sb=$('sendBtn');if(!sb.disabled&&sb.textContent!==st)sb.textContent=st;}$('sentQ').textContent=qn;$('sentD').textContent=q.dep?money(q.dep):'';$('sentL').hidden=!!q.why;
-  $('holdS').textContent=q.why?'Mandanos lo que llenaste por WhatsApp. Te respondemos con la cotización y te confirmamos la fecha.':'Mandanos la cotización por WhatsApp. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
+  $('holdS').textContent=q.why?'Enviá lo que llenaste. Te respondemos con la cotización y te confirmamos la fecha.':'Enviá tu cotización. Te confirmamos la fecha y te pasamos los datos para transferir el anticipo.';
   $('mailBtn').href='mailto:hola@lento.cafe?subject='+encodeURIComponent(`Cotización ${qn} · ${tipoName()}`)+'&body='+encodeURIComponent(text);
   $('copyBtn').dataset.text=text+(q.why||BANCO.numero.startsWith('[')?'':'\n\nDatos para el anticipo:\n'+bankTxt());
   $('bank').hidden=!!q.why||BANCO.numero.startsWith('[');
@@ -1960,7 +1967,7 @@ $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await n
 function blockInfo(){
   const id=stepList()[step][0];
   if(id==='fecha'&&!S.date)return ['Elegí un día para seguir.','days'];
-  if(id==='datos'){if(CT.n.trim().length<2)return ['Escribí tu nombre.','nombre'];if(!telOk())return ['Escribí tu número de WhatsApp.','tel'];if(!mailOk())return ['Escribí un correo válido.','correo'];}
+  if(id==='datos'){if(CT.n.trim().length<2)return [CT.n.trim()?'Escribí tu nombre completo.':'Escribí tu nombre.','nombre'];if(!telOk())return ['Escribí tu número de WhatsApp.','tel'];if(!mailOk())return ['Escribí un correo válido.','correo'];}
   if(id==='horario'&&!fits(S.date,S.start,S.h))return [slotFree(S.date,S.start,S.h)?'Elegí un horario entre 7 a. m. y 10 p. m.':'Ese horario ya está ocupado. Elegí otro.','blk'];
   if(id==='invitados'){
     if(!S.tipo)return ['Elegí qué tipo de evento es.','tipoC'];
